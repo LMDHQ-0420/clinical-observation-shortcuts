@@ -240,6 +240,8 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
     from src.exp1.trainer import group_dir
     failures=[]
     count=0
+    fit_sources={}
+    external_sources={}
     registry_rows=[]
     for task,model,window,seed,state,predictor_set in jobs():
         cell=group_dir(output_root,task,model,window,seed,state,predictor_set)
@@ -252,6 +254,8 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
             if manifest['status']!='complete' or manifest['analysis_id']!=protocol['analysis_id']:
                 raise ValueError('manifest incomplete')
             count+=1
+            source=manifest.get('fit_source','missing')
+            fit_sources[source]=fit_sources.get(source,0)+1
             registry_rows.append({key:manifest.get(key) for key in ('task','model','window_h','seed','state_representation','predictor_set','fit_id','prediction_id','evaluation_id','cohort_id','split_id','endpoint_version','analysis_id','fit_source','n_train','n_validation','n_test','n_positive_test','model_sha256','transformer_sha256','prediction_sha256')})
         except Exception as exc:
             failures.append({'cell':str(cell),'error':repr(exc)})
@@ -270,6 +274,8 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
             if manifest['status']!='complete' or file_hash(cell/'external_predictions.csv.gz')!=manifest['prediction_sha256']:
                 raise ValueError('外部概率来源不完整')
             external_count+=1
+            source=manifest.get('source','missing')
+            external_sources[source]=external_sources.get(source,0)+1
         except Exception as exc:
             failures.append({'cell':str(cell),'error':'external: '+repr(exc)})
     for group,names in required.items():
@@ -279,6 +285,15 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
                 failures.append({'file':f'{group}/{name}','error':'missing'})
             elif path.stat().st_size==0:
                 failures.append({'file':f'{group}/{name}','error':'empty'})
+    source_manifest=output_root/'data_source_manifest.json'
+    if source_manifest.is_file():
+        sources=json.loads(source_manifest.read_text())
+        for name,entry in sources.get('processed',{}).items():
+            path=data_root/name
+            if not path.is_file() or file_hash(path)!=entry.get('sha256'):
+                failures.append({'file':name,'error':'处理数据与来源清单 SHA 不符'})
+    else:
+        failures.append({'file':'data_source_manifest.json','error':'missing'})
     if (data_root/'split_registry.parquet').is_file():
         registry=pd.read_parquet(data_root/'split_registry.parquet')
         if registry.duplicated(['subject_id','seed']).any() or registry.split.isna().any():
@@ -303,7 +318,8 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
     from src.exp1.trainer import atomic_csv
     atomic_csv(output_root/'model_registry.csv.gz',pd.DataFrame(registry_rows))
     report={'protocol_id':protocol['protocol_id'],'models_complete':count,'models_expected':2520,
-            'external_complete':external_count,'external_expected':2500,
+            'fit_sources':fit_sources,'external_complete':external_count,'external_expected':2500,
+            'external_prediction_sources':external_sources,
             'failures':failures,'status':'complete' if count==2520 and external_count==2500 and not failures else 'failed'}
     (output_root/'validation_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print('validation',report['status'],'models',count,'failures',len(failures),flush=True)
