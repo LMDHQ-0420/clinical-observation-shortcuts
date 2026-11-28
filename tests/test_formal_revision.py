@@ -138,6 +138,21 @@ def test_post_cutoff_entry_never_changes_mimic_inputs():
     assert row['vasopressors_24h']==0 and row['antibiotics_24h']==0
 
 
+def test_rank_auc_and_brier_match_sklearn_reference():
+    from sklearn.metrics import roc_auc_score, brier_score_loss
+    from src.formal.statistics import assess
+    rng = np.random.default_rng(20261128)
+    for n in (8, 29, 208, 9719):
+        y = rng.integers(0, 2, n)
+        y[0], y[1] = 0, 1
+        probability = rng.integers(0, 20, n) / 20
+        result = assess(y, probability)
+        assert np.isclose(result['auroc'], roc_auc_score(y, probability), atol=1e-12)
+        assert np.isclose(result['brier'], brier_score_loss(y, probability), atol=1e-12)
+    single = assess(np.zeros(8, dtype=int), np.linspace(0, 1, 8))
+    assert np.isnan(single['auroc']) and np.isfinite(single['brier'])
+
+
 def test_metrics_recompute_from_the_same_probabilities():
     from src.formal.statistics import assess, gains
     y=np.array([0,0,1,1])

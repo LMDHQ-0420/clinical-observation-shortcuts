@@ -4,7 +4,6 @@ import hashlib
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
-from sklearn.metrics import roc_auc_score, brier_score_loss
 
 
 def assess(y: np.ndarray, probability: np.ndarray) -> dict:
@@ -14,11 +13,14 @@ def assess(y: np.ndarray, probability: np.ndarray) -> dict:
         raise ValueError("标签或概率不完整")
     n_pos = int(y.sum())
     out = {"n": len(y), "n_positive": n_pos, "n_negative": len(y) - n_pos,
-           "brier": float(brier_score_loss(y, p)) if len(y) else np.nan}
+           "brier": float(np.mean((p - y) ** 2)) if len(y) else np.nan}
     if len(y) == 0 or n_pos == 0 or n_pos == len(y):
         return {**out, "auroc": np.nan, "evaluable": False,
                 "unevaluable_reason": "empty" if not len(y) else "single_class"}
-    return {**out, "auroc": float(roc_auc_score(y, p)), "evaluable": True,
+    ranks = rankdata(p, method="average")
+    auroc = float((ranks[y.astype(bool)].sum() - n_pos * (n_pos + 1) / 2) /
+                  (n_pos * (len(y) - n_pos)))
+    return {**out, "auroc": auroc, "evaluable": True,
             "unevaluable_reason": ""}
 
 
