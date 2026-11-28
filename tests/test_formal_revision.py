@@ -170,3 +170,8 @@ def test_canonical_deterioration_endpoint_name():
     assert 'deterioration' in LABEL_COLS
     assert 'sepsis_deterioration' not in TASKS
     assert 'sepsis_deterioration' not in LABEL_COLS
+
+
+def test_eicu_missing_vitals_leave_deterioration_unknown():
+    from src.data.eicu_cohort import _compute_deterioration
+    assert np.isnan(_compute_deterioration(pd.DataFrame(), 180, 4000))

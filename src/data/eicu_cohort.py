@@ -406,7 +406,7 @@ def _compute_deterioration(vital: pd.DataFrame, window_min: int, discharge_offse
     so we fall back to a MAP-only proxy — weaker than the MIMIC GCS+MAP proxy
     but keeps both classes present)."""
     if vital.empty or "systemicmean" not in vital.columns:
-        return 0
+        return np.nan
     pre_start = max(0, window_min - 360)
     post_end = window_min + 1440
     pre_map = vital[

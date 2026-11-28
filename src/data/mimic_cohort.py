@@ -589,8 +589,8 @@ def _extract_labels(
     # AKI: creatinine rise >= 0.3 or >= 1.5x baseline within 48h after window
     aki = _compute_aki(labevents, intime, window_end, stay.get("dischtime"))
 
-    # Sepsis deterioration: SOFA rise >= 2 within 24h after window
-    sep_det = _compute_deterioration(chartevents, window_end, outtime)
+    # 后续 24 小时 GCS/MAP 代理定义的操作性恶化终点。
+    deterioration = _compute_deterioration(chartevents, window_end, outtime)
 
     # Escalation: vasopressors / MV / ICU transfer within 24h after window
     esc = _compute_escalation(inputevents, procedureevents, window_end, outtime)
@@ -599,7 +599,7 @@ def _extract_labels(
         "icu_mortality": icu_mort,
         "inhosp_mortality": inhosp_mort,
         "aki": aki,
-        "deterioration": sep_det,
+        "deterioration": deterioration,
         "escalation": esc,
     }
 
