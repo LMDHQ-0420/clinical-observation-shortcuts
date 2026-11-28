@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from src.data.feature_groups import features_for
 from src.exp1.trainer import atomic_csv, atomic_json, group_dir
+from src.formal.predictions import read_prediction_csv
 from src.formal.identity import canonical_hash, evaluation_identity, file_hash, prediction_identity
 
 
@@ -36,7 +37,7 @@ def infer_group(data_root: Path, output_root: Path, protocol: dict,
     if eval_valid:
         return previous
     if probability_valid:
-        saved = pd.read_csv(pred_path)
+        saved = read_prediction_csv(pred_path)
         if not np.array_equal(saved.subject_id.astype(str), frame.subject_id.astype(str)) or not np.array_equal(saved.stay_id, frame.stay_id):
             raise ValueError("外部概率与患者顺序不符")
         scores = saved.probability.to_numpy()
@@ -75,7 +76,7 @@ def read_external(root: Path, task: str, model: str, window_h: int, seed: int,
     path = cell / "external_predictions.csv.gz"
     if manifest["status"] != "complete" or file_hash(path) != manifest["prediction_sha256"]:
         raise ValueError(f"外部预测 SHA 校验失败: {path}")
-    frame = pd.read_csv(path)
+    frame = read_prediction_csv(path)
     if not frame.fit_id.eq(manifest["fit_id"]).all() or not frame.evaluation_id.eq(manifest["evaluation_id"]).all():
         raise ValueError("外部概率来源字段不一致")
     return manifest, frame

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from src.data.feature_groups import PREDICTOR_SETS, features_for
 from src.data.transforms import EHRTransformer
+from src.formal.predictions import read_prediction_csv
 from src.formal.identity import canonical_hash, evaluation_identity, file_hash, fit_identity, prediction_identity
 from src.formal.splits import split_frame, split_id
 from src.models.train_utils import create_and_fit
@@ -126,7 +127,7 @@ def fit_group(config: dict, data_root: Path, output_root: Path, protocol: dict,
         transformer = joblib.load(transformer_path)
     if not prediction_valid:
         if probability_valid:
-            saved = pd.read_csv(pred_path)
+            saved = read_prediction_csv(pred_path)
             if not np.array_equal(saved.subject_id.to_numpy(), test.subject_id.to_numpy()) or not np.array_equal(saved.stay_id.to_numpy(), test.stay_id.to_numpy()):
                 raise ValueError("复用概率与当前测试患者顺序不一致")
             scores = saved.probability.to_numpy()

@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.trainer import MODELS, TASKS, WINDOWS, SEEDS, atomic_csv, group_dir
+from src.formal.predictions import read_prediction_csv
 from src.formal.identity import file_hash
 from src.formal.statistics import assess, gains, paired_interval
 
@@ -19,7 +20,7 @@ def read_group(root: Path, task: str, model: str, window_h: int,
     path = cell / "internal_predictions.csv.gz"
     if manifest["status"] != "complete" or file_hash(path) != manifest["prediction_sha256"]:
         raise ValueError(f"患者预测来源校验失败: {cell}")
-    frame = pd.read_csv(path)
+    frame = read_prediction_csv(path)
     for key, value in (("fit_id", manifest["fit_id"]), ("prediction_id", manifest["prediction_id"]),
                        ("evaluation_id", manifest["evaluation_id"])):
         if not frame[key].eq(value).all():

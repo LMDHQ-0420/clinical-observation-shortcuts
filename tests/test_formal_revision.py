@@ -90,6 +90,28 @@ def test_rank_bootstrap_matches_sklearn_reference_with_ties_and_pairs():
             assert np.isclose(result[f'{name}_ci_high'], np.quantile(values, .975), atol=1e-12)
 
 
+def test_prediction_csv_uses_explicit_identity_and_numeric_types(tmp_path: Path):
+    from src.formal.predictions import read_prediction_csv
+    base = {'stay_id': [10, 11], 'hospital_id': ['', ''], 'age': [40, 41],
+            'window_h': [12, 12], 'seed': [44, 44], 'y_true': [0, 1],
+            'probability': [.2, .8], 'fit_id': ['123abc', '123abc'],
+            'prediction_id': ['456def', '456def'], 'evaluation_id': ['789ghi', '789ghi']}
+    internal = pd.DataFrame({'dataset': ['mimic_iv'] * 2,
+                             'subject_id': [100, 101], **base})
+    internal.to_csv(tmp_path / 'internal.csv.gz', index=False)
+    loaded = read_prediction_csv(tmp_path / 'internal.csv.gz')
+    assert loaded.subject_id.dtype == np.dtype('int64')
+    assert loaded.hospital_id.isna().all()
+    assert loaded.probability.tolist() == [.2, .8]
+    external = pd.DataFrame({'dataset': ['eicu'] * 2,
+                             'subject_id': ['001-2', '003-4'],
+                             **{**base, 'hospital_id': [17, 18]}})
+    external.to_csv(tmp_path / 'external.csv.gz', index=False)
+    loaded = read_prediction_csv(tmp_path / 'external.csv.gz')
+    assert loaded.subject_id.tolist() == ['001-2', '003-4']
+    assert loaded.hospital_id.tolist() == [17, 18]
+
+
 def test_post_cutoff_entry_never_changes_mimic_inputs():
     from src.data.mimic_cohort import _extract_stay_features, VASOPRESSOR_ITEMIDS
     t=pd.Timestamp('2020-01-01')
