@@ -108,8 +108,9 @@ def prepare(data_root:Path, output_root:Path):
                                'old_positive':int(old[task].sum()),
                                'new_known':int(known.sum()),'new_unknown':int((~known).sum()),
                                'new_positive':int(new.loc[known,task].sum())})
-    from src.formal.data_audit import riskset_audit
+    from src.formal.data_audit import riskset_audit, feature_impact
     riskset_audit(ROOT,data_root,output_root/'riskset_audit.csv')
+    feature_impact(ROOT,data_root,output_root/'feature_impact.csv')
     report=output_root/'data_impact.csv'
     report.parent.mkdir(parents=True,exist_ok=True)
     pd.DataFrame(impact).to_csv(report,index=False)
@@ -204,11 +205,11 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
             registry_rows.append({key:manifest.get(key) for key in ('task','model','window_h','seed','state_representation','predictor_set','fit_id','prediction_id','evaluation_id','cohort_id','split_id','endpoint_version','analysis_id','fit_source','n_train','n_validation','n_test','n_positive_test','model_sha256','transformer_sha256','prediction_sha256')})
         except Exception as exc:
             failures.append({'cell':str(cell),'error':repr(exc)})
-    required={'exp1':['model_metrics.csv.gz','gain_metrics.csv.gz'],
-              'exp2':['balance.csv','matched_metrics.csv.gz','matched_contrasts.csv.gz','state_control_metrics.csv.gz','state_control_contrasts.csv.gz','state_control_coverage.csv','context_metrics.csv.gz','diagnosis_metrics.csv.gz'],
+    required={'exp1':['model_metrics.csv.gz','gain_metrics.csv.gz','config_summary.csv.gz'],
+              'exp2':['balance.csv','matched_metrics.csv.gz','matched_contrasts.csv.gz','state_control_metrics.csv.gz','state_control_contrasts.csv.gz','state_control_summary.csv.gz','state_control_coverage.csv','context_metrics.csv.gz','diagnosis_metrics.csv.gz'],
               'exp3':['gain_components.csv.gz','transfer_components.csv.gz','transfer_summary.csv.gz'],
-              'exp4':['age_metrics.csv.gz','age_contrasts.csv.gz','age_transfer_contrasts.csv.gz','age_eligibility.csv'],
-              'exp5':['hospital_metrics.csv.gz','hospital_reversal.csv.gz','hospital_summary.csv.gz','hospital_eligibility.csv','probability_metrics.csv.gz','probability_contrasts.csv.gz']}
+              'exp4':['age_metrics.csv.gz','age_contrasts.csv.gz','age_transfer_contrasts.csv.gz','age_gap_summary.csv.gz','age_transfer_summary.csv.gz','age_eligibility.csv'],
+              'exp5':['hospital_metrics.csv.gz','hospital_reversal.csv.gz','hospital_summary.csv.gz','hospital_eligibility.csv','probability_metrics.csv.gz','probability_contrasts.csv.gz','probability_summary.csv.gz']}
     external_count=0
     for task,model,window,seed,state,predictor_set in jobs():
         if state!='first_measurements':
@@ -271,7 +272,7 @@ def promote(data_root: Path, output_root: Path):
     for source in sorted(data_root.iterdir()):
         if source.is_file() and source.suffix in ('.parquet', '.json'):
             moves.append((source, ROOT / 'data/processed' / source.name))
-    for relative in ('analysis_protocol.json', 'data_impact.csv', 'riskset_audit.csv', 'data_source_manifest.json',
+    for relative in ('analysis_protocol.json', 'data_impact.csv', 'riskset_audit.csv', 'feature_impact.csv', 'data_source_manifest.json',
                      'validation_report.json', 'legacy_split_conflicts.csv', 'split_impact.csv', 'fig_checksum_before.txt',
                      'model_registry.csv.gz', 'run_log.jsonl', 'models/tabular', 'exp1', 'exp2', 'exp3', 'exp4', 'exp5'):
         source = output_root / relative

@@ -104,7 +104,7 @@ def _read_csv_filtered(
 
 
 def _parse_time(series: pd.Series) -> pd.Series:
-    return pd.to_datetime(series, errors="coerce", utc=False)
+    return pd.to_datetime(series, errors="coerce", utc=False, format="mixed")
 
 
 POE_ORDER_TIMES = None

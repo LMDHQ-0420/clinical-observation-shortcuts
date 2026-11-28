@@ -156,14 +156,17 @@ def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
                     selected = test.stay_id.isin(pd.concat([p.high_stay_id, p.low_stay_id]) if len(p) else [])
                     after = smd(test, selected.to_numpy()) if len(p) else []
                     finite = [abs(r["smd"]) for r in after if np.isfinite(r["smd"])]
-                    max_smd = max(finite) if finite else np.inf
-                    candidates.append((max_smd <= 0.1 and len(p) >= 100, max_smd, len(p), caliper, age_limit, p, after))
+                    n_unassessable = len(after) - len(finite)
+                    max_smd = max(finite) if finite and not n_unassessable else np.inf
+                    candidates.append((max_smd <= 0.1 and len(p) >= 100,
+                                       max_smd, len(p), caliper, age_limit, p, after,
+                                       n_unassessable))
             feasible = [x for x in candidates if x[2] >= 100]
             if not feasible:
                 raise ValueError(f"{window}h seed{seed} 没有至少 100 对合格测试患者")
             passed = [x for x in feasible if x[0]]
             chosen = max(passed, key=lambda x: (x[2], -x[1])) if passed else min(feasible, key=lambda x: (x[1], -x[2]))
-            _, max_smd, n_pairs, caliper, age_limit, p, after = chosen
+            _, max_smd, n_pairs, caliper, age_limit, p, after, n_unassessable = chosen
             p["window_h"] = window; p["seed"] = seed
             all_pairs.append(p)
             for stage, records in (("before", before), ("after", after)):
@@ -175,7 +178,8 @@ def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
                                "n_pairs": n_pairs, "n_matched": 2 * n_pairs,
                                "n_unmatched": len(test) - 2 * n_pairs,
                                "caliper_sd": caliper, "age_limit_years": age_limit,
-                               "max_abs_smd_after": max_smd, "balance_pass": bool(max_smd <= 0.1),
+                               "max_abs_smd_after": max_smd, "n_unassessable_smd":n_unassessable,
+                               "balance_pass": bool(max_smd <= 0.1 and n_unassessable == 0),
                                "training_quantile_clip_1_99": clipping,
                                "selection_rule": "highest retained pairs among candidates with max |SMD|<=0.1; otherwise smallest max |SMD|; no outcomes or ODI used"})
             print("matched", window, seed, n_pairs, "max SMD", round(max_smd, 3), flush=True)

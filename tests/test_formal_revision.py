@@ -145,3 +145,19 @@ def test_exp3_uses_same_hospital_config_rows_for_decomposition(tmp_path:Path):
                       summary.observation_external_minus_internal.iloc[0]+
                       summary.treatment_external_minus_internal.iloc[0])
     assert summary.bootstrap_unit.iloc[0]=='hospital'
+
+
+def test_mimic_mixed_precision_storetime_is_not_lost():
+    from src.data.mimic_cohort import _parse_time
+    times=pd.Series(['2165-03-23 14:48:14.05','2165-03-23 14:49:00'])
+    parsed=_parse_time(times)
+    assert parsed.notna().all()
+    assert parsed.iloc[0].microsecond==50000
+
+
+def test_age_bootstrap_auc_handles_ties():
+    from sklearn.metrics import roc_auc_score
+    from src.exp4.age_transfer import _bootstrap_auc
+    y=np.array([0,0,1,1])
+    p=np.array([.2,.5,.5,.8])
+    assert np.isclose(_bootstrap_auc(y,p),roc_auc_score(y,p))

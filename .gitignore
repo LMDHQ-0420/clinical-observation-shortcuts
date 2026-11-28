@@ -11,6 +11,7 @@ __pycache__/
 !/outputs/analysis_protocol.json
 !/outputs/data_impact.csv
 !/outputs/riskset_audit.csv
+!/outputs/feature_impact.csv
 !/outputs/legacy_split_conflicts.csv
 !/outputs/split_impact.csv
 !/outputs/formal_release_manifest.json
@@ -23,6 +24,7 @@ __pycache__/
 /outputs/exp[1-5]/*
 !/outputs/exp1/model_metrics.csv.gz
 !/outputs/exp1/gain_metrics.csv.gz
+!/outputs/exp1/config_summary.csv.gz
 !/outputs/exp2/balance.csv
 !/outputs/exp2/matched_metrics.csv.gz
 !/outputs/exp2/matched_contrasts.csv.gz
@@ -30,6 +32,7 @@ __pycache__/
 !/outputs/exp2/diagnosis_metrics.csv.gz
 !/outputs/exp2/state_control_metrics.csv.gz
 !/outputs/exp2/state_control_contrasts.csv.gz
+!/outputs/exp2/state_control_summary.csv.gz
 !/outputs/exp2/state_control_coverage.csv
 !/outputs/exp2/matching_protocol.json
 !/outputs/exp3/gain_components.csv.gz
@@ -38,6 +41,8 @@ __pycache__/
 !/outputs/exp4/age_metrics.csv.gz
 !/outputs/exp4/age_contrasts.csv.gz
 !/outputs/exp4/age_transfer_contrasts.csv.gz
+!/outputs/exp4/age_gap_summary.csv.gz
+!/outputs/exp4/age_transfer_summary.csv.gz
 !/outputs/exp4/age_eligibility.csv
 !/outputs/exp5/hospital_metrics.csv.gz
 !/outputs/exp5/hospital_reversal.csv.gz
@@ -45,3 +50,4 @@ __pycache__/
 !/outputs/exp5/hospital_eligibility.csv
 !/outputs/exp5/probability_metrics.csv.gz
 !/outputs/exp5/probability_contrasts.csv.gz
+!/outputs/exp5/probability_summary.csv.gz

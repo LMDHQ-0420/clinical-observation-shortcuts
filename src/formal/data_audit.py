@@ -54,3 +54,37 @@ def riskset_audit(root: Path, data_root: Path, destination: Path) -> pd.DataFram
     destination.parent.mkdir(parents=True,exist_ok=True)
     result.to_csv(destination,index=False)
     return result
+
+
+def feature_impact(root:Path,data_root:Path,destination:Path) -> pd.DataFrame:
+    """按四组实际模型输入比较新旧值；NaN 与 NaN 视为相同。"""
+    from src.data.feature_groups import PREDICTOR_SETS, LABEL_COLS
+    rows=[]
+    for dataset in ('mimic_iv','eicu'):
+        for window in WINDOWS:
+            old=pd.read_parquet(root/f'data/processed/{dataset}_{window}h.parquet').set_index('stay_id')
+            new=pd.read_parquet(data_root/f'{dataset}_{window}h.parquet').set_index('stay_id')
+            if old.index.has_duplicates or new.index.has_duplicates:
+                raise ValueError(f'{dataset}/{window}h stay_id 重复')
+            shared=old.index.intersection(new.index)
+            for predictor_set,features in PREDICTOR_SETS.items():
+                a=old.loc[shared,features];b=new.loc[shared,features]
+                equal=a.eq(b) | (a.isna() & b.isna())
+                changed=int((~equal.all(axis=1)).sum())
+                rows.append({'dataset':dataset,'window_h':window,
+                             'quantity':'predictor_set','name':predictor_set,
+                             'n_old':len(old),'n_new':len(new),'n_shared':len(shared),
+                             'n_new_only':len(new)-len(shared),'n_removed':len(old)-len(shared),
+                             'n_changed_on_shared':changed})
+            for task in LABEL_COLS:
+                a=old.loc[shared,task];b=new.loc[shared,task]
+                changed=int((~(a.eq(b)|(a.isna()&b.isna()))).sum())
+                rows.append({'dataset':dataset,'window_h':window,
+                             'quantity':'endpoint','name':task,
+                             'n_old':len(old),'n_new':len(new),'n_shared':len(shared),
+                             'n_new_only':len(new)-len(shared),'n_removed':len(old)-len(shared),
+                             'n_changed_on_shared':changed})
+    result=pd.DataFrame(rows)
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    result.to_csv(destination,index=False)
+    return result

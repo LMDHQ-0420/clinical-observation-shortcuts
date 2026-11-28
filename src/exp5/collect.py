@@ -162,4 +162,34 @@ def collect(root: Path, protocol: dict):
     if len(intervals):
         contrasts=contrasts.merge(intervals,on=['model','hospital_id'],how='left',validate='many_to_one')
     atomic_csv(out / "probability_contrasts.csv.gz", contrasts)
+    summary=contrasts.groupby(['model','hospital_id'],dropna=False,as_index=False).agg(
+        n_seeds=('seed','nunique'),n=('n','first'),n_positive=('n_positive','first'),
+        n_negative=('n_negative','first'),eligible=('eligible','all'),
+        sensitivity_eligible=('sensitivity_eligible','all'),
+        observation_gain=('observation_gain','mean'),
+        brier_improvement=('brier_improvement','mean'))
+    summary.insert(0,'analysis_id',protocol['analysis_id'])
+    summary['scope']='hospital'
+    summary['complete_config']=summary.n_seeds.eq(len(SEEDS))
+    if len(intervals):
+        summary=summary.merge(intervals.drop(columns=['seed_mean_observation_gain',
+                                                      'seed_mean_brier_improvement']),
+                              on=['model','hospital_id'],how='left',validate='one_to_one')
+    overall=[]
+    for model,section in summary.loc[summary.complete_config&summary.eligible].groupby('model'):
+        row={'analysis_id':protocol['analysis_id'],'model':model,'scope':'hospital_equal_overall',
+             'n_hospitals':len(section),'n_seeds':len(SEEDS),'complete_config':True,
+             'bootstrap_unit':'hospital','bootstrap_requested':protocol['n_bootstrap'],
+             'bootstrap_valid':protocol['n_bootstrap']}
+        rng=np.random.default_rng(int.from_bytes(hashlib.sha256(
+            f'probability-hospitals/{model}'.encode()).digest()[:8],'big'))
+        ix=rng.integers(0,len(section),(protocol['n_bootstrap'],len(section)))
+        for name in ('observation_gain','brier_improvement'):
+            values=section[name].to_numpy(dtype=float)
+            draws=values[ix].mean(axis=1)
+            row[name]=float(values.mean())
+            row[f'{name}_ci_low']=float(np.quantile(draws,.025))
+            row[f'{name}_ci_high']=float(np.quantile(draws,.975))
+        overall.append(row)
+    atomic_csv(out/'probability_summary.csv.gz',pd.concat([summary,pd.DataFrame(overall)],ignore_index=True))
     return len(hospital), len(reverse), len(probability)

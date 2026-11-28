@@ -105,5 +105,13 @@ def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
                               **{f"{key}_ci_high": float(np.quantile(sample, .975)) for key, sample in draws.items()}})
     out = output_root / "exp2"
     atomic_csv(out / "state_control_metrics.csv.gz", pd.DataFrame(metric_rows))
-    atomic_csv(out / "state_control_contrasts.csv.gz", pd.DataFrame(contrast_rows))
+    contrasts=pd.DataFrame(contrast_rows)
+    atomic_csv(out / "state_control_contrasts.csv.gz", contrasts)
+    measures=('baseline_reference_auroc_change','baseline_full_auroc_change',
+              'observation_gain_before','observation_gain_after','observation_gain_change')
+    summary=contrasts.groupby(['task','model','window_h'],as_index=False).agg(
+        n_seeds=('seed','nunique'),**{name:(name,'mean') for name in measures})
+    summary.insert(0,'analysis_id',protocol['analysis_id'])
+    summary['complete_config']=summary.n_seeds.eq(len(SEEDS))
+    atomic_csv(out/'state_control_summary.csv.gz',summary)
     return len(metric_rows), len(contrast_rows)

@@ -68,5 +68,19 @@ def collect(root: Path, protocol: dict, n_bootstrap: int | None = None):
                           **g, **interval})
     dest = root / "exp1"
     atomic_csv(dest / "model_metrics.csv.gz", pd.DataFrame(model_rows))
-    atomic_csv(dest / "gain_metrics.csv.gz", pd.DataFrame(gain_rows))
+    gain_table=pd.DataFrame(gain_rows)
+    atomic_csv(dest / "gain_metrics.csv.gz", gain_table)
+    summary=gain_table.groupby(['task','model','window_h','state_representation'],as_index=False).agg(
+        n_seeds=('seed','nunique'),n_test_mean=('n','mean'),
+        n_positive_mean=('n_positive','mean'),
+        observation_gain=('observation_gain','mean'),
+        treatment_gain=('treatment_gain','mean'),
+        combined_gain=('combined_gain','mean'),
+        brier_improvement=('brier_improvement','mean'))
+    summary.insert(0,'analysis_id',protocol['analysis_id'])
+    summary['complete_config']=summary.n_seeds.eq(len(SEEDS))
+    if not np.allclose(summary.combined_gain,summary.observation_gain+summary.treatment_gain,
+                       equal_nan=True,atol=1e-12):
+        raise ValueError('跨种子增益分解恒等式失败')
+    atomic_csv(dest/'config_summary.csv.gz',summary)
     return len(model_rows), len(gain_rows)
