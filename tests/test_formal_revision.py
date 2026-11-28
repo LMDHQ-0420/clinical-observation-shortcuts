@@ -175,3 +175,32 @@ def test_canonical_deterioration_endpoint_name():
 def test_eicu_missing_vitals_leave_deterioration_unknown():
     from src.data.eicu_cohort import _compute_deterioration
     assert np.isnan(_compute_deterioration(pd.DataFrame(), 180, 4000))
+
+
+def test_stage_verifier_rejects_wrong_age_and_false_eicu_negative(tmp_path: Path):
+    from src.formal.data_audit import verify_stage_data
+    raw = tmp_path / 'data/raw/mimic_iv/mimic-iv-2.2'
+    (raw / 'icu').mkdir(parents=True)
+    (raw / 'hosp').mkdir(parents=True)
+    pd.DataFrame({'subject_id':[1], 'stay_id':[10],
+                  'intime':['2020-01-01 00:00:00']}).to_csv(
+                      raw / 'icu/icustays.csv.gz', index=False)
+    pd.DataFrame({'subject_id':[1], 'anchor_age':[50], 'anchor_year':[2020]}).to_csv(
+        raw / 'hosp/patients.csv.gz', index=False)
+    data = tmp_path / 'stage'; data.mkdir()
+    for window in (3, 6, 12, 18, 24):
+        pd.DataFrame({'stay_id':[10], 'age':[50.0],
+                      'deterioration':[np.nan]}).to_parquet(data/f'mimic_iv_{window}h.parquet')
+        pd.DataFrame({'stay_id':[20], 'deterioration':[np.nan]}).to_parquet(
+            data/f'eicu_{window}h.parquet')
+    assert verify_stage_data(tmp_path,data)['eicu_3h']['n_without_vitals']==1
+    bad=pd.read_parquet(data/'eicu_3h.parquet');bad['deterioration']=0.0
+    bad.to_parquet(data/'eicu_3h.parquet')
+    import pytest
+    with pytest.raises(ValueError,match='无生命体征'):
+        verify_stage_data(tmp_path,data)
+    bad['deterioration']=np.nan;bad.to_parquet(data/'eicu_3h.parquet')
+    bad=pd.read_parquet(data/'mimic_iv_3h.parquet');bad['age']=49.0
+    bad.to_parquet(data/'mimic_iv_3h.parquet')
+    with pytest.raises(ValueError,match='入科年龄'):
+        verify_stage_data(tmp_path,data)
