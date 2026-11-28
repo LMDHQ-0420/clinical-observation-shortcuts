@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score, brier_score_loss
 
 
@@ -43,15 +44,27 @@ def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
     y = np.asarray(y, dtype=int)
     unique_ids = np.arange(len(y)) if pair_id is None else np.unique(pair_id)
     indices = None if pair_id is None else {key: np.flatnonzero(pair_id == key) for key in unique_ids}
+    arrays = {name: np.asarray(p, dtype=float) for name, p in probabilities.items()}
+    if not np.isin(y, [0, 1]).all() or any(len(p) != len(y) or not np.isfinite(p).all()
+                                            for p in arrays.values()):
+        raise ValueError("标签或概率不完整")
     values = {"observation_gain": [], "treatment_gain": [], "combined_gain": [],
               "brier_improvement": []}
     for _ in range(n_bootstrap):
         draw = rng.choice(unique_ids, len(unique_ids), replace=True)
         ix = draw if indices is None else np.concatenate([indices[key] for key in draw])
         yy = y[ix]
-        if len(np.unique(yy)) < 2:
+        n_pos = int(yy.sum())
+        n_neg = len(yy) - n_pos
+        if not n_pos or not n_neg:
             continue
-        current = {name: assess(yy, np.asarray(p)[ix]) for name, p in probabilities.items()}
+        positive = yy.astype(bool)
+        current = {}
+        for name, p in arrays.items():
+            score = p[ix]
+            ranks = rankdata(score, method="average")
+            auroc = float((ranks[positive].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
+            current[name] = {"auroc": auroc, "brier": float(np.mean((score - yy) ** 2))}
         for name, value in gains(current).items():
             values[name].append(value)
     result = {"bootstrap_unit": "matched_pair" if pair_id is not None else "patient",
