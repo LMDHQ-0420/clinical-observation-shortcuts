@@ -1,8 +1,8 @@
 data:
   mimic_iv_dir: data/raw/mimic_iv/mimic-iv-2.2
   eicu_dir: data/raw/eicu/eicu-collaborative-research-database-2.0
-  processed_data_root: data/processed/landmark_v2
-  split_registry: data/processed/landmark_v2/split_registry.parquet
+  processed_data_root: data/processed
+  split_registry: data/processed/split_registry.parquet
 time_windows:
 - 3
 - 6
@@ -55,7 +55,7 @@ training:
     early_stopping: true
     n_iter_no_change: 10
 analysis:
-  n_bootstrap: 1000
+  n_bootstrap: 200
 protocol_version: landmark-v2-20261128
 predictor_sets:
 - clinical_state
