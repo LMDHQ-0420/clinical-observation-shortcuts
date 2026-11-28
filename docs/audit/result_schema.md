@@ -32,6 +32,7 @@
 | `outputs/split_impact.csv` | MIMIC 任务×窗口×种子 | 新旧 train/validation/test 人数与阳性数。 |
 | `outputs/legacy_split_conflicts.csv` | 任务×窗口×种子 | 旧归属与统一登记表冲突人数。 |
 | `outputs/data_source_manifest.json` | 处理文件 | 处理数据 SHA、原始档案校验清单来源。 |
+| `outputs/prescription_poe_linkage_audit.json` | 3 h 风险集所关联的全部住院处方 | POE 医嘱时间关联分子、分母；并非截点前处方单独关联率。 |
 | `outputs/model_registry.csv.gz` | 一个拟合组 | `fit_id`、模型/预处理器/预测 SHA、拟合来源及人数。 |
 | `outputs/validation_report.json` | 整批实验 | 完成模型数、外部概率数与验收失败清单。 |
 | `outputs/run_log.jsonl` | 运行阶段事件 | 真实命令、代码提交/哈希、开始/完成/失败与错误。 |

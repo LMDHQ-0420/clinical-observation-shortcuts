@@ -1,0 +1,69 @@
+{
+  "protocol_id": "landmark-v2-20261128",
+  "processed": {
+    "eicu_12h.parquet": {
+      "sha256": "6a6cda087bec75fbcbc809353d71fbb5a3ebddbd2249b9be82278ec4d78bb39a",
+      "bytes": 4327389
+    },
+    "eicu_18h.parquet": {
+      "sha256": "ae20be300e12f39166bc40b6bd7acc34eb6a843a2e5b66a93b7223150a518333",
+      "bytes": 4409582
+    },
+    "eicu_24h.parquet": {
+      "sha256": "e7179e17d6e678db4ead45e39d2fc9e5074f2bd76729b20cdebb7146b6f65f82",
+      "bytes": 4094340
+    },
+    "eicu_3h.parquet": {
+      "sha256": "92fa2d4afc4dbf7368b5fdee4dc60fac3b4f7d1d01b7216f1668d80d12177fab",
+      "bytes": 3473367
+    },
+    "eicu_6h.parquet": {
+      "sha256": "226a92b2a5018b1c29c550a3bd7fe35ad1c6927f2206029afa98337403e3edc9",
+      "bytes": 3978060
+    },
+    "eicu_diagnosis_timing.parquet": {
+      "sha256": "5653e373ce77344f01f24268608553525c54518038091ffb77bcbb5faba5ad20",
+      "bytes": 5608361
+    },
+    "mimic_iv_12h.parquet": {
+      "sha256": "b583862a045d82abe94134fe2a8b06a4f5f443a06426c3b3c180875823211816",
+      "bytes": 2326730
+    },
+    "mimic_iv_18h.parquet": {
+      "sha256": "2da9246627ea6183359f08608b388535d8045fa6aa2bbe673a864f3b0fa695ef",
+      "bytes": 2334469
+    },
+    "mimic_iv_24h.parquet": {
+      "sha256": "9c157e0e0f1a78aaa684099397ccfeb070b3232aac737820bec568b9ed02c4ce",
+      "bytes": 2211928
+    },
+    "mimic_iv_3h.parquet": {
+      "sha256": "bfd30dd4a98d4fb3f185ea424935384a70b8bb614cd9925a5bd59aa102649b85",
+      "bytes": 1882733
+    },
+    "mimic_iv_6h.parquet": {
+      "sha256": "99106ec22006fd2f15e9d3829f5b8d080740401d6779d5ab2a8c037cccfa93d1",
+      "bytes": 2161374
+    },
+    "mimic_iv_clinical_state.parquet": {
+      "sha256": "95721365eb37552d89bcf3c7337d56cf3ef6e28074966c64406253fdea2f21a2",
+      "bytes": 28117348
+    },
+    "split_registry.parquet": {
+      "sha256": "34d55441ad3cb198002294ae0c810297f84b9b01bcbdc2f64ee5ecaf24cb558c",
+      "bytes": 824650
+    }
+  },
+  "raw": {
+    "mimic_iv": {
+      "checksum_manifest": "data/raw/mimic_iv/mimic-iv-2.2/SHA256SUMS.txt",
+      "checksum_manifest_sha256": "771fb1ceed44c1e88d537daf64eb2ddadec53be02b0bbb33b1080e6777a79f13",
+      "individual_archive_sha256_verified": false
+    },
+    "eicu": {
+      "checksum_manifest": "data/raw/eicu/eicu-collaborative-research-database-2.0/SHA256SUMS.txt",
+      "checksum_manifest_sha256": "f2a4c0be23fece1b41eabf497a00461938d63462791381e528c90d9302d59fd0",
+      "individual_archive_sha256_verified": false
+    }
+  }
+}

@@ -1,20 +1,57 @@
 {
-  "protocol_id": "pnas-revision-20261125",
-  "source_commit": "97a70410c5ad0b7ae1627901d61696a779073d06",
-  "dataset_versions": {
-    "mimic_iv": "2.2",
-    "eicu_crd": "2.0"
+  "protocol_id": "landmark-v2-20261128",
+  "endpoint_version": "landmark-endpoints-v2",
+  "analysis_id": "paired-gain-bootstrap-v2-200",
+  "datasets": {
+    "internal": "MIMIC-IV 2.2",
+    "external": "eICU-CRD 2.0"
   },
-  "tasks": [
+  "index_stay": "MIMIC: first ICU intime per subject_id; eICU: minimum unitvisitnumber, then patientunitstayid per uniquepid; cross-admission chronology uncertain",
+  "risk_set": "adult age >=18, still alive and in ICU at each strict prediction cutoff; ICU outtime or unitdischargeoffset must exceed cutoff",
+  "death_time": "MIMIC admissions.deathtime exact timestamp; patients.dod is date-only and cannot set ICU death hour; eICU unit and hospital discharge status with discharge offsets",
+  "input_availability": {
+    "mimic_chart_and_lab": "measurement charttime >= ICU admission and max(charttime,storetime) < cutoff; missing storetime excluded",
+    "mimic_input_and_procedure": "starttime >= ICU admission and storetime < cutoff",
+    "mimic_prescriptions": "prescriptions.starttime and linked poe.ordertime both < cutoff; missing POE link excluded",
+    "eicu_vitals": "observationoffset in [0,cutoff); no separate entry timestamp in source",
+    "eicu_lab": "labresultoffset >=0 and max(labresultoffset,labresultrevisedoffset) < cutoff",
+    "eicu_medication": "drugorderoffset and drugstartoffset both before cutoff"
+  },
+  "endpoints": {
+    "icu_mortality": "ICU death after cutoff and on or before ICU outtime; exact deathtime required in MIMIC",
+    "inhosp_mortality": "hospital death after cutoff and before hospital discharge; exact MIMIC deathtime or eICU discharge status/offset",
+    "aki": "creatinine rise >=0.3 mg/dL or >=1.5x last available pre-cutoff creatinine within next 48h; no qualifying follow-up -> unknown",
+    "deterioration": "operational Deterioration: GCS drop >=3 or MAP crossing from median >=70 to min <65 in next 24h (MIMIC); eICU MAP-only exploratory",
+    "escalation": "new vasopressor or invasive ventilation indicator within next 24h; incomplete negative follow-up -> unknown"
+  },
+  "external_primary_tasks": [
     "icu_mortality",
-    "inhosp_mortality",
+    "inhosp_mortality"
+  ],
+  "external_exploratory_tasks": [
     "aki",
-    "sepsis_deterioration",
+    "deterioration",
     "escalation"
   ],
-  "display_names": {
-    "sepsis_deterioration": "Deterioration"
+  "split": {
+    "version": "legacy-preserving-hash-v1",
+    "unit": "subject_id",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "legacy": "preserve deterministic 70/10/20 assignment among original cohort; new patient SHA256(version|seed|ID) quantiles 0.7/0.8"
   },
+  "models": [
+    "lr",
+    "rf",
+    "xgb",
+    "lgbm",
+    "mlp"
+  ],
   "windows_h": [
     3,
     6,
@@ -22,79 +59,34 @@
     18,
     24
   ],
-  "seeds": [
-    42,
-    43,
-    44,
-    45,
-    46
+  "predictor_sets": [
+    "clinical_state",
+    "observation",
+    "clinical_state_treatment",
+    "full_model"
   ],
-  "tabular_models": [
-    "lr",
-    "rf",
-    "xgb",
-    "lgbm",
-    "mlp"
-  ],
-  "expected_tabular_seed_grid": 625,
-  "expected_tabular_aggregated_grid": 125,
-  "groups": {
-    "D": "14 first measured vital/lab values within the prediction window plus age, gender, admission_source",
-    "O": "OBSERVATION_FEATURES (includes blood-culture observation)",
-    "T": "antibiotics_24h, vasopressors_24h, mechanical_ventilation_24h",
-    "F": "D+O+T",
-    "DT": "D+T"
+  "gains": {
+    "observation_gain": "AUROC(full_model)-AUROC(clinical_state_treatment)",
+    "treatment_gain": "AUROC(clinical_state_treatment)-AUROC(clinical_state)",
+    "combined_gain": "AUROC(full_model)-AUROC(clinical_state)",
+    "brier_improvement": "Brier(clinical_state_treatment)-Brier(full_model)"
   },
-  "estimands": {
-    "odi_raw": "AUROC(F)-AUROC(D)",
-    "odi_residual": "AUROC(F)-AUROC(D+T)",
-    "reference_gain": "AUROC(D+T)-AUROC(D)",
-    "identity": "odi_raw-odi_residual=reference_gain"
-  },
-  "split": {
-    "unit": "subject_id",
-    "ratios": [
-      0.7,
-      0.1,
-      0.2
+  "n_bootstrap": 200,
+  "bootstrap_unit": "patient; matched analysis samples pairs; hospital summary samples hospitals",
+  "probability_analysis": {
+    "task": "inhosp_mortality",
+    "window_h": 24,
+    "models": [
+      "lr",
+      "lgbm"
     ],
-    "order_rule": "sort unique patient keys before seeded permutation",
-    "shared_within_grid": true
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
   },
-  "preprocessing": {
-    "fit_on": "train only",
-    "common_numeric_channels": "same fitted train statistics across D/DT/F",
-    "time_cutoff": "strictly before window end",
-    "tabular_temperature": "temp_first 80–115 F converted to Celsius in both cohorts"
-  },
-  "inference": {
-    "paired_auc": "same patients and bootstrap indices for each contrast",
-    "bootstrap_unit": "patient",
-    "external_cluster": "hospital; seeds and tasks are repeated measures",
-    "aggregate_order": "seed-level metrics, then configuration-level summary",
-    "smoke_excluded": true
-  },
-  "scientific_definition_pending": [
-    "MIMIC/eICU deterioration harmonization",
-    "MIMIC/eICU AKI window harmonization",
-    "MIMIC/eICU escalation window harmonization",
-    "death outcome risk set at each landmark",
-    "severity/comorbidity availability at landmark"
-  ],
-  "historical_results_policy": "read-only, never counted as formal rerun",
-  "grouping_correction": "blood_culture_sent_24h excluded from T because it is a test/observation event and duplicates has_blood_culture_24h in O",
-  "excluded_from_active_D": [
-    "sofa_score",
-    "has_diabetes",
-    "has_ckd",
-    "has_heart_failure",
-    "has_copd",
-    "has_cancer",
-    "dx_infection",
-    "dx_cardiovascular",
-    "dx_respiratory",
-    "dx_renal",
-    "dx_other"
-  ],
-  "availability_correction": "Whole-stay SOFA proxy, diagnoses and comorbidities lack reliable pre-landmark availability; retained in parquet for audit but excluded from active predictive features"
+  "age_definition": "MIMIC ICU age = anchor_age + ICU intime year - anchor_year (age >89 is censored in source); eICU age uses source numeric age, >89 string mapped to 89"
 }

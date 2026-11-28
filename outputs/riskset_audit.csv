@@ -1,0 +1,11 @@
+dataset,window_h,n_index_adult,n_missing_discharge,n_exited_by_cutoff,n_death_by_cutoff,n_date_only_death_ambiguous,n_included
+mimic_iv,3,50920,0,151,121,7,50641
+mimic_iv,6,50920,0,474,172,10,50264
+mimic_iv,12,50920,0,1900,141,14,48865
+mimic_iv,18,50920,0,5284,180,14,45442
+mimic_iv,24,50920,0,10754,134,16,40016
+eicu,3,138855,0,3810,0,0,135045
+eicu,6,138855,0,6309,0,0,132546
+eicu,12,138855,0,12886,0,0,125969
+eicu,18,138855,0,24579,0,0,114276
+eicu,24,138855,0,42408,0,0,96447

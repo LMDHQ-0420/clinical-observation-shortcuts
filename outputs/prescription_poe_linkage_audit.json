@@ -1,0 +1,10 @@
+{
+  "population": "all prescription rows of hospital admissions in the 3h risk set",
+  "denominator": "prescription rows, not pre-landmark orders",
+  "prescription_rows_for_3h_riskset": 4784714,
+  "nonmissing_poe_id": 4723898,
+  "poe_id_with_order_time": 4700945,
+  "poe_id_without_order_time": 22953,
+  "missing_poe_id": 60816,
+  "linked_fraction": 0.9824923704948718
+}

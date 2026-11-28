@@ -1,0 +1,7 @@
+{
+  "protocol_id": "landmark-v2-20261128",
+  "status": "complete",
+  "models_complete": 2520,
+  "external_complete": 2500,
+  "source_validation_report": "outputs/validation_report.json"
+}

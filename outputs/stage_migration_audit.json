@@ -1,0 +1,65 @@
+{
+  "reason": "active extraction workers started before endpoint-name, MIMIC age, and eICU empty-vital corrections",
+  "renamed_endpoint_rows": {
+    "mimic_iv_3h": 50641,
+    "mimic_iv_6h": 50264,
+    "mimic_iv_12h": 48865,
+    "mimic_iv_18h": 45442,
+    "mimic_iv_24h": 40016,
+    "eicu_3h": 135045,
+    "eicu_6h": 132546,
+    "eicu_12h": 125969,
+    "eicu_18h": 114276,
+    "eicu_24h": 96447
+  },
+  "mimic_age": {
+    "3": {
+      "n_changed": 13381,
+      "n": 50641
+    },
+    "6": {
+      "n_changed": 13278,
+      "n": 50264
+    },
+    "12": {
+      "n_changed": 12880,
+      "n": 48865
+    },
+    "18": {
+      "n_changed": 11902,
+      "n": 45442
+    },
+    "24": {
+      "n_changed": 10297,
+      "n": 40016
+    }
+  },
+  "eicu_empty_vital": {
+    "3": {
+      "n_changed_from_negative_to_unknown": 1829,
+      "n_without_vital_shard": 1829,
+      "n": 135045
+    },
+    "6": {
+      "n_changed_from_negative_to_unknown": 1626,
+      "n_without_vital_shard": 1626,
+      "n": 132546
+    },
+    "12": {
+      "n_changed_from_negative_to_unknown": 1385,
+      "n_without_vital_shard": 1385,
+      "n": 125969
+    },
+    "18": {
+      "n_changed_from_negative_to_unknown": 1180,
+      "n_without_vital_shard": 1180,
+      "n": 114276
+    },
+    "24": {
+      "n_changed_from_negative_to_unknown": 953,
+      "n_without_vital_shard": 953,
+      "n": 96447
+    }
+  },
+  "empty_vital_check": "absence of both vitalPeriodic shard files; a shard is written only for nonempty raw rows"
+}

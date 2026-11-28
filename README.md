@@ -11,7 +11,7 @@
 - 概率误差：`brier_improvement = Brier(clinical_state_treatment) − Brier(full_model)`；正值表示总体 Brier 误差减小。
 - 外部主分析只将两项死亡结局解释为跨医院验证；其余三项完整保留为探索性结果。
 
-[证据与未确定事项](docs/audit/landmark_v2_uncertainties.md) 和 [结果字段说明](docs/audit/result_schema.md) 逐项记录原始字段能支持的结论及不能直接证明的时间语义。正式定义、bootstrap、患者划分见 `outputs/analysis_protocol.json`；逐窗口人数变化与排除原因见 `outputs/data_impact.csv`、`outputs/riskset_audit.csv`、`outputs/split_impact.csv`、`outputs/feature_impact.csv`。
+[正式结果报告](docs/audit/landmark_v2_final_report.md)、[证据与未确定事项](docs/audit/landmark_v2_uncertainties.md) 和 [结果字段说明](docs/audit/result_schema.md) 逐项记录原始字段能支持的结论及不能直接证明的时间语义。正式定义、bootstrap、患者划分见 `outputs/analysis_protocol.json`；逐窗口人数变化与排除原因见 `outputs/data_impact.csv`、`outputs/riskset_audit.csv`、`outputs/split_impact.csv`、`outputs/feature_impact.csv`。
 
 ## 运行
 
@@ -21,6 +21,7 @@
 python scripts/build_poe_times.py
 python scripts/build_cohort.py --config configs/default.yaml --dataset mimic --output-dir data/processed/landmark_v2_staging
 python scripts/build_cohort.py --config configs/default.yaml --dataset eicu --output-dir data/processed/landmark_v2_staging
+python scripts/audit_prescription_poe_linkage.py
 python scripts/run_formal.py --stage run --workers 8
 ```
 

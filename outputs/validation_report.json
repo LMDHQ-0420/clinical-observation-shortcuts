@@ -1,0 +1,15 @@
+{
+  "protocol_id": "landmark-v2-20261128",
+  "models_complete": 2520,
+  "models_expected": 2520,
+  "fit_sources": {
+    "new_fit": 2520
+  },
+  "external_complete": 2500,
+  "external_expected": 2500,
+  "external_prediction_sources": {
+    "frozen_model_inference": 2500
+  },
+  "failures": [],
+  "status": "complete"
+}

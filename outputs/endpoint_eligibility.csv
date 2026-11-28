@@ -1,0 +1,51 @@
+dataset,window_h,task,endpoint_version,definition,n_risk_set,n_known,n_unknown,n_positive,n_negative,unknown_reason_categories
+mimic_iv,3,icu_mortality,landmark-endpoints-v2,截点后至 ICU 出科前有精确院内死亡时间,50641,50318,323,3168,47150,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,3,inhosp_mortality,landmark-endpoints-v2,截点后至本次住院出科前有精确院内死亡时间,50641,50318,323,4744,45574,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,3,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍,50641,25227,25414,4775,20452,截点前肌酐基线缺失、后续肌酐缺失，或阴性病例 48 小时随访不足
+mimic_iv,3,deterioration,landmark-endpoints-v2,后续 24 小时 GCS 降低 ≥3 分，或 MAP 从截点前中位数 ≥70 降至 <65；非脓毒症诊断,50641,33593,17048,20158,13435,截点前后 GCS 或 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足
+mimic_iv,3,escalation,landmark-endpoints-v2,后续 24 小时出现新血管活性药输入或机械通气操作,50641,38698,11943,15279,23419,未记录升阶治疗且 ICU 随访不足 24 小时
+mimic_iv,6,icu_mortality,landmark-endpoints-v2,截点后至 ICU 出科前有精确院内死亡时间,50264,49958,306,3025,46933,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,6,inhosp_mortality,landmark-endpoints-v2,截点后至本次住院出科前有精确院内死亡时间,50264,49958,306,4586,45372,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,6,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍,50264,34142,16122,6677,27465,截点前肌酐基线缺失、后续肌酐缺失，或阴性病例 48 小时随访不足
+mimic_iv,6,deterioration,landmark-endpoints-v2,后续 24 小时 GCS 降低 ≥3 分，或 MAP 从截点前中位数 ≥70 降至 <65；非脓毒症诊断,50264,37622,12642,21579,16043,截点前后 GCS 或 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足
+mimic_iv,6,escalation,landmark-endpoints-v2,后续 24 小时出现新血管活性药输入或机械通气操作,50264,35935,14329,12608,23327,未记录升阶治疗且 ICU 随访不足 24 小时
+mimic_iv,12,icu_mortality,landmark-endpoints-v2,截点后至 ICU 出科前有精确院内死亡时间,48865,48578,287,2789,45789,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,12,inhosp_mortality,landmark-endpoints-v2,截点后至本次住院出科前有精确院内死亡时间,48865,48578,287,4320,44258,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,12,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍,48865,39396,9469,7355,32041,截点前肌酐基线缺失、后续肌酐缺失，或阴性病例 48 小时随访不足
+mimic_iv,12,deterioration,landmark-endpoints-v2,后续 24 小时 GCS 降低 ≥3 分，或 MAP 从截点前中位数 ≥70 降至 <65；非脓毒症诊断,48865,32925,15940,17635,15290,截点前后 GCS 或 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足
+mimic_iv,12,escalation,landmark-endpoints-v2,后续 24 小时出现新血管活性药输入或机械通气操作,48865,31636,17229,10186,21450,未记录升阶治疗且 ICU 随访不足 24 小时
+mimic_iv,18,icu_mortality,landmark-endpoints-v2,截点后至 ICU 出科前有精确院内死亡时间,45442,45182,260,2556,42626,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,18,inhosp_mortality,landmark-endpoints-v2,截点后至本次住院出科前有精确院内死亡时间,45442,45182,260,3997,41185,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,18,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍,45442,38367,7075,6419,31948,截点前肌酐基线缺失、后续肌酐缺失，或阴性病例 48 小时随访不足
+mimic_iv,18,deterioration,landmark-endpoints-v2,后续 24 小时 GCS 降低 ≥3 分，或 MAP 从截点前中位数 ≥70 降至 <65；非脓毒症诊断,45442,28706,16736,14653,14053,截点前后 GCS 或 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足
+mimic_iv,18,escalation,landmark-endpoints-v2,后续 24 小时出现新血管活性药输入或机械通气操作,45442,28158,17284,8536,19622,未记录升阶治疗且 ICU 随访不足 24 小时
+mimic_iv,24,icu_mortality,landmark-endpoints-v2,截点后至 ICU 出科前有精确院内死亡时间,40016,39778,238,2347,37431,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,24,inhosp_mortality,landmark-endpoints-v2,截点后至本次住院出科前有精确院内死亡时间,40016,39778,238,3662,36116,住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突
+mimic_iv,24,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍,40016,34551,5465,5670,28881,截点前肌酐基线缺失、后续肌酐缺失，或阴性病例 48 小时随访不足
+mimic_iv,24,deterioration,landmark-endpoints-v2,后续 24 小时 GCS 降低 ≥3 分，或 MAP 从截点前中位数 ≥70 降至 <65；非脓毒症诊断,40016,24779,15237,12442,12337,截点前后 GCS 或 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足
+mimic_iv,24,escalation,landmark-endpoints-v2,后续 24 小时出现新血管活性药输入或机械通气操作,40016,24200,15816,7088,17112,未记录升阶治疗且 ICU 随访不足 24 小时
+eicu,3,icu_mortality,landmark-endpoints-v2,截点后 ICU 出科状态为 Expired,135045,135036,9,7773,127263,ICU 出科状态缺失或无法识别
+eicu,3,inhosp_mortality,landmark-endpoints-v2,截点后住院出科状态为 Expired,135045,133794,1251,12363,121431,住院出科状态缺失或无法识别，或住院出科偏移不在预测截点之后
+eicu,3,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍；探索性,135045,17829,117216,5383,12446,"missing pre-cutoff creatinine, missing follow-up creatinine, or incomplete negative 48h ICU follow-up"
+eicu,3,deterioration,landmark-endpoints-v2,后续 24 小时 MAP 从截点前中位数 ≥70 降至 <65；仅 MAP 代理，探索性,135045,20944,114101,12229,8715,截点前后 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足；外部仅 MAP 代理
+eicu,3,escalation,landmark-endpoints-v2,后续 24 小时记录新血管活性药或通气相关药物医嘱；医嘱代理，探索性,135045,89412,45633,5119,84293,未记录新药物医嘱且 ICU 随访不足 24 小时；外部仅医嘱代理
+eicu,6,icu_mortality,landmark-endpoints-v2,截点后 ICU 出科状态为 Expired,132546,132540,6,7292,125248,ICU 出科状态缺失或无法识别
+eicu,6,inhosp_mortality,landmark-endpoints-v2,截点后住院出科状态为 Expired,132546,131310,1236,11742,119568,住院出科状态缺失或无法识别，或住院出科偏移不在预测截点之后
+eicu,6,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍；探索性,132546,25637,106909,7572,18065,"missing pre-cutoff creatinine, missing follow-up creatinine, or incomplete negative 48h ICU follow-up"
+eicu,6,deterioration,landmark-endpoints-v2,后续 24 小时 MAP 从截点前中位数 ≥70 降至 <65；仅 MAP 代理，探索性,132546,21466,111080,12384,9082,截点前后 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足；外部仅 MAP 代理
+eicu,6,escalation,landmark-endpoints-v2,后续 24 小时记录新血管活性药或通气相关药物医嘱；医嘱代理，探索性,132546,83380,49166,3927,79453,未记录新药物医嘱且 ICU 随访不足 24 小时；外部仅医嘱代理
+eicu,12,icu_mortality,landmark-endpoints-v2,截点后 ICU 出科状态为 Expired,125969,125963,6,6487,119476,ICU 出科状态缺失或无法识别
+eicu,12,inhosp_mortality,landmark-endpoints-v2,截点后住院出科状态为 Expired,125969,124813,1156,10725,114088,住院出科状态缺失或无法识别，或住院出科偏移不在预测截点之后
+eicu,12,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍；探索性,125969,35115,90854,9863,25252,"missing pre-cutoff creatinine, missing follow-up creatinine, or incomplete negative 48h ICU follow-up"
+eicu,12,deterioration,landmark-endpoints-v2,后续 24 小时 MAP 从截点前中位数 ≥70 降至 <65；仅 MAP 代理，探索性,125969,20182,105787,10427,9755,截点前后 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足；外部仅 MAP 代理
+eicu,12,escalation,landmark-endpoints-v2,后续 24 小时记录新血管活性药或通气相关药物医嘱；医嘱代理，探索性,125969,75218,50751,2651,72567,未记录新药物医嘱且 ICU 随访不足 24 小时；外部仅医嘱代理
+eicu,18,icu_mortality,landmark-endpoints-v2,截点后 ICU 出科状态为 Expired,114276,114270,6,5922,108348,ICU 出科状态缺失或无法识别
+eicu,18,inhosp_mortality,landmark-endpoints-v2,截点后住院出科状态为 Expired,114276,113214,1062,9930,103284,住院出科状态缺失或无法识别，或住院出科偏移不在预测截点之后
+eicu,18,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍；探索性,114276,38393,75883,10291,28102,"missing pre-cutoff creatinine, missing follow-up creatinine, or incomplete negative 48h ICU follow-up"
+eicu,18,deterioration,landmark-endpoints-v2,后续 24 小时 MAP 从截点前中位数 ≥70 降至 <65；仅 MAP 代理，探索性,114276,17395,96881,8554,8841,截点前后 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足；外部仅 MAP 代理
+eicu,18,escalation,landmark-endpoints-v2,后续 24 小时记录新血管活性药或通气相关药物医嘱；医嘱代理，探索性,114276,66116,48160,2033,64083,未记录新药物医嘱且 ICU 随访不足 24 小时；外部仅医嘱代理
+eicu,24,icu_mortality,landmark-endpoints-v2,截点后 ICU 出科状态为 Expired,96447,96442,5,5362,91080,ICU 出科状态缺失或无法识别
+eicu,24,inhosp_mortality,landmark-endpoints-v2,截点后住院出科状态为 Expired,96447,95499,948,9046,86453,住院出科状态缺失或无法识别，或住院出科偏移不在预测截点之后
+eicu,24,aki,landmark-endpoints-v2,截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍；探索性,96447,35985,60462,9654,26331,"missing pre-cutoff creatinine, missing follow-up creatinine, or incomplete negative 48h ICU follow-up"
+eicu,24,deterioration,landmark-endpoints-v2,后续 24 小时 MAP 从截点前中位数 ≥70 降至 <65；仅 MAP 代理，探索性,96447,14156,82291,7223,6933,截点前后 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足；外部仅 MAP 代理
+eicu,24,escalation,landmark-endpoints-v2,后续 24 小时记录新血管活性药或通气相关药物医嘱；医嘱代理，探索性,96447,55627,40820,1541,54086,未记录新药物医嘱且 ICU 随访不足 24 小时；外部仅医嘱代理

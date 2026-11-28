@@ -1,0 +1,47 @@
+{
+  "mimic_iv_3h": {
+    "n": 50641,
+    "age_verified": true
+  },
+  "mimic_iv_6h": {
+    "n": 50264,
+    "age_verified": true
+  },
+  "mimic_iv_12h": {
+    "n": 48865,
+    "age_verified": true
+  },
+  "mimic_iv_18h": {
+    "n": 45442,
+    "age_verified": true
+  },
+  "mimic_iv_24h": {
+    "n": 40016,
+    "age_verified": true
+  },
+  "eicu_3h": {
+    "n": 135045,
+    "n_without_vitals": 1829,
+    "unknown_verified": true
+  },
+  "eicu_6h": {
+    "n": 132546,
+    "n_without_vitals": 1626,
+    "unknown_verified": true
+  },
+  "eicu_12h": {
+    "n": 125969,
+    "n_without_vitals": 1385,
+    "unknown_verified": true
+  },
+  "eicu_18h": {
+    "n": 114276,
+    "n_without_vitals": 1180,
+    "unknown_verified": true
+  },
+  "eicu_24h": {
+    "n": 96447,
+    "n_without_vitals": 953,
+    "unknown_verified": true
+  }
+}
