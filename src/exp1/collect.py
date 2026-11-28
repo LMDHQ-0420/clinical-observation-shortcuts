@@ -1,5 +1,6 @@
-"""只读取冻结模型输出，生成主分析正式表。"""
+"""只读取冻结模型输出，按独立配置并行生成主分析正式表。"""
 from __future__ import annotations
+from concurrent.futures import ProcessPoolExecutor
 import itertools
 import json
 from pathlib import Path
@@ -26,51 +27,73 @@ def read_group(root: Path, task: str, model: str, window_h: int,
     return manifest, frame
 
 
-def collect(root: Path, protocol: dict, n_bootstrap: int | None = None):
-    count = protocol["n_bootstrap"] if n_bootstrap is None else n_bootstrap
-    model_rows, gain_rows = [], []
-    for task, model, window_h, seed in itertools.product(TASKS, MODELS, WINDOWS, SEEDS):
-        frames, manifests, metrics = {}, {}, {}
-        for predictor_set in PREDICTOR_SETS:
-            manifest, frame = read_group(root, task, model, window_h, seed,
-                                         "first_measurements", predictor_set)
-            manifests[predictor_set], frames[predictor_set] = manifest, frame
-            met = assess(frame.y_true.to_numpy(), frame.probability.to_numpy())
-            metrics[predictor_set] = met
-            model_rows.append({
-                "analysis_id": protocol["analysis_id"], "task": task,
+def _one_config(args):
+    root, analysis_id, count, task, model, window_h, seed = args
+    frames, manifests, metrics = {}, {}, {}
+    model_rows = []
+    for predictor_set in PREDICTOR_SETS:
+        manifest, frame = read_group(root, task, model, window_h, seed,
+                                     "first_measurements", predictor_set)
+        manifests[predictor_set], frames[predictor_set] = manifest, frame
+        met = assess(frame.y_true.to_numpy(), frame.probability.to_numpy())
+        metrics[predictor_set] = met
+        model_rows.append({
+            "analysis_id": analysis_id, "task": task,
+            "model": model, "window_h": window_h, "seed": seed,
+            "state_representation": "first_measurements", "predictor_set": predictor_set,
+            "cohort_id": manifest["cohort_id"], "split_id": manifest["split_id"],
+            "endpoint_version": manifest["endpoint_version"],
+            "fit_id": manifest["fit_id"], "evaluation_id": manifest["evaluation_id"],
+            "fit_source": manifest["fit_source"], **met,
+        })
+    baseline = frames["clinical_state"]
+    for name, frame in frames.items():
+        if (not np.array_equal(frame.subject_id, baseline.subject_id) or
+            not np.array_equal(frame.stay_id, baseline.stay_id) or
+            not np.array_equal(frame.y_true, baseline.y_true)):
+            raise ValueError(f"输入组患者或标签不一致: {task}/{model}/{window_h}/{seed}/{name}")
+    probability = {name: frame.probability.to_numpy() for name, frame in frames.items()}
+    interval = paired_interval(baseline.y_true.to_numpy(), probability, count,
+                               f"exp1/{task}/{model}/{window_h}/{seed}")
+    m = manifests["full_model"]
+    gain_row = {"analysis_id": analysis_id, "task": task,
                 "model": model, "window_h": window_h, "seed": seed,
-                "state_representation": "first_measurements", "predictor_set": predictor_set,
-                "cohort_id": manifest["cohort_id"], "split_id": manifest["split_id"],
-                "endpoint_version": manifest["endpoint_version"],
-                "fit_id": manifest["fit_id"], "evaluation_id": manifest["evaluation_id"],
-                "fit_source": manifest["fit_source"], **met,
-            })
-        baseline = frames["clinical_state"]
-        for name, frame in frames.items():
-            if not np.array_equal(frame.subject_id, baseline.subject_id) or not np.array_equal(frame.stay_id, baseline.stay_id) or not np.array_equal(frame.y_true, baseline.y_true):
-                raise ValueError(f"输入组患者或标签不一致: {task}/{model}/{window_h}/{seed}/{name}")
-        g = gains(metrics)
-        probability = {name: frame.probability.to_numpy() for name, frame in frames.items()}
-        interval = paired_interval(baseline.y_true.to_numpy(), probability, count,
-                                   f"exp1/{task}/{model}/{window_h}/{seed}")
-        m = manifests["full_model"]
-        gain_rows.append({"analysis_id": protocol["analysis_id"], "task": task,
-                          "model": model, "window_h": window_h, "seed": seed,
-                          "state_representation": "first_measurements", "cohort_id": m["cohort_id"],
-                          "split_id": m["split_id"], "endpoint_version": m["endpoint_version"],
-                          "evaluation_id": m["evaluation_id"],
-                          "n": len(baseline), "n_positive": int(baseline.y_true.sum()),
-                          "n_negative": int((1 - baseline.y_true).sum()),
-                          "evaluable": metrics["full_model"]["evaluable"],
-                          "unevaluable_reason": metrics["full_model"]["unevaluable_reason"],
-                          **{f"fit_id_{k}": v["fit_id"] for k, v in manifests.items()},
-                          **g, **interval})
+                "state_representation": "first_measurements", "cohort_id": m["cohort_id"],
+                "split_id": m["split_id"], "endpoint_version": m["endpoint_version"],
+                "evaluation_id": m["evaluation_id"],
+                "n": len(baseline), "n_positive": int(baseline.y_true.sum()),
+                "n_negative": int((1 - baseline.y_true).sum()),
+                "evaluable": metrics["full_model"]["evaluable"],
+                "unevaluable_reason": metrics["full_model"]["unevaluable_reason"],
+                **{f"fit_id_{k}": v["fit_id"] for k, v in manifests.items()},
+                **gains(metrics), **interval}
+    return model_rows, gain_row
+
+
+def collect(root: Path, protocol: dict, n_bootstrap: int | None = None,
+            workers: int = 8):
+    count = protocol["n_bootstrap"] if n_bootstrap is None else n_bootstrap
+    jobs = [(root, protocol["analysis_id"], count, *key)
+            for key in itertools.product(TASKS, MODELS, WINDOWS, SEEDS)]
+    model_rows, gain_rows = [], []
+    if workers == 1:
+        results = map(_one_config, jobs)
+        for item in results:
+            models, gain = item
+            model_rows.extend(models)
+            gain_rows.append(gain)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for done, (models, gain) in enumerate(pool.map(_one_config, jobs), 1):
+                model_rows.extend(models)
+                gain_rows.append(gain)
+                if done % 25 == 0 or done == len(jobs):
+                    print('exp1 collected', done, 'of', len(jobs), flush=True)
     dest = root / "exp1"
     atomic_csv(dest / "model_metrics.csv.gz", pd.DataFrame(model_rows))
-    gain_table=pd.DataFrame(gain_rows)
+    gain_table = pd.DataFrame(gain_rows)
     atomic_csv(dest / "gain_metrics.csv.gz", gain_table)
-    summary=gain_table.groupby(['task','model','window_h','state_representation'],as_index=False).agg(
+    summary = gain_table.groupby(['task','model','window_h','state_representation'],as_index=False).agg(
         n_seeds=('seed','nunique'),n_test_mean=('n','mean'),
         n_positive_mean=('n_positive','mean'),
         observation_gain=('observation_gain','mean'),
@@ -78,9 +101,9 @@ def collect(root: Path, protocol: dict, n_bootstrap: int | None = None):
         combined_gain=('combined_gain','mean'),
         brier_improvement=('brier_improvement','mean'))
     summary.insert(0,'analysis_id',protocol['analysis_id'])
-    summary['complete_config']=summary.n_seeds.eq(len(SEEDS))
-    if not np.allclose(summary.combined_gain,summary.observation_gain+summary.treatment_gain,
-                       equal_nan=True,atol=1e-12):
+    summary['complete_config'] = summary.n_seeds.eq(len(SEEDS))
+    if not np.allclose(summary.combined_gain, summary.observation_gain+summary.treatment_gain,
+                       equal_nan=True, atol=1e-12):
         raise ValueError('跨种子增益分解恒等式失败')
-    atomic_csv(dest/'config_summary.csv.gz',summary)
+    atomic_csv(dest/'config_summary.csv.gz', summary)
     return len(model_rows), len(gain_rows)
