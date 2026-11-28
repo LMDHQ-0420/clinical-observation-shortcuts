@@ -100,16 +100,17 @@ def pair(frame: pd.DataFrame, caliper_sd: float, age_limit: float, train_logit_s
     return pd.DataFrame(pairs)
 
 
-def run(run_dir: Path, data_root: Path, registry: pd.DataFrame) -> None:
+def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
+        windows=(3, 6, 12, 18, 24), seeds=(42, 43, 44, 45, 46)) -> None:
     state = pd.read_parquet(data_root / "mimic_iv_clinical_state.parquet")
     diagnostics, all_pairs, thresholds = [], [], []
-    for window in (3, 6, 12, 18, 24):
+    for window in windows:
         cohort = pd.read_parquet(data_root / f"mimic_iv_{window}h.parquet")
         st = state.loc[state.window_h.eq(window)].drop(columns="window_h")
         cohort = cohort.merge(st, on="stay_id", how="left", validate="one_to_one")
         if cohort.prediction_cutoff.isna().any():
             raise ValueError(f"{window}h 临床状态未覆盖完整队列")
-        for seed in (42, 43, 44, 45, 46):
+        for seed in seeds:
             train, _, test = split_frame(cohort, registry, seed=seed)
             # 用训练集分位点限制显然不合理的生命体征极端值；缺失仍保留并另设指示。
             clipping = {}

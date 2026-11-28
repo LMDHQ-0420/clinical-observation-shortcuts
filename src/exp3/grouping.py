@@ -1,6 +1,7 @@
 """内部来源分解及同配置外部变化；只读取 Exp1 与 Exp5。"""
 from __future__ import annotations
 from pathlib import Path
+import hashlib
 import numpy as np
 import pandas as pd
 from src.exp1.trainer import atomic_csv
@@ -27,7 +28,8 @@ def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
         raise ValueError("外部医院配置缺少内部来源")
     components = merged[[*cols, "hospital_id", "n", "n_positive", "n_negative",
                          "eligible", "sensitivity_eligible", "evaluable", "unevaluable_reason",
-                         "evaluation_id", "analysis_id_external"]].rename(columns={"analysis_id_external": "analysis_id"}).copy()
+                         "evaluation_id", "analysis_id", "fit_id_clinical_state",
+                         "fit_id_clinical_state_treatment", "fit_id_full_model"]].copy()
     for gain in GAIN_NAMES:
         components[f"{gain}_gain_internal"] = merged[f"{gain}_gain_internal"]
         components[f"{gain}_gain_external"] = merged[f"{gain}_gain_external"]
@@ -51,6 +53,24 @@ def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
         **{name: (name, "mean") for name in agg},
         n_hospitals=("hospital_id", "nunique"), n_configs=("n_configs", "sum")).reset_index()
     summary.insert(0, "analysis_id", protocol["analysis_id"])
+    # 医院是跨医院总体区间的独立抽样单位；三个来源共用同一医院抽样。
+    for task in summary.task:
+        section=hospital.loc[hospital.task.eq(task)]
+        n=len(section)
+        rng=np.random.default_rng(int.from_bytes(hashlib.sha256(
+            f"hospital/{task}/{protocol['analysis_id']}".encode()).digest()[:8],'big'))
+        draws={name:[] for name in agg}
+        for _ in range(protocol['n_bootstrap']):
+            ix=rng.integers(0,n,n)
+            for name in agg:
+                draws[name].append(float(section.iloc[ix][name].mean()))
+        mask=summary.task.eq(task)
+        summary.loc[mask,'bootstrap_unit']='hospital'
+        summary.loc[mask,'bootstrap_requested']=protocol['n_bootstrap']
+        summary.loc[mask,'bootstrap_valid']=len(draws[next(iter(agg))])
+        for name,sample in draws.items():
+            summary.loc[mask,f'{name}_ci_low']=float(np.quantile(sample,.025))
+            summary.loc[mask,f'{name}_ci_high']=float(np.quantile(sample,.975))
     if not np.allclose(summary["combined_external_minus_internal"],
                        summary["observation_external_minus_internal"] +
                        summary["treatment_external_minus_internal"], equal_nan=True, atol=1e-12):

@@ -416,9 +416,9 @@ def _extract_stay_features(
     if prescriptions.empty:
         prescriptions = pd.DataFrame(columns=["starttime", "order_time", "drug"])
     if inputevents.empty:
-        inputevents = pd.DataFrame(columns=["starttime", "itemid", "amount"])
+        inputevents = pd.DataFrame(columns=["starttime", "storetime", "itemid", "amount"])
     if procedureevents.empty:
-        procedureevents = pd.DataFrame(columns=["starttime", "itemid"])
+        procedureevents = pd.DataFrame(columns=["starttime", "storetime", "itemid"])
 
     row: dict = {"stay_id": stay_id, "hadm_id": hadm_id,
                  "subject_id": stay["subject_id"], "window_h": window_h}
@@ -628,12 +628,14 @@ def _compute_aki(labevents: pd.DataFrame,
     return 0.0 if pd.notna(discharge_time) and discharge_time >= window_end + pd.Timedelta(hours=48) else np.nan
 
 
-def _gcs_total(chartevents: pd.DataFrame, t_start: pd.Timestamp, t_end: pd.Timestamp) -> float:
+def _gcs_total(chartevents: pd.DataFrame, t_start: pd.Timestamp,
+               t_end: pd.Timestamp, *, pre_cutoff: bool = False) -> float:
     GCS_EYE, GCS_VBL, GCS_MOT = 220739, 223900, 223901
+    observed_time = chartevents['available_time'] if pre_cutoff else chartevents['charttime']
     sub = chartevents[
-        (chartevents["charttime"] >= t_start) &
-        (chartevents["charttime"] < t_end) &
-        (chartevents["itemid"].isin([GCS_EYE, GCS_VBL, GCS_MOT]))
+        (chartevents['charttime'] >= t_start) &
+        (observed_time < t_end) &
+        (chartevents['itemid'].isin([GCS_EYE, GCS_VBL, GCS_MOT]))
     ]
     if sub.empty:
         return np.nan
@@ -652,7 +654,7 @@ def _compute_sepsis_deterioration(
     post_end = window_end + pd.Timedelta(hours=24)
 
     # GCS proxy: drop >= 3 points ≈ neuro SOFA +2
-    gcs_pre = _gcs_total(chartevents, pre_start, window_end)
+    gcs_pre = _gcs_total(chartevents, pre_start, window_end, pre_cutoff=True)
     gcs_post = _gcs_total(chartevents, window_end, post_end)
     if pd.notna(gcs_pre) and pd.notna(gcs_post) and (gcs_pre - gcs_post) >= 3:
         return 1

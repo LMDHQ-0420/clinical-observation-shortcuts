@@ -11,7 +11,7 @@
 - 概率误差：`brier_improvement = Brier(clinical_state_treatment) − Brier(full_model)`；正值表示总体 Brier 误差减小。
 - 外部主分析只将两项死亡结局解释为跨医院验证；其余三项完整保留为探索性结果。
 
-[证据与未确定事项](docs/audit/landmark_v2_uncertainties.md) 逐项记录原始字段能支持的结论及不能直接证明的时间语义。正式定义、bootstrap、患者划分见 `outputs/analysis_protocol.json`；逐窗口人数变化见 `outputs/data_impact.csv`。
+[证据与未确定事项](docs/audit/landmark_v2_uncertainties.md) 逐项记录原始字段能支持的结论及不能直接证明的时间语义。正式定义、bootstrap、患者划分见 `outputs/analysis_protocol.json`；逐窗口人数变化与排除原因见 `outputs/data_impact.csv`、`outputs/riskset_audit.csv`、`outputs/split_impact.csv`。
 
 ## 运行
 

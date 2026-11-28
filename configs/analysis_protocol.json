@@ -1,7 +1,7 @@
 {
   "protocol_id": "landmark-v2-20261128",
   "endpoint_version": "landmark-endpoints-v2",
-  "analysis_id": "paired-gain-bootstrap-v2-1000",
+  "analysis_id": "paired-gain-bootstrap-v2-200",
   "datasets": {
     "internal": "MIMIC-IV 2.2",
     "external": "eICU-CRD 2.0"
@@ -71,7 +71,7 @@
     "combined_gain": "AUROC(full_model)-AUROC(clinical_state)",
     "brier_improvement": "Brier(clinical_state_treatment)-Brier(full_model)"
   },
-  "n_bootstrap": 1000,
+  "n_bootstrap": 200,
   "bootstrap_unit": "patient; matched analysis samples pairs; hospital summary samples hospitals",
   "probability_analysis": {
     "task": "inhosp_mortality",

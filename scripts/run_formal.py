@@ -5,6 +5,10 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 import argparse
+import datetime
+import hashlib
+import subprocess
+import traceback
 import itertools
 import json
 import shutil
@@ -17,7 +21,7 @@ ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.trainer import MODELS,TASKS,WINDOWS,SEEDS,fit_group
-from src.formal.splits import make_registry, audit_legacy_conflicts
+from src.formal.splits import make_registry, audit_legacy_conflicts, audit_split_impact
 from src.formal.identity import file_hash
 
 WORKER={}
@@ -67,6 +71,7 @@ def prepare(data_root:Path, output_root:Path):
     registry=make_registry(ROOT/'data/processed/mimic_iv_3h.parquet',
                            data_root/'mimic_iv_3h.parquet',data_root/'split_registry.parquet')
     audit_legacy_conflicts(ROOT/'data/processed',registry,TASKS,WINDOWS,output_root/'legacy_split_conflicts.csv')
+    audit_split_impact(ROOT/'data/processed',data_root,registry,TASKS,WINDOWS,output_root/'split_impact.csv')
     state = build_state(data_root)
     if state is None:
         state = pd.read_parquet(data_root / 'mimic_iv_clinical_state.parquet')
@@ -103,6 +108,8 @@ def prepare(data_root:Path, output_root:Path):
                                'old_positive':int(old[task].sum()),
                                'new_known':int(known.sum()),'new_unknown':int((~known).sum()),
                                'new_positive':int(new.loc[known,task].sum())})
+    from src.formal.data_audit import riskset_audit
+    riskset_audit(ROOT,data_root,output_root/'riskset_audit.csv')
     report=output_root/'data_impact.csv'
     report.parent.mkdir(parents=True,exist_ok=True)
     pd.DataFrame(impact).to_csv(report,index=False)
@@ -137,16 +144,22 @@ def parallel_stage(action, config_path,data_root,output_root,protocol_path,regis
     done=0
     with ProcessPoolExecutor(max_workers=workers,initializer=init_worker,initargs=initargs) as pool:
         future={pool.submit(function,item):item for item in items}
-        for completed in as_completed(future):
-            item=future[completed]
-            try:
-                result=completed.result()
-            except Exception as exc:
-                print('FAILED',item,repr(exc),flush=True)
-                raise
-            done+=1
-            if done%10==0 or done==len(items):
-                print(action,'complete',done,'remaining',len(items)-done,'latest',result,flush=True)
+        try:
+            for completed in as_completed(future):
+                item=future[completed]
+                try:
+                    result=completed.result()
+                except Exception as exc:
+                    print('FAILED',item,repr(exc),flush=True)
+                    raise
+                done+=1
+                if done%10==0 or done==len(items):
+                    print(action,'complete',done,'remaining',len(items)-done,'latest',result,flush=True)
+        except BaseException:
+            for pending in future:
+                pending.cancel()
+            pool.shutdown(wait=True,cancel_futures=True)
+            raise
 
 
 def evaluate(output_root:Path,data_root:Path,protocol:dict):
@@ -195,7 +208,7 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
               'exp2':['balance.csv','matched_metrics.csv.gz','matched_contrasts.csv.gz','state_control_metrics.csv.gz','state_control_contrasts.csv.gz','state_control_coverage.csv','context_metrics.csv.gz','diagnosis_metrics.csv.gz'],
               'exp3':['gain_components.csv.gz','transfer_components.csv.gz','transfer_summary.csv.gz'],
               'exp4':['age_metrics.csv.gz','age_contrasts.csv.gz','age_transfer_contrasts.csv.gz','age_eligibility.csv'],
-              'exp5':['hospital_metrics.csv.gz','hospital_reversal.csv.gz','hospital_eligibility.csv','probability_metrics.csv.gz','probability_contrasts.csv.gz']}
+              'exp5':['hospital_metrics.csv.gz','hospital_reversal.csv.gz','hospital_summary.csv.gz','hospital_eligibility.csv','probability_metrics.csv.gz','probability_contrasts.csv.gz']}
     external_count=0
     for task,model,window,seed,state,predictor_set in jobs():
         if state!='first_measurements':
@@ -258,8 +271,9 @@ def promote(data_root: Path, output_root: Path):
     for source in sorted(data_root.iterdir()):
         if source.is_file() and source.suffix in ('.parquet', '.json'):
             moves.append((source, ROOT / 'data/processed' / source.name))
-    for relative in ('analysis_protocol.json', 'data_impact.csv', 'data_source_manifest.json',
-                     'validation_report.json', 'models/tabular', 'exp1', 'exp2', 'exp3', 'exp4', 'exp5'):
+    for relative in ('analysis_protocol.json', 'data_impact.csv', 'riskset_audit.csv', 'data_source_manifest.json',
+                     'validation_report.json', 'legacy_split_conflicts.csv', 'split_impact.csv', 'fig_checksum_before.txt',
+                     'model_registry.csv.gz', 'run_log.jsonl', 'models/tabular', 'exp1', 'exp2', 'exp3', 'exp4', 'exp5'):
         source = output_root / relative
         if not source.exists():
             raise FileNotFoundError(source)
@@ -318,13 +332,37 @@ def main():
         shutil.copy2(ROOT/'configs/analysis_protocol.json',protocol_path)
     protocol=json.loads(protocol_path.read_text())
     registry=data_root/'split_registry.parquet'
+    code_files=[path for folder in ('src','scripts','configs') for path in (ROOT/folder).rglob('*')
+                if path.is_file() and path.suffix in ('.py','.yaml','.json')]
+    code_identity=hashlib.sha256(''.join(f'{path.relative_to(ROOT)}:{file_hash(path)}\n'
+                                      for path in sorted(code_files)).encode()).hexdigest()
+    commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    log=output_root/'run_log.jsonl'
+    def record(stage,status,**details):
+        entry={'time_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               'stage':stage,'status':status,'command':' '.join(sys.argv),
+               'config':str(a.config.resolve()),'data_root':str(data_root),
+               'output_root':str(output_root),'code_commit':commit,
+               'code_sha256':code_identity,**details}
+        log.parent.mkdir(parents=True,exist_ok=True)
+        with log.open('a') as stream:
+            stream.write(json.dumps(entry,ensure_ascii=False,default=str)+'\n')
     for stage in (('prepare','plan','train','infer','evaluate','collect','validate','promote') if a.stage=='run' else (a.stage,)):
-        if stage=='prepare':prepare(data_root,output_root)
-        elif stage=='plan':plan(a.config,data_root,output_root,protocol_path,registry)
-        elif stage in ('train','infer'):parallel_stage(stage,a.config,data_root,output_root,protocol_path,registry,a.workers)
-        elif stage=='evaluate':evaluate(output_root,data_root,protocol)
-        elif stage=='collect':collect(output_root,protocol)
-        elif stage=='validate':validate(data_root,output_root,protocol)
-        elif stage=='promote':promote(data_root,output_root)
+        record(stage,'started')
+        try:
+            if stage=='prepare':prepare(data_root,output_root)
+            elif stage=='plan':plan(a.config,data_root,output_root,protocol_path,registry)
+            elif stage in ('train','infer'):parallel_stage(stage,a.config,data_root,output_root,protocol_path,registry,a.workers)
+            elif stage=='evaluate':evaluate(output_root,data_root,protocol)
+            elif stage=='collect':collect(output_root,protocol)
+            elif stage=='validate':validate(data_root,output_root,protocol)
+            elif stage=='promote':promote(data_root,output_root)
+        except BaseException as exc:
+            record(stage,'failed',error=repr(exc),traceback=traceback.format_exc())
+            raise
+        else:
+            if stage=='promote':
+                log=ROOT/'outputs/run_log.jsonl'
+            record(stage,'complete')
 
 if __name__=='__main__':main()

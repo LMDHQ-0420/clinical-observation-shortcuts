@@ -90,3 +90,34 @@ def audit_legacy_conflicts(legacy_root: Path, registry: pd.DataFrame,
     output.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(output, index=False)
     return result
+
+
+def audit_split_impact(legacy_root: Path, current_root: Path, registry: pd.DataFrame,
+                       tasks: tuple[str, ...], windows: tuple[int, ...],
+                       output: Path) -> pd.DataFrame:
+    """逐任务、窗口和种子记录新旧训练/验证/测试人数与事件数。"""
+    from src.data.transforms import split_cohort
+    rows=[]
+    for window in windows:
+        old=pd.read_parquet(legacy_root/f'mimic_iv_{window}h.parquet')
+        new=pd.read_parquet(current_root/f'mimic_iv_{window}h.parquet')
+        for task in tasks:
+            original=old.loc[old[task].notna()]
+            current=new.loc[new[task].notna()]
+            for seed in SEEDS:
+                legacy_parts=split_cohort(original,seed=seed)
+                current_parts=split_frame(current,registry,seed)
+                row={'window_h':window,'task':task,'seed':seed,
+                     'n_old_unknown':int(old[task].isna().sum()),
+                     'n_new_unknown':int(new[task].isna().sum())}
+                for name,old_part,new_part in zip(('train','validation','test'),
+                                                  legacy_parts,current_parts):
+                    row[f'n_old_{name}']=len(old_part)
+                    row[f'n_new_{name}']=len(new_part)
+                    row[f'positive_old_{name}']=int(old_part[task].sum())
+                    row[f'positive_new_{name}']=int(new_part[task].sum())
+                rows.append(row)
+    result=pd.DataFrame(rows)
+    output.parent.mkdir(parents=True,exist_ok=True)
+    result.to_csv(output,index=False)
+    return result

@@ -10,11 +10,14 @@ __pycache__/
 /outputs/*
 !/outputs/analysis_protocol.json
 !/outputs/data_impact.csv
+!/outputs/riskset_audit.csv
 !/outputs/legacy_split_conflicts.csv
+!/outputs/split_impact.csv
 !/outputs/formal_release_manifest.json
 !/outputs/fig_checksum_before.txt
 !/outputs/data_source_manifest.json
 !/outputs/model_registry.csv.gz
+!/outputs/run_log.jsonl
 !/outputs/validation_report.json
 !/outputs/exp[1-5]/
 /outputs/exp[1-5]/*
@@ -38,6 +41,7 @@ __pycache__/
 !/outputs/exp4/age_eligibility.csv
 !/outputs/exp5/hospital_metrics.csv.gz
 !/outputs/exp5/hospital_reversal.csv.gz
+!/outputs/exp5/hospital_summary.csv.gz
 !/outputs/exp5/hospital_eligibility.csv
 !/outputs/exp5/probability_metrics.csv.gz
 !/outputs/exp5/probability_contrasts.csv.gz

@@ -57,3 +57,91 @@ def test_synchronous_patient_and_pair_bootstrap():
     multi=seed_synchronous_probability_interval(y,np.stack([p,p]),np.stack([p,p]),50,'seed')
     assert multi['observation_gain_ci_low']==0
     assert multi['brier_improvement_ci_high']==0
+
+
+def test_post_cutoff_entry_never_changes_mimic_inputs():
+    from src.data.mimic_cohort import _extract_stay_features, VASOPRESSOR_ITEMIDS
+    t=pd.Timestamp('2020-01-01')
+    cutoff=t+pd.Timedelta(hours=3)
+    stay=pd.Series({'stay_id':1,'hadm_id':2,'subject_id':3,'intime':t,
+                    'outtime':t+pd.Timedelta(days=4),'anchor_age':50,'gender':'M',
+                    'admission_location':'EMERGENCY','hospital_expire_flag':0,
+                    'deathtime':pd.NaT,'dischtime':t+pd.Timedelta(days=5)})
+    ce=pd.DataFrame({'charttime':[cutoff-pd.Timedelta(minutes=20)],
+                     'available_time':[cutoff+pd.Timedelta(minutes=10)],
+                     'itemid':[220045],'valuenum':[72.]})
+    le=pd.DataFrame({'charttime':[cutoff-pd.Timedelta(minutes=30)],
+                     'available_time':[cutoff+pd.Timedelta(minutes=5)],
+                     'itemid':[50912],'valuenum':[1.2]})
+    ie=pd.DataFrame({'starttime':[cutoff-pd.Timedelta(minutes=40)],
+                     'storetime':[cutoff+pd.Timedelta(minutes=2)],
+                     'itemid':[VASOPRESSOR_ITEMIDS[0]],'amount':[1.]})
+    pr=pd.DataFrame({'starttime':[cutoff-pd.Timedelta(minutes=15)],
+                     'order_time':[cutoff+pd.Timedelta(minutes=1)],
+                     'drug':['vancomycin']})
+    row=_extract_stay_features(stay,3,ce,le,pr,ie,pd.DataFrame(),{},{},{})
+    assert np.isnan(row['hr_first']) and np.isnan(row['creatinine_first'])
+    assert row['vitals_count_3h']==0 and row['labs_count_3h']==0
+    assert row['vasopressors_24h']==0 and row['antibiotics_24h']==0
+
+
+def test_metrics_recompute_from_the_same_probabilities():
+    from src.formal.statistics import assess, gains
+    y=np.array([0,0,1,1])
+    p={'clinical_state':np.array([.1,.4,.6,.7]),
+       'observation':np.array([.2,.3,.6,.8]),
+       'clinical_state_treatment':np.array([.1,.2,.7,.8]),
+       'full_model':np.array([.05,.25,.8,.9])}
+    metrics={name:assess(y,value) for name,value in p.items()}
+    result=gains(metrics)
+    assert np.isclose(result['combined_gain'],result['observation_gain']+result['treatment_gain'])
+    assert np.isclose(result['brier_improvement'],
+                      np.mean((p['clinical_state_treatment']-y)**2)-
+                      np.mean((p['full_model']-y)**2))
+    assert np.isnan(assess(np.zeros(4,dtype=int),p['full_model'])['auroc'])
+    assert np.isfinite(assess(np.zeros(4,dtype=int),p['full_model'])['brier'])
+
+
+def test_eicu_revised_lab_and_late_order_are_unavailable():
+    from src.data.eicu_cohort import _extract_stay_features
+    stay=pd.Series({'patientunitstayid':1,'uniquepid':'abc','hospitalid':2,
+                    'unitdischargeoffset':4000,'hospitaldischargeoffset':5000,
+                    'age_num':55,'gender':'Male','unitadmitsource':'Emergency Room',
+                    'unitdischargestatus':'Alive','hospitaldischargestatus':'Alive'})
+    lab=pd.DataFrame({'labresultoffset':[120], 'labresultrevisedoffset':[200],
+                      'labname':['creatinine'],'labresult':[1.5]})
+    med=pd.DataFrame({'drugstartoffset':[100], 'drugorderoffset':[220],
+                      'drugname':['vancomycin']})
+    row=_extract_stay_features(stay,3,lab,pd.DataFrame(),med,{},pd.DataFrame())
+    assert np.isnan(row['creatinine_first'])
+    assert row['labs_count_3h']==0
+    assert row['antibiotics_24h']==0 and row['orders_count_24h']==0
+
+
+def test_exp3_uses_same_hospital_config_rows_for_decomposition(tmp_path:Path):
+    from src.exp3.grouping import collect
+    (tmp_path/'exp1').mkdir();(tmp_path/'exp5').mkdir()
+    internal=[];external=[]
+    for seed in (42,43,44,45,46):
+        common={'task':'inhosp_mortality','model':'lr','window_h':24,'seed':seed}
+        ids={'fit_id_clinical_state':'a','fit_id_clinical_state_treatment':'b',
+             'fit_id_full_model':'c'}
+        internal.append({**common,**ids,'analysis_id':'test','n':100,'n_positive':10,
+                         'n_negative':90,'observation_gain':.02,'treatment_gain':.03,
+                         'combined_gain':.05,'brier_improvement':.01,'evaluation_id':'i'})
+        external.append({**common,**ids,'analysis_id':'test','hospital_id':1,'n':100,
+                         'n_positive':10,'n_negative':90,'eligible':True,
+                         'sensitivity_eligible':False,'evaluable':True,
+                         'unevaluable_reason':'','evaluation_id':'e',
+                         'observation_gain':-.01,'treatment_gain':.04,
+                         'combined_gain':.03})
+    pd.DataFrame(internal).to_csv(tmp_path/'exp1/gain_metrics.csv.gz',index=False)
+    pd.DataFrame(external).to_csv(tmp_path/'exp5/hospital_metrics.csv.gz',index=False)
+    result=collect(tmp_path,{'analysis_id':'test','n_bootstrap':20})
+    summary=pd.read_csv(tmp_path/'exp3/transfer_summary.csv.gz')
+    assert result==(5,5,1)
+    assert np.isclose(summary.observation_external_minus_internal.iloc[0],-.03)
+    assert np.isclose(summary.combined_external_minus_internal.iloc[0],
+                      summary.observation_external_minus_internal.iloc[0]+
+                      summary.treatment_external_minus_internal.iloc[0])
+    assert summary.bootstrap_unit.iloc[0]=='hospital'

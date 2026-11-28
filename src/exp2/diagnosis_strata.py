@@ -16,10 +16,10 @@ def collect(root:Path,data_root:Path,protocol:dict):
     side=pd.read_parquet(data_root/"eicu_diagnosis_timing.parquet")
     rows=[]
     for task,model,window_h,seed in itertools.product(TASKS,MODELS,WINDOWS,SEEDS):
-        frames={}
+        frames={};manifests={}
         for predictor_set in PREDICTOR_SETS:
-            _,frame=read_external(root,task,model,window_h,seed,predictor_set)
-            frames[predictor_set]=frame
+            manifest,frame=read_external(root,task,model,window_h,seed,predictor_set)
+            frames[predictor_set]=frame;manifests[predictor_set]=manifest
         base=frames["full_model"]
         flags=side.loc[side.window_h.eq(window_h),["stay_id",*STRATA]]
         joined=base.merge(flags,on="stay_id",validate="one_to_one")
@@ -32,6 +32,10 @@ def collect(root:Path,data_root:Path,protocol:dict):
             metrics={name:assess(y,frame.loc[ix,"probability"].to_numpy()) for name,frame in frames.items()}
             rows.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
                          "window_h":window_h,"seed":seed,"diagnosis_stratum":stratum,
+                         "evaluation_id":manifests['full_model']['evaluation_id'],
+                         "cohort_id":manifests['full_model']['cohort_id'],
+                         "endpoint_version":manifests['full_model']['endpoint_version'],
+                         **{f'fit_id_{name}':manifest['fit_id'] for name,manifest in manifests.items()},
                          "n":len(y),"n_positive":int(y.sum()),"n_negative":int(len(y)-y.sum()),
                          "evaluable":metrics["full_model"]["evaluable"],
                          "unevaluable_reason":metrics["full_model"]["unevaluable_reason"],

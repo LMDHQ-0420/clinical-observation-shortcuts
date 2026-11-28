@@ -81,6 +81,9 @@ def build(data_root: Path) -> None:
     frame = cohort.merge(stays, on="stay_id", validate="one_to_one")
     if frame.intime.isna().any():
         raise ValueError("ICU 入科时间缺失")
+    eligible = {window: set(pd.read_parquet(data_root / f'mimic_iv_{window}h.parquet',
+                                             columns=['stay_id']).stay_id)
+                for window in WINDOWS}
     out = data_root / "mimic_iv_clinical_state.parquet"
     temp = out.with_suffix(".tmp.parquet")
     writer = None
@@ -88,7 +91,7 @@ def build(data_root: Path) -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         batch = []
         for i, rows in enumerate(pool.map(extract_one, inputs), 1):
-            batch.extend(rows)
+            batch.extend(row for row in rows if row['stay_id'] in eligible[row['window_h']])
             if i % 1000 == 0 or i == len(inputs):
                 table = pa.Table.from_pandas(pd.DataFrame(batch), preserve_index=False)
                 if writer is None:
@@ -102,10 +105,10 @@ def build(data_root: Path) -> None:
     writer.close()
     temp.replace(out)
     result = pd.read_parquet(out)
-    if len(result) != len(inputs) * len(WINDOWS):
+    if len(result) != sum(len(stays) for stays in eligible.values()):
         raise ValueError("提取结果行数不符")
     report = {
-        "source": "data/processed/cache/chartevents/{stay_id}.parquet",
+        "source": "data/processed/cache[/_landmark_short]/chartevents/{stay_id}.parquet",
         "source_event_time": "charttime",
         "availability_time": "max(charttime,storetime)",
         "selection": "[ICU intime, prediction cutoff); latest availability time, then latest charttime",

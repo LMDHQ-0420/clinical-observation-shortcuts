@@ -23,7 +23,7 @@
 
 ## 3. 结局可确定性
 
-- MIMIC 住院死亡使用 `admissions.deathtime` 的时间戳和 `hospital_expire_flag`。`patients.dod` 只有日期精度，不用于小时级 ICU 死亡判断。首次成人 ICU 住院中，住院死亡标记为 1 但缺 `deathtime` 的记录有 6 条；另有 342 条死亡时间在 ICU 入科前或住院出科后，需逐项标记时间冲突或未知，不能伪装为精确 ICU 死亡时刻。
+- MIMIC 住院死亡使用 `admissions.deathtime` 的时间戳和 `hospital_expire_flag`。`patients.dod` 只有日期精度，不用于小时级 ICU 死亡判断。首次成人 ICU 住院中，住院死亡标记为 1 但缺 `deathtime` 的记录有 6 条；另有 14 条 `deathtime` 在 ICU 入科前、328 条在住院出科后：前者在相应截点前不进入风险集，后者的死亡结局记未知；另有 1,695 条死亡发生在 ICU 出科后但住院结束前，属于可能的住院死亡而非 ICU 死亡，不能伪装为精确 ICU 死亡时刻。
 - eICU 有 `unitdischargestatus`、`hospitaldischargestatus` 和出科偏移；随机读取前 100,000 行，ICU 出科状态缺 21 行、医院出科状态缺 647 行。死亡日期并非独立时间戳，因此用状态加出科偏移定义截点后的死亡，缺失状态保留未知。
 - AKI：最后一个截点前可用肌酐作基线，48 小时内升高至少 0.3 mg/dL 或达到 1.5 倍。缺基线或缺后续肌酐时未知；未观察完整 48 小时的阴性判定仍需审查。
 - Deterioration：MIMIC 使用 24 小时内 GCS 降低至少 3 分或 MAP 从截点前中位数不低于 70 降至低于 65 的操作性终点。它**不是脓毒症诊断**。eICU 只有 MAP 代理，跨库定义不一致，外部仅探索性报告。
@@ -31,12 +31,19 @@
 
 ## 4. 划分、复用和统计
 
-- 原患者按旧 49,020 人的固定随机排列保留五个种子的归属；新增患者由 `SHA256(version|seed|patient ID)` 与 0.7/0.8 阈值无标签分配。每任务先按可确定标签筛选，再引用同一登记，不重新洗牌。
+- 已核查旧 5 窗口×5 任务×5 种子共 125 组：旧缓存均为同一批 49,020 人，统一登记与原随机划分的患者归属冲突数为 0。原患者按旧 49,020 人的固定随机排列保留五个种子的归属；新增患者由 `SHA256(version|seed|patient ID)` 与 0.7/0.8 阈值无标签分配。每任务先按可确定标签筛选，再引用同一登记，不重新洗牌。
 - 新风险集、结局及可用时间变化会改变旧训练输入；旧 625 个配置的 2,500 组权重不能仅凭文件存在复用。最终模型复用与重训数量必须依据新的逐组 `fit_id` 和 SHA 校验报告。
 - 外部两项死亡为主分析；AKI、Deterioration、Escalation 完整保留探索性输出和不可评估原因。
 - 医院基础资格拟定 `n>=100、阳性>=5、阴性>=5`，另报各至少 50 的敏感性。该资格仅按人数和结局类别，不按增益方向选医院。
 
-## 5. 待正式运行核验
+## 5. 字段语义的官方依据
+
+- [MIMIC-IV labevents](https://mimic.mit.edu/docs/iv/modules/hosp/labevents.html) 明确区分标本相关 `charttime` 与结果可用的 `storetime`；因此仅凭采样时间预测会产生提前使用检验结果的风险。
+- [eICU patient](https://eicu.mit.edu/eicutables/patient/) 说明 `unitVisitNumber` 是同一次住院内的 ICU 访次，而非跨所有住院的绝对时间顺序。这支持当前确定性索引规则，但不能证明它总是同一患者最早的历史 ICU 入院。
+- [eICU lab](https://eicu.mit.edu/eicutables/lab/) 将 `labResultOffset` 定义为采样偏移、`labResultRevisedOffset` 定义为修订结果录入偏移。使用较晚者是保守的可用性代理。
+- [eICU medication](https://eicu.mit.edu/eicutables/medication/) 明确说明药物表是医嘱，不保证实际给药；因此外部治疗和升阶变量只能按医嘱代理解释。
+
+## 6. 待正式运行核验
 
 1. 新 MIMIC/eICU 每窗口实际样本数、事件数、未知数与排除原因；尤其 eICU 新访次索引影响。
 2. POE 关联覆盖率、截点前延迟入库的全量影响，以及六个最新生命体征的覆盖率。

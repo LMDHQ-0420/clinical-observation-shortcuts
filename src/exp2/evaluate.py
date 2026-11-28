@@ -14,10 +14,10 @@ def collect(root: Path, data_root: Path, protocol: dict):
     pairs=pd.read_csv(root/"exp2/matched_pairs.csv.gz")
     metric_rows,contrast_rows,context_rows=[],[],[]
     for task,model,window_h,seed in itertools.product(TASKS,MODELS,WINDOWS,SEEDS):
-        frames={}
+        frames={};manifests={}
         for predictor_set in PREDICTOR_SETS:
-            _,frame=read_group(root,task,model,window_h,seed,"first_measurements",predictor_set)
-            frames[predictor_set]=frame
+            manifest,frame=read_group(root,task,model,window_h,seed,"first_measurements",predictor_set)
+            frames[predictor_set]=frame;manifests[predictor_set]=manifest
         base=frames["full_model"]
         for frame in frames.values():
             if not np.array_equal(frame.stay_id,base.stay_id) or not np.array_equal(frame.y_true,base.y_true):
@@ -43,13 +43,25 @@ def collect(root: Path, data_root: Path, protocol: dict):
             met=assess(y,probability);metrics[predictor_set]=met
             metric_rows.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
                                 "window_h":window_h,"seed":seed,"predictor_set":predictor_set,
-                                "state_representation":"first_measurements","n_pairs":len(kept),
+                                "state_representation":"first_measurements",
+                                "fit_id":manifests[predictor_set]['fit_id'],
+                                "evaluation_id":manifests[predictor_set]['evaluation_id'],
+                                "cohort_id":manifests[predictor_set]['cohort_id'],
+                                "split_id":manifests[predictor_set]['split_id'],
+                                "endpoint_version":manifests[predictor_set]['endpoint_version'],
+                                "n_pairs":len(kept),
                                 "n_unmatched":len(selected)-len(kept),"matching_source":"train-only OII and state propensity; test-only pairing",
                                 **met})
         ci=paired_interval(y,probabilities,protocol["n_bootstrap"],
                            f"matched/{task}/{model}/{window_h}/{seed}",joined.pair_index.to_numpy())
         contrast_rows.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
-                              "window_h":window_h,"seed":seed,"n_pairs":len(kept),
+                              "window_h":window_h,"seed":seed,
+                              "evaluation_id":manifests['full_model']['evaluation_id'],
+                              "cohort_id":manifests['full_model']['cohort_id'],
+                              "split_id":manifests['full_model']['split_id'],
+                              "endpoint_version":manifests['full_model']['endpoint_version'],
+                              **{f'fit_id_{name}':manifest['fit_id'] for name,manifest in manifests.items()},
+                              "n_pairs":len(kept),
                               "n":len(joined),"n_positive":int(y.sum()),"n_negative":int(len(y)-y.sum()),
                               **gains(metrics),**ci})
         cohort=pd.read_parquet(data_root/f"mimic_iv_{window_h}h.parquet",columns=["stay_id","admission_source"])

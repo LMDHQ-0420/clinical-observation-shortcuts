@@ -50,6 +50,8 @@ def collect(root: Path, protocol: dict):
                          "hospital_id":hospital_id,"age_group":str(age_group),
                          "endpoint_version":protocol["endpoint_version"],
                          "evaluation_id":manifests["full_model"]["evaluation_id"],
+                         "cohort_id":manifests["full_model"]["cohort_id"],
+                         **{f'fit_id_{name}':source['fit_id'] for name,source in manifests.items()},
                          **status,**{f"auroc_{name}":value["auroc"] for name,value in met.items()},**g}
                     metrics.append(row)
                     strata[str(age_group)]=row
@@ -57,6 +59,10 @@ def collect(root: Path, protocol: dict):
                     contrasts.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
                                       "window_h":window_h,"seed":seed,"environment":environment,
                                       "hospital_id":hospital_id,
+                                      "evaluation_id":manifests["full_model"]["evaluation_id"],
+                                      "cohort_id":manifests["full_model"]["cohort_id"],
+                                      "fit_id_full_model":manifests["full_model"]["fit_id"],
+                                      "fit_id_clinical_state_treatment":manifests["clinical_state_treatment"]["fit_id"],
                                       "age_gap_observation_gain":strata[">80"]["observation_gain"]-strata["<45"]["observation_gain"],
                                       "n_young":strata["<45"]["n"],"n_old":strata[">80"]["n"],
                                       "positive_young":strata["<45"]["n_positive"],

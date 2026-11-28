@@ -1,6 +1,7 @@
 """从冻结外部概率重算医院效应、反转和概率误差；不拟合模型。"""
 from __future__ import annotations
 import itertools
+import hashlib
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -85,6 +86,31 @@ def collect(root: Path, protocol: dict):
                         "reversal_fraction": numerator / denominator if denominator else np.nan,
                         "unevaluable_reason": "" if denominator else "zero_positive_internal_config"})
     atomic_csv(out / "hospital_reversal.csv.gz", pd.DataFrame(reverse))
+    summary_rows=[]
+    gain_cols=('observation_gain','treatment_gain','combined_gain','brier_improvement')
+    for rule in ('eligible','sensitivity_eligible'):
+        qualified=hospital.loc[hospital[rule]].copy()
+        configs=qualified.groupby(['task','hospital_id','model','window_h'],dropna=False).agg(
+            **{name:(name,'mean') for name in gain_cols},n_seeds=('seed','nunique')).reset_index()
+        configs=configs.loc[configs.n_seeds.eq(len(SEEDS))]
+        by_hospital=configs.groupby(['task','hospital_id'],dropna=False).agg(
+            **{name:(name,'mean') for name in gain_cols},n_configs=('model','size')).reset_index()
+        for task,section in by_hospital.groupby('task'):
+            row={'analysis_id':protocol['analysis_id'],'task':task,'eligibility_rule':rule,
+                 'n_hospitals':len(section),'n_configs':int(section.n_configs.sum()),
+                 'bootstrap_unit':'hospital','bootstrap_requested':protocol['n_bootstrap']}
+            rng=np.random.default_rng(int.from_bytes(hashlib.sha256(
+                f'hospital-summary/{task}/{rule}'.encode()).digest()[:8],'big'))
+            ix=rng.integers(0,len(section),(protocol['n_bootstrap'],len(section)))
+            for name in gain_cols:
+                values=section[name].to_numpy(dtype=float)
+                draws=values[ix].mean(axis=1)
+                row[name]=float(values.mean())
+                row[f'{name}_ci_low']=float(np.quantile(draws,.025))
+                row[f'{name}_ci_high']=float(np.quantile(draws,.975))
+            row['bootstrap_valid']=protocol['n_bootstrap']
+            summary_rows.append(row)
+    atomic_csv(out/'hospital_summary.csv.gz',pd.DataFrame(summary_rows))
     probability = hospital.loc[hospital.task.eq("inhosp_mortality") & hospital.window_h.eq(24) &
                                hospital.model.isin(("lr", "lgbm"))].copy()
     metric_rows = []
