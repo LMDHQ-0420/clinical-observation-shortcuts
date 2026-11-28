@@ -356,7 +356,7 @@ def promote(data_root: Path, output_root: Path):
         if not source.exists():
             raise FileNotFoundError(source)
         moves.append((source, ROOT / 'outputs' / relative))
-    for optional in ('stage_migration_audit.json',):
+    for optional in ('stage_migration_audit.json', 'prescription_poe_linkage_audit.json'):
         source=output_root/optional
         if source.exists():
             moves.append((source,ROOT/'outputs'/optional))

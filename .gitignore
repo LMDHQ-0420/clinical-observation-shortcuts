@@ -21,6 +21,7 @@ __pycache__/
 !/outputs/formal_release_manifest.json
 !/outputs/fig_checksum_before.txt
 !/outputs/data_source_manifest.json
+!/outputs/prescription_poe_linkage_audit.json
 !/outputs/model_registry.csv.gz
 !/outputs/run_log.jsonl
 !/outputs/validation_report.json
