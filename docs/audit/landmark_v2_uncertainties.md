@@ -4,7 +4,7 @@
 
 ## 1. 队列与索引住院
 
-- MIMIC-IV 2.2：`icustays.intime/outtime` 为 ICU 时间戳，`patients.anchor_age` 用于成人筛选。按 `subject_id` 的 `intime` 升序选首次 ICU 住院。原代码先筛 `LOS>=12h`，共 49,020 人；按首次成人住院和 `outtime>截点` 粗筛后，3/6/12/18/24 h 分别为 50,769/50,446/49,020/45,636/40,166 人。这些是**死亡时间排除前的审计人数**，不能当正式样本数。
+- MIMIC-IV 2.2：`icustays.intime/outtime` 为 ICU 时间戳，按 `patients.anchor_age + (ICU 入科年份 − anchor_year)` 计算入科年龄并用于成人筛选与年龄分层。原始首住院数据有 13,459 人与 `anchor_age` 相差至少 1 岁，2,519 人跨越本轮四年龄层边界；此修正未改变成人总人数。按 `subject_id` 的 `intime` 升序选首次 ICU 住院。原代码先筛 `LOS>=12h`，共 49,020 人；按首次成人住院和 `outtime>截点` 粗筛后，3/6/12/18/24 h 分别为 50,769/50,446/49,020/45,636/40,166 人。这些是**死亡时间排除前的审计人数**，不能当正式样本数。
 - eICU-CRD 2.0：`patient.unitvisitnumber` 和 `patientunitstayid` 存在，但没有跨住院的完整绝对 ICU 入科时间。原代码按数值 stay ID 选首次；原始表 139,367 名患者中，12,648 人在「最小 stay ID」与「最小 unitvisitnumber、stay ID 破平」下选择不同住院。本轮采用后者，并在年龄、出科时间筛选前确定索引住院。它是**可复现的访次规则**，但不能证明跨不同 health-system 住院的真实时间先后。
 - eICU 原 12 h 队列 130,416 人；按旧索引规则仅用 `unitdischargeoffset>截点` 粗筛得到 3/6/12/18/24 h 为 134,605/131,021/123,764/112,355/94,851 人。这些不是新访次索引下的正式人数，最终以重建数据影响表为准。
 
@@ -39,6 +39,7 @@
 ## 5. 字段语义的官方依据
 
 - [MIMIC-IV labevents](https://mimic.mit.edu/docs/iv/modules/hosp/labevents.html) 明确区分标本相关 `charttime` 与结果可用的 `storetime`；因此仅凭采样时间预测会产生提前使用检验结果的风险。
+- [MIMIC-IV admissions](https://mimic.mit.edu/docs/iv/modules/hosp/admissions.html) 定义 `deathtime` 为院内死亡时间、`hospital_expire_flag` 为本次住院死亡标记；[patients](https://mimic.mit.edu/docs/iv/modules/hosp/patients.html) 的 `dod` 是日期，不用作小时级结局时间，且 89 岁以上的 `anchor_age` 被编码为 91。
 - [eICU patient](https://eicu.mit.edu/eicutables/patient/) 说明 `unitVisitNumber` 是同一次住院内的 ICU 访次，而非跨所有住院的绝对时间顺序。这支持当前确定性索引规则，但不能证明它总是同一患者最早的历史 ICU 入院。
 - [eICU lab](https://eicu.mit.edu/eicutables/lab/) 将 `labResultOffset` 定义为采样偏移、`labResultRevisedOffset` 定义为修订结果录入偏移。使用较晚者是保守的可用性代理。
 - [eICU medication](https://eicu.mit.edu/eicutables/medication/) 明确说明药物表是医嘱，不保证实际给药；因此外部治疗和升阶变量只能按医嘱代理解释。

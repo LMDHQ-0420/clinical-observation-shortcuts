@@ -13,12 +13,12 @@ def riskset_audit(root: Path, data_root: Path, destination: Path) -> pd.DataFram
     icu=pd.read_csv(mimic/'icu/icustays.csv.gz',usecols=['subject_id','hadm_id','stay_id','intime','outtime'])
     icu[['intime','outtime']]=icu[['intime','outtime']].apply(pd.to_datetime,errors='coerce')
     icu=icu.sort_values(['subject_id','intime']).drop_duplicates('subject_id')
-    patients=pd.read_csv(mimic/'hosp/patients.csv.gz',usecols=['subject_id','anchor_age','dod'])
+    patients=pd.read_csv(mimic/'hosp/patients.csv.gz',usecols=['subject_id','anchor_age','anchor_year','dod'])
     patients['dod']=pd.to_datetime(patients.dod,errors='coerce')
     admission=pd.read_csv(mimic/'hosp/admissions.csv.gz',usecols=['hadm_id','deathtime'])
     admission['deathtime']=pd.to_datetime(admission.deathtime,errors='coerce')
     frame=icu.merge(patients,on='subject_id').merge(admission,on='hadm_id')
-    frame=frame.loc[frame.anchor_age.ge(18)].copy()
+    frame=frame.loc[(frame.anchor_age+frame.intime.dt.year-frame.anchor_year).ge(18)].copy()
     for window in WINDOWS:
         cutoff=frame.intime+pd.Timedelta(hours=window)
         no_out=frame.outtime.isna()
@@ -88,3 +88,30 @@ def feature_impact(root:Path,data_root:Path,destination:Path) -> pd.DataFrame:
     destination.parent.mkdir(parents=True,exist_ok=True)
     result.to_csv(destination,index=False)
     return result
+
+
+def normalize_mimic_age(root:Path,data_root:Path) -> dict:
+    """兼容本轮缓存扫描时已启动的提取进程，按入科年份校正年龄并原子覆盖 stage。"""
+    raw=root/'data/raw/mimic_iv/mimic-iv-2.2'
+    stays=pd.read_csv(raw/'icu/icustays.csv.gz',usecols=['subject_id','stay_id','intime'])
+    stays['intime']=pd.to_datetime(stays.intime,errors='coerce',format='mixed')
+    stays=stays.sort_values(['subject_id','intime']).drop_duplicates('subject_id')
+    patients=pd.read_csv(raw/'hosp/patients.csv.gz',usecols=['subject_id','anchor_age','anchor_year'])
+    ages=stays.merge(patients,on='subject_id',validate='many_to_one')
+    ages['correct_age']=ages.anchor_age+ages.intime.dt.year-ages.anchor_year
+    lookup=ages.set_index('stay_id').correct_age
+    impact={}
+    for window in WINDOWS:
+        path=data_root/f'mimic_iv_{window}h.parquet'
+        frame=pd.read_parquet(path)
+        corrected=frame.stay_id.map(lookup)
+        if corrected.isna().any() or corrected.lt(18).any():
+            raise ValueError(f'{window}h 校正后年龄缺失或不符合成人风险集')
+        changed=int(frame.age.ne(corrected).sum())
+        frame['age']=corrected.to_numpy(dtype=float)
+        if changed:
+            temp=path.with_suffix('.age.tmp.parquet')
+            frame.to_parquet(temp,index=False)
+            temp.replace(path)
+        impact[str(window)]={'n_changed':changed,'n':len(frame)}
+    return impact

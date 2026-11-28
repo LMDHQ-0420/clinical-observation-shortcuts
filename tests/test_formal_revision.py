@@ -64,7 +64,7 @@ def test_post_cutoff_entry_never_changes_mimic_inputs():
     t=pd.Timestamp('2020-01-01')
     cutoff=t+pd.Timedelta(hours=3)
     stay=pd.Series({'stay_id':1,'hadm_id':2,'subject_id':3,'intime':t,
-                    'outtime':t+pd.Timedelta(days=4),'anchor_age':50,'gender':'M',
+                    'outtime':t+pd.Timedelta(days=4),'anchor_age':50,'age_at_intime':50,'gender':'M',
                     'admission_location':'EMERGENCY','hospital_expire_flag':0,
                     'deathtime':pd.NaT,'dischtime':t+pd.Timedelta(days=5)})
     ce=pd.DataFrame({'charttime':[cutoff-pd.Timedelta(minutes=20)],

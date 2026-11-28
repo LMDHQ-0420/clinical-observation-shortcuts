@@ -214,7 +214,8 @@ def build_cohort(
     icustays["los_h"] = (
         (icustays["outtime"] - icustays["intime"]).dt.total_seconds() / 3600
     )
-    icustays = icustays[icustays["anchor_age"] >= 18].copy()
+    icustays["age_at_intime"] = icustays["anchor_age"] + icustays["intime"].dt.year - icustays["anchor_year"]
+    icustays = icustays[icustays["age_at_intime"] >= 18].copy()
     icustays = icustays.reset_index(drop=True)
     if max_stays is not None:
         icustays = icustays.head(max_stays)
@@ -424,7 +425,7 @@ def _extract_stay_features(
                  "subject_id": stay["subject_id"], "window_h": window_h}
 
     # --- Disease-state features ---
-    row["age"] = float(stay["anchor_age"])
+    row["age"] = float(stay["age_at_intime"])
     row["gender"] = 1 if str(stay["gender"]).upper() == "M" else 0
     row["admission_source"] = _encode_admission_source(stay.get("admission_location", ""))
 

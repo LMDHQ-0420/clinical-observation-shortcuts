@@ -68,6 +68,9 @@ def prepare(data_root:Path, output_root:Path):
                for path in sorted((ROOT/'fig').rglob('*')) if path.is_file()]
         fig_manifest.parent.mkdir(parents=True,exist_ok=True)
         fig_manifest.write_text('\n'.join(lines)+'\n')
+    from src.formal.data_audit import normalize_mimic_age
+    age_impact=normalize_mimic_age(ROOT,data_root)
+    (output_root/'age_correction_audit.json').write_text(json.dumps(age_impact,ensure_ascii=False,indent=2)+'\n')
     registry=make_registry(ROOT/'data/processed/mimic_iv_3h.parquet',
                            data_root/'mimic_iv_3h.parquet',data_root/'split_registry.parquet')
     audit_legacy_conflicts(ROOT/'data/processed',registry,TASKS,WINDOWS,output_root/'legacy_split_conflicts.csv')
@@ -272,7 +275,7 @@ def promote(data_root: Path, output_root: Path):
     for source in sorted(data_root.iterdir()):
         if source.is_file() and source.suffix in ('.parquet', '.json'):
             moves.append((source, ROOT / 'data/processed' / source.name))
-    for relative in ('analysis_protocol.json', 'data_impact.csv', 'riskset_audit.csv', 'feature_impact.csv', 'data_source_manifest.json',
+    for relative in ('analysis_protocol.json', 'age_correction_audit.json', 'data_impact.csv', 'riskset_audit.csv', 'feature_impact.csv', 'data_source_manifest.json',
                      'validation_report.json', 'legacy_split_conflicts.csv', 'split_impact.csv', 'fig_checksum_before.txt',
                      'model_registry.csv.gz', 'run_log.jsonl', 'models/tabular', 'exp1', 'exp2', 'exp3', 'exp4', 'exp5'):
         source = output_root / relative

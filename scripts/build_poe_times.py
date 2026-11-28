@@ -14,9 +14,11 @@ def main():
     raw = Path(yaml.safe_load(args.config.read_text())["data"]["mimic_iv_dir"])
     stays = pd.read_csv(raw / "icu/icustays.csv.gz", usecols=["subject_id", "hadm_id", "intime"])
     stays = stays.sort_values(["subject_id", "intime"]).drop_duplicates("subject_id")
-    patients = pd.read_csv(raw / "hosp/patients.csv.gz", usecols=["subject_id", "anchor_age"])
+    patients = pd.read_csv(raw / "hosp/patients.csv.gz", usecols=["subject_id", "anchor_age", "anchor_year"])
     stays = stays.merge(patients, on="subject_id", validate="many_to_one")
-    hadms = set(stays.loc[stays.anchor_age.ge(18), "hadm_id"])
+    stays['intime'] = pd.to_datetime(stays.intime, errors='coerce', format='mixed')
+    age_at_intime = stays.anchor_age + stays.intime.dt.year - stays.anchor_year
+    hadms = set(stays.loc[age_at_intime.ge(18), "hadm_id"])
     chunks = []
     for number, chunk in enumerate(pd.read_csv(raw / "hosp/poe.csv.gz",
                                                 usecols=["hadm_id", "poe_id", "ordertime"],
