@@ -1,6 +1,7 @@
 """从冻结外部概率重算医院效应、反转和概率误差；不拟合模型。"""
 from __future__ import annotations
 import itertools
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 from pathlib import Path
 import numpy as np
@@ -14,59 +15,80 @@ BASE_N, BASE_POS, BASE_NEG = 100, 5, 5
 SENS_POS, SENS_NEG = 50, 50
 
 
-def collect(root: Path, protocol: dict):
-    internal = pd.read_csv(root / "exp1/gain_metrics.csv.gz")
+def _hospital_config(args):
+    root, protocol, task, model, window_h, seed, internal_row = args
     rows, eligibility = [], []
-    for task, model, window_h, seed in itertools.product(TASKS, MODELS, WINDOWS, SEEDS):
-        frames, manifests = {}, {}
-        for predictor_set in PREDICTOR_SETS:
-            manifest, frame = read_external(root, task, model, window_h, seed, predictor_set)
-            frames[predictor_set], manifests[predictor_set] = frame, manifest
-        reference = frames["clinical_state"]
-        for name, frame in frames.items():
-            if not np.array_equal(frame.subject_id.astype(str), reference.subject_id.astype(str)) or not np.array_equal(frame.stay_id, reference.stay_id) or not np.array_equal(frame.y_true, reference.y_true):
-                raise ValueError(f"外部输入组未对齐: {task}/{model}/{window_h}/{seed}/{name}")
-        internal_row = internal.loc[internal.task.eq(task) & internal.model.eq(model) &
-                                    internal.window_h.eq(window_h) & internal.seed.eq(seed)]
-        if len(internal_row) != 1:
-            raise ValueError("缺少对应内部增益")
-        internal_row = internal_row.iloc[0]
-        for hospital_id, group in reference.groupby("hospital_id", dropna=False):
-            ix = group.index.to_numpy()
-            y = group.y_true.to_numpy(dtype=int)
-            metrics = {name: assess(y, frame.loc[ix, "probability"].to_numpy())
-                       for name, frame in frames.items()}
-            contrast = gains(metrics)
-            n_pos, n_neg = int(y.sum()), int(len(y) - y.sum())
-            eligible = len(y) >= BASE_N and n_pos >= BASE_POS and n_neg >= BASE_NEG
-            sensitivity_eligible = n_pos >= SENS_POS and n_neg >= SENS_NEG
-            key = {"analysis_id": protocol["analysis_id"], "task": task,
-                   "model": model, "window_h": window_h, "seed": seed,
-                   "hospital_id": hospital_id, "state_representation": "first_measurements",
-                   "cohort_id": manifests["full_model"]["cohort_id"],
-                   "endpoint_version": protocol["endpoint_version"],
-                   "evaluation_id": manifests["full_model"]["evaluation_id"],
-                   "n": len(y), "n_positive": n_pos, "n_negative": n_neg,
-                   "evaluable": bool(metrics["full_model"]["evaluable"]),
-                   "unevaluable_reason": metrics["full_model"]["unevaluable_reason"],
-                   "eligible": eligible, "sensitivity_eligible": sensitivity_eligible}
-            rows.append({**key,
-                         **{f"auroc_{name}": met["auroc"] for name, met in metrics.items()},
-                         **{f"brier_{name}": met["brier"] for name, met in metrics.items()},
-                         **{f"fit_id_{name}": man["fit_id"] for name, man in manifests.items()},
-                         **contrast,
-                         "internal_observation_gain": internal_row.observation_gain,
-                         "internal_treatment_gain": internal_row.treatment_gain,
-                         "internal_combined_gain": internal_row.combined_gain,
-                         "observation_transfer_change": contrast["observation_gain"] - internal_row.observation_gain,
-                         "treatment_transfer_change": contrast["treatment_gain"] - internal_row.treatment_gain,
-                         "combined_transfer_change": contrast["combined_gain"] - internal_row.combined_gain})
-            if model == MODELS[0] and seed == SEEDS[0]:
-                eligibility.append({"task": task, "window_h": window_h, "hospital_id": hospital_id,
-                                    "n": len(y), "n_positive": n_pos, "n_negative": n_neg,
-                                    "eligible": eligible, "sensitivity_eligible": sensitivity_eligible,
-                                    "base_rule": f"n>={BASE_N}, positive>={BASE_POS}, negative>={BASE_NEG}",
-                                    "sensitivity_rule": f"positive>={SENS_POS}, negative>={SENS_NEG}"})
+    frames, manifests = {}, {}
+    for predictor_set in PREDICTOR_SETS:
+        manifest, frame = read_external(root, task, model, window_h, seed, predictor_set)
+        frames[predictor_set], manifests[predictor_set] = frame, manifest
+    reference = frames["clinical_state"]
+    for name, frame in frames.items():
+        if not np.array_equal(frame.subject_id.astype(str), reference.subject_id.astype(str)) or not np.array_equal(frame.stay_id, reference.stay_id) or not np.array_equal(frame.y_true, reference.y_true):
+            raise ValueError(f"外部输入组未对齐: {task}/{model}/{window_h}/{seed}/{name}")
+    for hospital_id, group in reference.groupby("hospital_id", dropna=False):
+        ix = group.index.to_numpy()
+        y = group.y_true.to_numpy(dtype=int)
+        metrics = {name: assess(y, frame.loc[ix, "probability"].to_numpy())
+                   for name, frame in frames.items()}
+        contrast = gains(metrics)
+        n_pos, n_neg = int(y.sum()), int(len(y) - y.sum())
+        eligible = len(y) >= BASE_N and n_pos >= BASE_POS and n_neg >= BASE_NEG
+        sensitivity_eligible = n_pos >= SENS_POS and n_neg >= SENS_NEG
+        key = {"analysis_id": protocol["analysis_id"], "task": task,
+               "model": model, "window_h": window_h, "seed": seed,
+               "hospital_id": hospital_id, "state_representation": "first_measurements",
+               "cohort_id": manifests["full_model"]["cohort_id"],
+               "endpoint_version": protocol["endpoint_version"],
+               "evaluation_id": manifests["full_model"]["evaluation_id"],
+               "n": len(y), "n_positive": n_pos, "n_negative": n_neg,
+               "evaluable": bool(metrics["full_model"]["evaluable"]),
+               "unevaluable_reason": metrics["full_model"]["unevaluable_reason"],
+               "eligible": eligible, "sensitivity_eligible": sensitivity_eligible}
+        rows.append({**key,
+                     **{f"auroc_{name}": met["auroc"] for name, met in metrics.items()},
+                     **{f"brier_{name}": met["brier"] for name, met in metrics.items()},
+                     **{f"fit_id_{name}": man["fit_id"] for name, man in manifests.items()},
+                     **contrast,
+                     "internal_observation_gain": internal_row["observation_gain"],
+                     "internal_treatment_gain": internal_row["treatment_gain"],
+                     "internal_combined_gain": internal_row["combined_gain"],
+                     "observation_transfer_change": contrast["observation_gain"] - internal_row["observation_gain"],
+                     "treatment_transfer_change": contrast["treatment_gain"] - internal_row["treatment_gain"],
+                     "combined_transfer_change": contrast["combined_gain"] - internal_row["combined_gain"]})
+        if model == MODELS[0] and seed == SEEDS[0]:
+            eligibility.append({"task": task, "window_h": window_h, "hospital_id": hospital_id,
+                                "n": len(y), "n_positive": n_pos, "n_negative": n_neg,
+                                "eligible": eligible, "sensitivity_eligible": sensitivity_eligible,
+                                "base_rule": f"n>={BASE_N}, positive>={BASE_POS}, negative>={BASE_NEG}",
+                                "sensitivity_rule": f"positive>={SENS_POS}, negative>={SENS_NEG}"})
+    return rows, eligibility
+
+
+def collect(root: Path, protocol: dict, workers: int = 8):
+    internal = pd.read_csv(root / "exp1/gain_metrics.csv.gz")
+    key_cols = ["task", "model", "window_h", "seed"]
+    if internal.duplicated(key_cols).any() or len(internal) != len(TASKS)*len(MODELS)*len(WINDOWS)*len(SEEDS):
+        raise ValueError("内部增益配置缺失或重复")
+    by_key = {tuple(row[col] for col in key_cols): row.to_dict() for _, row in internal.iterrows()}
+    jobs = []
+    for key in itertools.product(TASKS, MODELS, WINDOWS, SEEDS):
+        if key not in by_key:
+            raise ValueError(f"缺少对应内部增益: {key}")
+        jobs.append((root, protocol, *key, by_key[key]))
+    rows, eligibility = [], []
+    if workers == 1:
+        results = map(_hospital_config, jobs)
+        for part_rows, part_eligibility in results:
+            rows.extend(part_rows)
+            eligibility.extend(part_eligibility)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for done, (part_rows, part_eligibility) in enumerate(pool.map(_hospital_config, jobs), 1):
+                rows.extend(part_rows)
+                eligibility.extend(part_eligibility)
+                if done % 25 == 0 or done == len(jobs):
+                    print("exp5 hospitals collected", done, "of", len(jobs), flush=True)
     out = root / "exp5"
     hospital = pd.DataFrame(rows)
     atomic_csv(out / "hospital_metrics.csv.gz", hospital)
