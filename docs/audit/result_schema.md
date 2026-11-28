@@ -24,6 +24,8 @@
 |---|---|---|
 | `outputs/age_correction_audit.json` | 窗口 | 入科年龄修正人数，确保锚定年龄不直接用于年龄层。 |
 | `outputs/riskset_audit.csv` | 数据集×窗口 | 成人索引住院、截点前离科/死亡/日期不确定排除与最终人数。 |
+| `outputs/stage_data_verification.json` | 数据集×窗口 | 暂存数据规范结局、年龄及空生命体征未知标签校验。 |
+| `outputs/stage_migration_audit.json` | 数据集×窗口 | 本轮已启动旧进程产物的一次性修正记录；新运行不需该步骤。 |
 | `outputs/endpoint_eligibility.csv` | 数据集×窗口×任务 | 结局定义、已知/未知人数、阳性/阴性与未知原因类别。 |
 | `outputs/data_impact.csv` | 数据集×窗口×任务 | 新旧人数、事件数、新增/移除住院、可确定与未知结局数。 |
 | `outputs/feature_impact.csv` | 数据集×窗口×输入组或结局 | 共同住院实际数值或标签改变人数。 |

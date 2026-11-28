@@ -91,8 +91,9 @@ def feature_impact(root:Path,data_root:Path,destination:Path) -> pd.DataFrame:
     return result
 
 
-def normalize_mimic_age(root:Path,data_root:Path) -> dict:
-    """兼容本轮缓存扫描时已启动的提取进程，按入科年份校正年龄并原子覆盖 stage。"""
+
+def verify_stage_data(root: Path, data_root: Path) -> dict:
+    """确认正式暂存队列已使用规范结局键、入科年龄与未知标签。"""
     raw=root/'data/raw/mimic_iv/mimic-iv-2.2'
     stays=pd.read_csv(raw/'icu/icustays.csv.gz',usecols=['subject_id','stay_id','intime'])
     stays['intime']=pd.to_datetime(stays.intime,errors='coerce',format='mixed')
@@ -101,36 +102,26 @@ def normalize_mimic_age(root:Path,data_root:Path) -> dict:
     ages=stays.merge(patients,on='subject_id',validate='many_to_one')
     ages['correct_age']=ages.anchor_age+ages.intime.dt.year-ages.anchor_year
     lookup=ages.set_index('stay_id').correct_age
-    impact={}
-    for window in WINDOWS:
-        path=data_root/f'mimic_iv_{window}h.parquet'
-        frame=pd.read_parquet(path)
-        corrected=frame.stay_id.map(lookup)
-        if corrected.isna().any() or corrected.lt(18).any():
-            raise ValueError(f'{window}h 校正后年龄缺失或不符合成人风险集')
-        changed=int(frame.age.ne(corrected).sum())
-        frame['age']=corrected.to_numpy(dtype=float)
-        if changed:
-            temp=path.with_suffix('.age.tmp.parquet')
-            frame.to_parquet(temp,index=False)
-            temp.replace(path)
-        impact[str(window)]={'n_changed':changed,'n':len(frame)}
-    return impact
-
-
-def normalize_endpoint_names(data_root:Path) -> None:
-    """将已启动的暂存提取进程输出统一为操作性 Deterioration 任务键。"""
+    with_vitals=set()
+    for folder in ('cache_eicu/vitalPeriodic','cache_eicu_landmark_visit/vitalPeriodic'):
+        with_vitals.update(int(path.stem) for path in (root/'data/processed'/folder).glob('*.parquet'))
+    report={}
     for dataset in ('mimic_iv','eicu'):
         for window in WINDOWS:
             path=data_root/f'{dataset}_{window}h.parquet'
             frame=pd.read_parquet(path)
-            if 'sepsis_deterioration' not in frame:
-                if 'deterioration' not in frame:
-                    raise ValueError(f'{path} 缺少 Deterioration 结局')
-                continue
-            if 'deterioration' in frame:
-                raise ValueError(f'{path} 有两个 Deterioration 结局列')
-            frame=frame.rename(columns={'sepsis_deterioration':'deterioration'})
-            temp=path.with_suffix('.endpoint.tmp.parquet')
-            frame.to_parquet(temp,index=False)
-            temp.replace(path)
+            if 'deterioration' not in frame or 'sepsis_deterioration' in frame:
+                raise ValueError(f'{path} 未采用规范 Deterioration 结局键')
+            key=f'{dataset}_{window}h'
+            if dataset=='mimic_iv':
+                expected=frame.stay_id.map(lookup)
+                if expected.isna().any() or not frame.age.eq(expected).all():
+                    raise ValueError(f'{path} 入科年龄未正确计算')
+                report[key]={'n':len(frame),'age_verified':True}
+            else:
+                missing=~frame.stay_id.isin(with_vitals)
+                if frame.loc[missing,'deterioration'].notna().any():
+                    raise ValueError(f'{path} 无生命体征记录者被判为非恶化')
+                report[key]={'n':len(frame),'n_without_vitals':int(missing.sum()),
+                             'unknown_verified':True}
+    return report
