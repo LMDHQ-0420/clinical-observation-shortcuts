@@ -255,7 +255,7 @@ def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8,
     if start<=1:
         match(output_root,data_root,registry)
     if start<=2:
-        print('exp2 matching',exp2(output_root,data_root,protocol),flush=True)
+        print('exp2 matching',exp2(output_root,data_root,protocol,workers=workers),flush=True)
     if start<=3:
         print('exp5',exp5(output_root,protocol,workers=workers),flush=True)
     if start<=4:
