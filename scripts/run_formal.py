@@ -224,7 +224,7 @@ def parallel_stage(action, config_path,data_root,output_root,protocol_path,regis
             raise
 
 
-def evaluate(output_root:Path,data_root:Path,protocol:dict):
+def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8):
     from src.exp1.collect import collect as exp1
     from src.exp2.matching import run as match
     from src.exp2.evaluate import collect as exp2
@@ -232,12 +232,12 @@ def evaluate(output_root:Path,data_root:Path,protocol:dict):
     from src.exp4.age_transfer import collect as exp4
     from src.exp5.collect import collect as exp5
     registry=pd.read_parquet(data_root/'split_registry.parquet')
-    print('exp1',exp1(output_root,protocol),flush=True)
+    print('exp1',exp1(output_root,protocol,workers=workers),flush=True)
     match(output_root,data_root,registry)
     print('exp2 matching',exp2(output_root,data_root,protocol),flush=True)
-    print('exp5',exp5(output_root,protocol),flush=True)
+    print('exp5',exp5(output_root,protocol,workers=workers),flush=True)
     print('exp2 diagnosis',diagnosis(output_root,data_root,protocol),flush=True)
-    print('exp4',exp4(output_root,protocol),flush=True)
+    print('exp4',exp4(output_root,protocol,workers=workers),flush=True)
     from src.exp2.state_control import collect as state
     print('exp2 state',state(output_root,protocol),flush=True)
 
@@ -435,7 +435,7 @@ def main():
             if stage=='prepare':prepare(data_root,output_root)
             elif stage=='plan':plan(a.config,data_root,output_root,protocol_path,registry)
             elif stage in ('train','infer'):parallel_stage(stage,a.config,data_root,output_root,protocol_path,registry,a.workers)
-            elif stage=='evaluate':evaluate(output_root,data_root,protocol)
+            elif stage=='evaluate':evaluate(output_root,data_root,protocol,a.workers)
             elif stage=='collect':collect(output_root,protocol)
             elif stage=='validate':validate(data_root,output_root,protocol)
             elif stage=='promote':promote(data_root,output_root)
