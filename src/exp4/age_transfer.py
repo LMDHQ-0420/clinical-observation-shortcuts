@@ -1,6 +1,7 @@
 """四年龄组内部、外部汇集和逐医院配对增益。"""
 from __future__ import annotations
 import itertools
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 from pathlib import Path
 import numpy as np
@@ -43,70 +44,93 @@ def age_label(values):
     return pd.cut(values, bins=[-np.inf,45,65,81,np.inf], labels=AGE_GROUPS, right=False)
 
 
-def collect(root: Path, protocol: dict):
+def _one_config(args):
+    root,protocol,task,model,window_h,seed=args
     metrics, contrasts, eligibility = [], [], []
     gap_draws={}
-    for task,model,window_h,seed in itertools.product(TASKS,MODELS,WINDOWS,SEEDS):
-        for dataset, reader in (("mimic_iv",read_group),("eicu",read_external)):
-            frames, manifests = {}, {}
-            for predictor_set in PREDICTOR_SETS:
-                manifest, frame = reader(root,task,model,window_h,seed,predictor_set) if dataset == "eicu" else reader(root,task,model,window_h,seed,"first_measurements",predictor_set)
-                frames[predictor_set],manifests[predictor_set]=frame,manifest
-            reference=frames["full_model"].copy()
-            for name,frame in frames.items():
-                if not np.array_equal(frame.stay_id,reference.stay_id) or not np.array_equal(frame.y_true,reference.y_true):
-                    raise ValueError("年龄分析输入组不成对")
-            reference["age_group"]=age_label(reference.age)
-            sets=(("internal",np.nan,reference),) if dataset=="mimic_iv" else (("external_pooled",np.nan,reference),*[("external_hospital",hospital,part) for hospital,part in reference.groupby("hospital_id",dropna=False)])
-            for environment,hospital_id,part in sets:
-                strata={}
-                for age_group,subset in part.groupby("age_group",observed=True):
-                    ix=subset.index.to_numpy()
-                    y=subset.y_true.to_numpy(dtype=int)
-                    n_pos,n_neg=int(y.sum()),int(len(y)-y.sum())
-                    status={"n":len(y),"n_positive":n_pos,"n_negative":n_neg,
-                            "eligible":len(y)>=20 and n_pos>=5 and n_neg>=5,
-                            "evaluable":n_pos>0 and n_neg>0}
-                    eligibility.append({"task":task,"model":model,"window_h":window_h,"seed":seed,
-                                        "environment":environment,"hospital_id":hospital_id,
-                                        "age_group":str(age_group),**status})
-                    met={name:assess(y,frame.loc[ix,"probability"].to_numpy()) for name,frame in frames.items()}
-                    g=gains(met)
-                    row={"analysis_id":protocol["analysis_id"],"task":task,"model":model,
-                         "window_h":window_h,"seed":seed,"environment":environment,
-                         "hospital_id":hospital_id,"age_group":str(age_group),
-                         "endpoint_version":protocol["endpoint_version"],
-                         "evaluation_id":manifests["full_model"]["evaluation_id"],
-                         "cohort_id":manifests["full_model"]["cohort_id"],
-                         **{f'fit_id_{name}':source['fit_id'] for name,source in manifests.items()},
-                         **status,**{f"auroc_{name}":value["auroc"] for name,value in met.items()},**g}
-                    metrics.append(row)
-                    strata[str(age_group)]=row
-                if all(group in strata and strata[group]["eligible"] for group in ("<45",">80")):
-                    young_ix=part.loc[part.age_group.eq('<45')].index.to_numpy()
-                    old_ix=part.loc[part.age_group.eq('>80')].index.to_numpy()
-                    key=(task,model,window_h,seed,environment,
-                         'pooled' if pd.isna(hospital_id) else hospital_id)
-                    samples=_age_gap_draws(reference,frames,young_ix,old_ix,
-                                            protocol['n_bootstrap'],f'age/{key}')
-                    gap_draws[key]=samples
-                    finite=samples[np.isfinite(samples)]
-                    interval={'bootstrap_unit':'patient_within_age_stratum',
-                              'bootstrap_requested':protocol['n_bootstrap'],
-                              'bootstrap_valid':len(finite),
-                              'age_gap_observation_gain_ci_low':float(np.quantile(finite,.025)) if len(finite) else np.nan,
-                              'age_gap_observation_gain_ci_high':float(np.quantile(finite,.975)) if len(finite) else np.nan}
-                    contrasts.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
-                                      "window_h":window_h,"seed":seed,"environment":environment,
-                                      "hospital_id":hospital_id,
-                                      "evaluation_id":manifests["full_model"]["evaluation_id"],
-                                      "cohort_id":manifests["full_model"]["cohort_id"],
-                                      "fit_id_full_model":manifests["full_model"]["fit_id"],
-                                      "fit_id_clinical_state_treatment":manifests["clinical_state_treatment"]["fit_id"],
-                                      "age_gap_observation_gain":strata[">80"]["observation_gain"]-strata["<45"]["observation_gain"],
-                                      "n_young":strata["<45"]["n"],"n_old":strata[">80"]["n"],
-                                      "positive_young":strata["<45"]["n_positive"],
-                                      "positive_old":strata[">80"]["n_positive"],**interval})
+    for dataset, reader in (("mimic_iv",read_group),("eicu",read_external)):
+        frames, manifests = {}, {}
+        for predictor_set in PREDICTOR_SETS:
+            manifest, frame = reader(root,task,model,window_h,seed,predictor_set) if dataset == "eicu" else reader(root,task,model,window_h,seed,"first_measurements",predictor_set)
+            frames[predictor_set],manifests[predictor_set]=frame,manifest
+        reference=frames["full_model"].copy()
+        for name,frame in frames.items():
+            if not np.array_equal(frame.stay_id,reference.stay_id) or not np.array_equal(frame.y_true,reference.y_true):
+                raise ValueError("年龄分析输入组不成对")
+        reference["age_group"]=age_label(reference.age)
+        sets=(("internal",np.nan,reference),) if dataset=="mimic_iv" else (("external_pooled",np.nan,reference),*[("external_hospital",hospital,part) for hospital,part in reference.groupby("hospital_id",dropna=False)])
+        for environment,hospital_id,part in sets:
+            strata={}
+            for age_group,subset in part.groupby("age_group",observed=True):
+                ix=subset.index.to_numpy()
+                y=subset.y_true.to_numpy(dtype=int)
+                n_pos,n_neg=int(y.sum()),int(len(y)-y.sum())
+                status={"n":len(y),"n_positive":n_pos,"n_negative":n_neg,
+                        "eligible":len(y)>=20 and n_pos>=5 and n_neg>=5,
+                        "evaluable":n_pos>0 and n_neg>0}
+                eligibility.append({"task":task,"model":model,"window_h":window_h,"seed":seed,
+                                    "environment":environment,"hospital_id":hospital_id,
+                                    "age_group":str(age_group),**status})
+                met={name:assess(y,frame.loc[ix,"probability"].to_numpy()) for name,frame in frames.items()}
+                g=gains(met)
+                row={"analysis_id":protocol["analysis_id"],"task":task,"model":model,
+                     "window_h":window_h,"seed":seed,"environment":environment,
+                     "hospital_id":hospital_id,"age_group":str(age_group),
+                     "endpoint_version":protocol["endpoint_version"],
+                     "evaluation_id":manifests["full_model"]["evaluation_id"],
+                     "cohort_id":manifests["full_model"]["cohort_id"],
+                     **{f'fit_id_{name}':source['fit_id'] for name,source in manifests.items()},
+                     **status,**{f"auroc_{name}":value["auroc"] for name,value in met.items()},**g}
+                metrics.append(row)
+                strata[str(age_group)]=row
+            if all(group in strata and strata[group]["eligible"] for group in ("<45",">80")):
+                young_ix=part.loc[part.age_group.eq('<45')].index.to_numpy()
+                old_ix=part.loc[part.age_group.eq('>80')].index.to_numpy()
+                key=(task,model,window_h,seed,environment,
+                     'pooled' if pd.isna(hospital_id) else hospital_id)
+                samples=_age_gap_draws(reference,frames,young_ix,old_ix,
+                                        protocol['n_bootstrap'],f'age/{key}')
+                gap_draws[key]=samples
+                finite=samples[np.isfinite(samples)]
+                interval={'bootstrap_unit':'patient_within_age_stratum',
+                          'bootstrap_requested':protocol['n_bootstrap'],
+                          'bootstrap_valid':len(finite),
+                          'age_gap_observation_gain_ci_low':float(np.quantile(finite,.025)) if len(finite) else np.nan,
+                          'age_gap_observation_gain_ci_high':float(np.quantile(finite,.975)) if len(finite) else np.nan}
+                contrasts.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
+                                  "window_h":window_h,"seed":seed,"environment":environment,
+                                  "hospital_id":hospital_id,
+                                  "evaluation_id":manifests["full_model"]["evaluation_id"],
+                                  "cohort_id":manifests["full_model"]["cohort_id"],
+                                  "fit_id_full_model":manifests["full_model"]["fit_id"],
+                                  "fit_id_clinical_state_treatment":manifests["clinical_state_treatment"]["fit_id"],
+                                  "age_gap_observation_gain":strata[">80"]["observation_gain"]-strata["<45"]["observation_gain"],
+                                  "n_young":strata["<45"]["n"],"n_old":strata[">80"]["n"],
+                                  "positive_young":strata["<45"]["n_positive"],
+                                  "positive_old":strata[">80"]["n_positive"],**interval})
+    return metrics,contrasts,eligibility,gap_draws
+
+
+def collect(root: Path, protocol: dict, workers: int = 8):
+    metrics, contrasts, eligibility = [], [], []
+    gap_draws={}
+    jobs=[(root,protocol,*key) for key in itertools.product(TASKS,MODELS,WINDOWS,SEEDS)]
+    if workers==1:
+        results=map(_one_config,jobs)
+        for part_metrics,part_contrasts,part_eligibility,part_draws in results:
+            metrics.extend(part_metrics)
+            contrasts.extend(part_contrasts)
+            eligibility.extend(part_eligibility)
+            gap_draws.update(part_draws)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for done,(part_metrics,part_contrasts,part_eligibility,part_draws) in enumerate(pool.map(_one_config,jobs),1):
+                metrics.extend(part_metrics)
+                contrasts.extend(part_contrasts)
+                eligibility.extend(part_eligibility)
+                gap_draws.update(part_draws)
+                if done%25==0 or done==len(jobs):
+                    print('exp4 collected',done,'of',len(jobs),flush=True)
     out=root/"exp4"
     metric_table=pd.DataFrame(metrics)
     contrast_table=pd.DataFrame(contrasts)
