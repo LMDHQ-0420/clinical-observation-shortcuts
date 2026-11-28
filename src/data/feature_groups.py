@@ -31,10 +31,10 @@ DISPLAY_NAMES = {
     "clinical_state_treatment": "Clinical State + Treatment",
     "full_model": "Full Model",
 }
-LABEL_COLS = ["icu_mortality", "inhosp_mortality", "aki", "sepsis_deterioration", "escalation"]
+LABEL_COLS = ["icu_mortality", "inhosp_mortality", "aki", "deterioration", "escalation"]
 TASK_DISPLAY_NAMES = {
     "icu_mortality": "ICU Death", "inhosp_mortality": "Hospital Death",
-    "aki": "AKI", "sepsis_deterioration": "Deterioration", "escalation": "Escalation",
+    "aki": "AKI", "deterioration": "Deterioration", "escalation": "Escalation",
 }
 
 

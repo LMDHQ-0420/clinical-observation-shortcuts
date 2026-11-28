@@ -590,7 +590,7 @@ def _extract_labels(
     aki = _compute_aki(labevents, intime, window_end, stay.get("dischtime"))
 
     # Sepsis deterioration: SOFA rise >= 2 within 24h after window
-    sep_det = _compute_sepsis_deterioration(chartevents, window_end, outtime)
+    sep_det = _compute_deterioration(chartevents, window_end, outtime)
 
     # Escalation: vasopressors / MV / ICU transfer within 24h after window
     esc = _compute_escalation(inputevents, procedureevents, window_end, outtime)
@@ -599,7 +599,7 @@ def _extract_labels(
         "icu_mortality": icu_mort,
         "inhosp_mortality": inhosp_mort,
         "aki": aki,
-        "sepsis_deterioration": sep_det,
+        "deterioration": sep_det,
         "escalation": esc,
     }
 
@@ -646,7 +646,7 @@ def _gcs_total(chartevents: pd.DataFrame, t_start: pd.Timestamp,
     return float(last.sum())
 
 
-def _compute_sepsis_deterioration(
+def _compute_deterioration(
     chartevents: pd.DataFrame,
     window_end: pd.Timestamp,
     outtime: pd.Timestamp,

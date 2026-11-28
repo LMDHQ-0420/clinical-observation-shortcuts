@@ -21,7 +21,7 @@
     "icu_mortality": "ICU death after cutoff and on or before ICU outtime; exact deathtime required in MIMIC",
     "inhosp_mortality": "hospital death after cutoff and before hospital discharge; exact MIMIC deathtime or eICU discharge status/offset",
     "aki": "creatinine rise >=0.3 mg/dL or >=1.5x last available pre-cutoff creatinine within next 48h; no qualifying follow-up -> unknown",
-    "sepsis_deterioration": "operational Deterioration: GCS drop >=3 or MAP crossing from median >=70 to min <65 in next 24h (MIMIC); eICU MAP-only exploratory",
+    "deterioration": "operational Deterioration: GCS drop >=3 or MAP crossing from median >=70 to min <65 in next 24h (MIMIC); eICU MAP-only exploratory",
     "escalation": "new vasopressor or invasive ventilation indicator within next 24h; incomplete negative follow-up -> unknown"
   },
   "external_primary_tasks": [
@@ -30,7 +30,7 @@
   ],
   "external_exploratory_tasks": [
     "aki",
-    "sepsis_deterioration",
+    "deterioration",
     "escalation"
   ],
   "split": {
@@ -87,5 +87,6 @@
       45,
       46
     ]
-  }
+  },
+  "age_definition": "MIMIC ICU age = anchor_age + ICU intime year - anchor_year (age >89 is censored in source); eICU age uses source numeric age, >89 string mapped to 89"
 }

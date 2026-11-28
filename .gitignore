@@ -10,6 +10,7 @@ __pycache__/
 /outputs/*
 !/outputs/analysis_protocol.json
 !/outputs/data_impact.csv
+!/outputs/endpoint_eligibility.csv
 !/outputs/age_correction_audit.json
 !/outputs/riskset_audit.csv
 !/outputs/feature_impact.csv

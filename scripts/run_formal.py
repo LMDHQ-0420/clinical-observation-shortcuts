@@ -61,6 +61,7 @@ def prepare(data_root:Path, output_root:Path):
     from src.exp2.diagnosis_timing import build as build_diagnosis
     from src.formal.splits import split_frame
     from src.formal.identity import canonical_hash
+    protocol=json.loads((output_root/'analysis_protocol.json').read_text())
     fig_manifest=output_root/'fig_checksum_before.txt'
     if not fig_manifest.exists():
         from src.formal.identity import file_hash
@@ -69,6 +70,8 @@ def prepare(data_root:Path, output_root:Path):
         fig_manifest.parent.mkdir(parents=True,exist_ok=True)
         fig_manifest.write_text('\n'.join(lines)+'\n')
     from src.formal.data_audit import normalize_mimic_age
+    from src.formal.data_audit import normalize_endpoint_names
+    normalize_endpoint_names(data_root)
     age_impact=normalize_mimic_age(ROOT,data_root)
     (output_root/'age_correction_audit.json').write_text(json.dumps(age_impact,ensure_ascii=False,indent=2)+'\n')
     registry=make_registry(ROOT/'data/processed/mimic_iv_3h.parquet',
@@ -104,11 +107,12 @@ def prepare(data_root:Path, output_root:Path):
             old_ids=set(old.stay_id)
             new_ids=set(new.stay_id)
             for task in TASKS:
+                old_task='sepsis_deterioration' if task=='deterioration' else task
                 known=new[task].notna()
                 impact.append({'dataset':dataset,'window_h':window,'task':task,
                                'n_old':len(old),'n_new':len(new),'new_stays':len(new_ids-old_ids),
                                'removed_stays':len(old_ids-new_ids),
-                               'old_positive':int(old[task].sum()),
+                               'old_positive':int(old[old_task].sum()),
                                'new_known':int(known.sum()),'new_unknown':int((~known).sum()),
                                'new_positive':int(new.loc[known,task].sum())})
     from src.formal.data_audit import riskset_audit, feature_impact
@@ -117,6 +121,47 @@ def prepare(data_root:Path, output_root:Path):
     report=output_root/'data_impact.csv'
     report.parent.mkdir(parents=True,exist_ok=True)
     pd.DataFrame(impact).to_csv(report,index=False)
+    reason={
+        'mimic_iv':{
+            'icu_mortality':'住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突',
+            'inhosp_mortality':'住院死亡标记为 1，但死亡时间缺失或与住院出科边界冲突',
+            'aki':'截点前肌酐基线缺失、后续肌酐缺失，或阴性病例 48 小时随访不足',
+            'deterioration':'截点前后 GCS 或 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足',
+            'escalation':'未记录升阶治疗且 ICU 随访不足 24 小时'},
+        'eicu':{
+            'icu_mortality':'ICU 出科状态缺失或无法识别',
+            'inhosp_mortality':'住院出科状态缺失或无法识别，或住院出科偏移不在预测截点之后',
+            'aki':'missing pre-cutoff creatinine, missing follow-up creatinine, or incomplete negative 48h ICU follow-up',
+            'deterioration':'截点前后 MAP 记录不足，或阴性病例 24 小时 ICU 随访不足；外部仅 MAP 代理',
+            'escalation':'未记录新药物医嘱且 ICU 随访不足 24 小时；外部仅医嘱代理'}}
+    endpoint_definition={
+        'mimic_iv':{
+            'icu_mortality':'截点后至 ICU 出科前有精确院内死亡时间',
+            'inhosp_mortality':'截点后至本次住院出科前有精确院内死亡时间',
+            'aki':'截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍',
+            'deterioration':'后续 24 小时 GCS 降低 ≥3 分，或 MAP 从截点前中位数 ≥70 降至 <65；非脓毒症诊断',
+            'escalation':'后续 24 小时出现新血管活性药输入或机械通气操作'},
+        'eicu':{
+            'icu_mortality':'截点后 ICU 出科状态为 Expired',
+            'inhosp_mortality':'截点后住院出科状态为 Expired',
+            'aki':'截点前最后可用肌酐为基线，后续 48 小时上升 ≥0.3 mg/dL 或 ≥1.5 倍；探索性',
+            'deterioration':'后续 24 小时 MAP 从截点前中位数 ≥70 降至 <65；仅 MAP 代理，探索性',
+            'escalation':'后续 24 小时记录新血管活性药或通气相关药物医嘱；医嘱代理，探索性'}}
+    eligibility=[]
+    for dataset in ('mimic_iv','eicu'):
+        for window in WINDOWS:
+            cohort=pd.read_parquet(data_root/f'{dataset}_{window}h.parquet')
+            for task in TASKS:
+                known=cohort[task].notna()
+                eligibility.append({'dataset':dataset,'window_h':window,'task':task,
+                                    'endpoint_version':protocol['endpoint_version'],
+                                    'definition':endpoint_definition[dataset][task],
+                                    'n_risk_set':len(cohort),'n_known':int(known.sum()),
+                                    'n_unknown':int((~known).sum()),
+                                    'n_positive':int(cohort.loc[known,task].sum()),
+                                    'n_negative':int(known.sum()-cohort.loc[known,task].sum()),
+                                    'unknown_reason_categories':reason[dataset][task]})
+    pd.DataFrame(eligibility).to_csv(output_root/'endpoint_eligibility.csv',index=False)
     source={'protocol_id':'landmark-v2-20261128','processed':{},'raw':{}}
     for path in sorted(data_root.glob('*.parquet')):
         source['processed'][path.name]={'sha256':file_hash(path),'bytes':path.stat().st_size}
@@ -275,7 +320,7 @@ def promote(data_root: Path, output_root: Path):
     for source in sorted(data_root.iterdir()):
         if source.is_file() and source.suffix in ('.parquet', '.json'):
             moves.append((source, ROOT / 'data/processed' / source.name))
-    for relative in ('analysis_protocol.json', 'age_correction_audit.json', 'data_impact.csv', 'riskset_audit.csv', 'feature_impact.csv', 'data_source_manifest.json',
+    for relative in ('analysis_protocol.json', 'age_correction_audit.json', 'data_impact.csv', 'endpoint_eligibility.csv', 'riskset_audit.csv', 'feature_impact.csv', 'data_source_manifest.json',
                      'validation_report.json', 'legacy_split_conflicts.csv', 'split_impact.csv', 'fig_checksum_before.txt',
                      'model_registry.csv.gz', 'run_log.jsonl', 'models/tabular', 'exp1', 'exp2', 'exp3', 'exp4', 'exp5'):
         source = output_root / relative

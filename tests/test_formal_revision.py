@@ -161,3 +161,12 @@ def test_age_bootstrap_auc_handles_ties():
     y=np.array([0,0,1,1])
     p=np.array([.2,.5,.5,.8])
     assert np.isclose(_bootstrap_auc(y,p),roc_auc_score(y,p))
+
+
+def test_canonical_deterioration_endpoint_name():
+    from src.data.feature_groups import LABEL_COLS
+    from src.exp1.trainer import TASKS
+    assert 'deterioration' in TASKS
+    assert 'deterioration' in LABEL_COLS
+    assert 'sepsis_deterioration' not in TASKS
+    assert 'sepsis_deterioration' not in LABEL_COLS

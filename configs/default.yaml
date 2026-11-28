@@ -13,7 +13,7 @@ tasks:
 - icu_mortality
 - inhosp_mortality
 - aki
-- sepsis_deterioration
+- deterioration
 - escalation
 training:
   seed: 42

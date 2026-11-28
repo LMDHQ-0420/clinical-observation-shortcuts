@@ -6,7 +6,7 @@
 
 | 字段 | 含义 |
 |---|---|
-| `task` | `icu_mortality` / `inhosp_mortality` / `aki` / `sepsis_deterioration` / `escalation`，显示名分别为 ICU Death / Hospital Death / AKI / Deterioration / Escalation。 |
+| `task` | `icu_mortality` / `inhosp_mortality` / `aki` / `deterioration` / `escalation`，显示名分别为 ICU Death / Hospital Death / AKI / Deterioration / Escalation。 |
 | `model` | `lr` / `rf` / `xgb` / `lgbm` / `mlp`。 |
 | `window_h`, `seed` | 预测截点小时数与随机种子。 |
 | `state_representation` | `first_measurements` 或仅状态增强对照使用的 `first_plus_latest`。 |
@@ -24,6 +24,7 @@
 |---|---|---|
 | `outputs/age_correction_audit.json` | 窗口 | 入科年龄修正人数，确保锚定年龄不直接用于年龄层。 |
 | `outputs/riskset_audit.csv` | 数据集×窗口 | 成人索引住院、截点前离科/死亡/日期不确定排除与最终人数。 |
+| `outputs/endpoint_eligibility.csv` | 数据集×窗口×任务 | 结局定义、已知/未知人数、阳性/阴性与未知原因类别。 |
 | `outputs/data_impact.csv` | 数据集×窗口×任务 | 新旧人数、事件数、新增/移除住院、可确定与未知结局数。 |
 | `outputs/feature_impact.csv` | 数据集×窗口×输入组或结局 | 共同住院实际数值或标签改变人数。 |
 | `outputs/split_impact.csv` | MIMIC 任务×窗口×种子 | 新旧 train/validation/test 人数与阳性数。 |

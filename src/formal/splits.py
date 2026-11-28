@@ -68,7 +68,8 @@ def audit_legacy_conflicts(legacy_root: Path, registry: pd.DataFrame,
         old = pd.read_parquet(legacy_root / f'mimic_iv_{window}h.parquet',
                               columns=['subject_id', *tasks])
         for task in tasks:
-            ids = np.sort(old.loc[old[task].notna(), 'subject_id'].dropna().unique())
+            old_task='sepsis_deterioration' if task=='deterioration' else task
+            ids = np.sort(old.loc[old[old_task].notna(), 'subject_id'].dropna().unique())
             for seed in SEEDS:
                 shuffled = ids.copy()
                 np.random.default_rng(seed).shuffle(shuffled)
@@ -102,19 +103,20 @@ def audit_split_impact(legacy_root: Path, current_root: Path, registry: pd.DataF
         old=pd.read_parquet(legacy_root/f'mimic_iv_{window}h.parquet')
         new=pd.read_parquet(current_root/f'mimic_iv_{window}h.parquet')
         for task in tasks:
-            original=old.loc[old[task].notna()]
+            old_task='sepsis_deterioration' if task=='deterioration' else task
+            original=old.loc[old[old_task].notna()]
             current=new.loc[new[task].notna()]
             for seed in SEEDS:
                 legacy_parts=split_cohort(original,seed=seed)
                 current_parts=split_frame(current,registry,seed)
                 row={'window_h':window,'task':task,'seed':seed,
-                     'n_old_unknown':int(old[task].isna().sum()),
+                     'n_old_unknown':int(old[old_task].isna().sum()),
                      'n_new_unknown':int(new[task].isna().sum())}
                 for name,old_part,new_part in zip(('train','validation','test'),
                                                   legacy_parts,current_parts):
                     row[f'n_old_{name}']=len(old_part)
                     row[f'n_new_{name}']=len(new_part)
-                    row[f'positive_old_{name}']=int(old_part[task].sum())
+                    row[f'positive_old_{name}']=int(old_part[old_task].sum())
                     row[f'positive_new_{name}']=int(new_part[task].sum())
                 rows.append(row)
     result=pd.DataFrame(rows)

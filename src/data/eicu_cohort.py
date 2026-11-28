@@ -401,7 +401,7 @@ def _extract_stay_features(
     return row
 
 
-def _compute_sepsis_deterioration(vital: pd.DataFrame, window_min: int, discharge_offset: float) -> float:
+def _compute_deterioration(vital: pd.DataFrame, window_min: int, discharge_offset: float) -> float:
     """MAP drop below 65 in the 24h after window (eICU lacks a SOFA timeline,
     so we fall back to a MAP-only proxy — weaker than the MIMIC GCS+MAP proxy
     but keeps both classes present)."""
@@ -455,7 +455,7 @@ def _extract_labels(
             elif stay["unitdischargeoffset"] >= window_min + 2880:
                 aki = 0.0
 
-    sep_det = _compute_sepsis_deterioration(vital, window_min, stay["unitdischargeoffset"])
+    sep_det = _compute_deterioration(vital, window_min, stay["unitdischargeoffset"])
 
     med_post = medication[(medication["drugstartoffset"] > window_min) & (medication["drugstartoffset"] <= window_min + 1440)] if not medication.empty else medication
     drug_names = med_post["drugname"].str.lower().fillna("") if not med_post.empty else pd.Series([], dtype=str)
@@ -467,7 +467,7 @@ def _extract_labels(
         "icu_mortality":        icu_mort,
         "inhosp_mortality":     inhosp_mort,
         "aki":                  aki,
-        "sepsis_deterioration": sep_det,
+        "deterioration": sep_det,
         "escalation":           esc,
     }
 

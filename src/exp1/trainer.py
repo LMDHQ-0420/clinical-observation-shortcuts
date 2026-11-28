@@ -14,7 +14,7 @@ from src.formal.splits import split_frame, split_id
 from src.models.train_utils import create_and_fit
 
 MODELS = ("lr", "rf", "xgb", "lgbm", "mlp")
-TASKS = ("icu_mortality", "inhosp_mortality", "aki", "sepsis_deterioration", "escalation")
+TASKS = ("icu_mortality", "inhosp_mortality", "aki", "deterioration", "escalation")
 WINDOWS = (3, 6, 12, 18, 24)
 SEEDS = (42, 43, 44, 45, 46)
 MODEL_CONFIG_KEY = {"lr": "logistic", "rf": "random_forest", "xgb": "xgboost",

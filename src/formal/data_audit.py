@@ -77,7 +77,8 @@ def feature_impact(root:Path,data_root:Path,destination:Path) -> pd.DataFrame:
                              'n_new_only':len(new)-len(shared),'n_removed':len(old)-len(shared),
                              'n_changed_on_shared':changed})
             for task in LABEL_COLS:
-                a=old.loc[shared,task];b=new.loc[shared,task]
+                old_task='sepsis_deterioration' if task=='deterioration' else task
+                a=old.loc[shared,old_task];b=new.loc[shared,task]
                 changed=int((~(a.eq(b)|(a.isna()&b.isna()))).sum())
                 rows.append({'dataset':dataset,'window_h':window,
                              'quantity':'endpoint','name':task,
@@ -115,3 +116,21 @@ def normalize_mimic_age(root:Path,data_root:Path) -> dict:
             temp.replace(path)
         impact[str(window)]={'n_changed':changed,'n':len(frame)}
     return impact
+
+
+def normalize_endpoint_names(data_root:Path) -> None:
+    """将已启动的暂存提取进程输出统一为操作性 Deterioration 任务键。"""
+    for dataset in ('mimic_iv','eicu'):
+        for window in WINDOWS:
+            path=data_root/f'{dataset}_{window}h.parquet'
+            frame=pd.read_parquet(path)
+            if 'sepsis_deterioration' not in frame:
+                if 'deterioration' not in frame:
+                    raise ValueError(f'{path} 缺少 Deterioration 结局')
+                continue
+            if 'deterioration' in frame:
+                raise ValueError(f'{path} 有两个 Deterioration 结局列')
+            frame=frame.rename(columns={'sepsis_deterioration':'deterioration'})
+            temp=path.with_suffix('.endpoint.tmp.parquet')
+            frame.to_parquet(temp,index=False)
+            temp.replace(path)
