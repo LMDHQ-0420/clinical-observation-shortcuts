@@ -54,8 +54,9 @@ def _one_config(args):
             manifest, frame = reader(root,task,model,window_h,seed,predictor_set) if dataset == "eicu" else reader(root,task,model,window_h,seed,"first_measurements",predictor_set)
             frames[predictor_set],manifests[predictor_set]=frame,manifest
         reference=frames["full_model"].copy()
+        probabilities={name:frame.probability.to_numpy(dtype=float) for name,frame in frames.items()}
         for name,frame in frames.items():
-            if not np.array_equal(frame.stay_id,reference.stay_id) or not np.array_equal(frame.y_true,reference.y_true):
+            if not frame.index.equals(reference.index) or not np.array_equal(frame.stay_id,reference.stay_id) or not np.array_equal(frame.y_true,reference.y_true):
                 raise ValueError("年龄分析输入组不成对")
         reference["age_group"]=age_label(reference.age)
         sets=(("internal",np.nan,reference),) if dataset=="mimic_iv" else (("external_pooled",np.nan,reference),*[("external_hospital",hospital,part) for hospital,part in reference.groupby("hospital_id",dropna=False)])
@@ -71,7 +72,7 @@ def _one_config(args):
                 eligibility.append({"task":task,"model":model,"window_h":window_h,"seed":seed,
                                     "environment":environment,"hospital_id":hospital_id,
                                     "age_group":str(age_group),**status})
-                met={name:assess(y,frame.loc[ix,"probability"].to_numpy()) for name,frame in frames.items()}
+                met={name:assess(y,score[ix]) for name,score in probabilities.items()}
                 g=gains(met)
                 row={"analysis_id":protocol["analysis_id"],"task":task,"model":model,
                      "window_h":window_h,"seed":seed,"environment":environment,
