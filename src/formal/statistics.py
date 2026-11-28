@@ -43,7 +43,19 @@ def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
     rng = np.random.default_rng(seed)
     y = np.asarray(y, dtype=int)
     unique_ids = np.arange(len(y)) if pair_id is None else np.unique(pair_id)
-    indices = None if pair_id is None else {key: np.flatnonzero(pair_id == key) for key in unique_ids}
+    pair_rows = None
+    pair_groups = None
+    if pair_id is not None:
+        pair_id = np.asarray(pair_id)
+        if len(pair_id) != len(y):
+            raise ValueError("匹配对 ID 与患者数量不一致")
+        positions = np.searchsorted(unique_ids, pair_id)
+        counts = np.bincount(positions, minlength=len(unique_ids))
+        ordered_rows = np.argsort(positions, kind="stable")
+        if len(counts) and np.all(counts == counts[0]):
+            pair_rows = ordered_rows.reshape(len(unique_ids), int(counts[0]))
+        else:
+            pair_groups = np.split(ordered_rows, np.cumsum(counts)[:-1])
     arrays = {name: np.asarray(p, dtype=float) for name, p in probabilities.items()}
     if not np.isin(y, [0, 1]).all() or any(len(p) != len(y) or not np.isfinite(p).all()
                                             for p in arrays.values()):
@@ -52,7 +64,12 @@ def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
               "brier_improvement": []}
     for _ in range(n_bootstrap):
         draw = rng.choice(unique_ids, len(unique_ids), replace=True)
-        ix = draw if indices is None else np.concatenate([indices[key] for key in draw])
+        if pair_id is None:
+            ix = draw
+        elif pair_rows is not None:
+            ix = pair_rows[np.searchsorted(unique_ids, draw)].ravel()
+        else:
+            ix = np.concatenate([pair_groups[position] for position in np.searchsorted(unique_ids, draw)])
         yy = y[ix]
         n_pos = int(yy.sum())
         n_neg = len(yy) - n_pos

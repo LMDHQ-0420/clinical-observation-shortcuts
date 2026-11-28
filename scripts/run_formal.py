@@ -224,22 +224,46 @@ def parallel_stage(action, config_path,data_root,output_root,protocol_path,regis
             raise
 
 
-def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8):
+def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8,
+             from_step:str='exp1'):
     from src.exp1.collect import collect as exp1
     from src.exp2.matching import run as match
     from src.exp2.evaluate import collect as exp2
     from src.exp2.diagnosis_strata import collect as diagnosis
     from src.exp4.age_transfer import collect as exp4
     from src.exp5.collect import collect as exp5
-    registry=pd.read_parquet(data_root/'split_registry.parquet')
-    print('exp1',exp1(output_root,protocol,workers=workers),flush=True)
-    match(output_root,data_root,registry)
-    print('exp2 matching',exp2(output_root,data_root,protocol),flush=True)
-    print('exp5',exp5(output_root,protocol,workers=workers),flush=True)
-    print('exp2 diagnosis',diagnosis(output_root,data_root,protocol),flush=True)
-    print('exp4',exp4(output_root,protocol,workers=workers),flush=True)
     from src.exp2.state_control import collect as state
-    print('exp2 state',state(output_root,protocol),flush=True)
+    steps=('exp1','matching','matched','hospital','diagnosis','age','state')
+    if from_step not in steps:
+        raise ValueError(f'未知评价续跑阶段: {from_step}')
+    start=steps.index(from_step)
+    requirements={
+        'matching':('exp1/model_metrics.csv.gz','exp1/gain_metrics.csv.gz'),
+        'matched':('exp2/matched_pairs.csv.gz','exp2/balance.csv'),
+        'hospital':('exp2/matched_metrics.csv.gz','exp2/matched_contrasts.csv.gz'),
+        'diagnosis':('exp5/hospital_metrics.csv.gz',),
+        'age':('exp2/diagnosis_metrics.csv.gz',),
+        'state':('exp4/age_metrics.csv.gz',),
+    }
+    for step_index in range(start):
+        for relative in requirements.get(steps[step_index+1],()):
+            if not (output_root/relative).is_file():
+                raise FileNotFoundError(f'评价续跑缺少上游产物: {relative}')
+    registry=pd.read_parquet(data_root/'split_registry.parquet') if start<=1 else None
+    if start<=0:
+        print('exp1',exp1(output_root,protocol,workers=workers),flush=True)
+    if start<=1:
+        match(output_root,data_root,registry)
+    if start<=2:
+        print('exp2 matching',exp2(output_root,data_root,protocol),flush=True)
+    if start<=3:
+        print('exp5',exp5(output_root,protocol,workers=workers),flush=True)
+    if start<=4:
+        print('exp2 diagnosis',diagnosis(output_root,data_root,protocol),flush=True)
+    if start<=5:
+        print('exp4',exp4(output_root,protocol,workers=workers),flush=True)
+    if start<=6:
+        print('exp2 state',state(output_root,protocol),flush=True)
 
 
 def collect(output_root:Path,protocol:dict):
@@ -406,6 +430,7 @@ def main():
     p.add_argument('--data-root',type=Path,default=ROOT/'data/processed/landmark_v2_staging')
     p.add_argument('--output-root',type=Path,default=ROOT/'outputs/.landmark_v2_staging')
     p.add_argument('--workers',type=int,default=8)
+    p.add_argument('--evaluate-from',choices=('exp1','matching','matched','hospital','diagnosis','age','state'),default='exp1')
     a=p.parse_args()
     data_root=a.data_root.resolve();output_root=a.output_root.resolve()
     protocol_path=output_root/'analysis_protocol.json'
@@ -435,7 +460,7 @@ def main():
             if stage=='prepare':prepare(data_root,output_root)
             elif stage=='plan':plan(a.config,data_root,output_root,protocol_path,registry)
             elif stage in ('train','infer'):parallel_stage(stage,a.config,data_root,output_root,protocol_path,registry,a.workers)
-            elif stage=='evaluate':evaluate(output_root,data_root,protocol,a.workers)
+            elif stage=='evaluate':evaluate(output_root,data_root,protocol,a.workers,a.evaluate_from)
             elif stage=='collect':collect(output_root,protocol)
             elif stage=='validate':validate(data_root,output_root,protocol)
             elif stage=='promote':promote(data_root,output_root)

@@ -69,8 +69,8 @@ def test_rank_bootstrap_matches_sklearn_reference_with_ties_and_pairs():
         'clinical_state_treatment': np.array([.2, .7, .7, .4, .2, .6, .4, .8]),
         'full_model': np.array([.1, .8, .7, .3, .2, .8, .3, .9]),
     }
-    for pair_id in (None, np.repeat(np.arange(4), 2)):
-        identity = 'reference/pair' if pair_id is not None else 'reference/patient'
+    for pair_id in (None, np.repeat(np.arange(4), 2), np.array([10, 10, 20, 20, 20, 30, 30, 30])):
+        identity = 'reference/' + ('patient' if pair_id is None else str(len(np.unique(pair_id))))
         rng = np.random.default_rng(int.from_bytes(hashlib.sha256(identity.encode()).digest()[:8], 'big'))
         ids = np.arange(len(y)) if pair_id is None else np.unique(pair_id)
         index = None if pair_id is None else {key: np.flatnonzero(pair_id == key) for key in ids}
