@@ -259,7 +259,7 @@ def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8,
     if start<=3:
         print('exp5',exp5(output_root,protocol,workers=workers),flush=True)
     if start<=4:
-        print('exp2 diagnosis',diagnosis(output_root,data_root,protocol),flush=True)
+        print('exp2 diagnosis',diagnosis(output_root,data_root,protocol,workers=workers),flush=True)
     if start<=5:
         print('exp4',exp4(output_root,protocol,workers=workers),flush=True)
     if start<=6:
