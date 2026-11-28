@@ -204,3 +204,16 @@ def test_stage_verifier_rejects_wrong_age_and_false_eicu_negative(tmp_path: Path
     bad.to_parquet(data/'mimic_iv_3h.parquet')
     with pytest.raises(ValueError,match='入科年龄'):
         verify_stage_data(tmp_path,data)
+
+
+def test_legacy_split_audit_reads_old_endpoint_column(tmp_path: Path):
+    from src.formal.splits import audit_legacy_conflicts
+    old=pd.DataFrame({'subject_id':list(range(10)),
+                      'sepsis_deterioration':[0,1]*5})
+    old.to_parquet(tmp_path/'mimic_iv_3h.parquet')
+    registry=pd.DataFrame([{'subject_id':subject_id,'seed':seed,
+                            'split':'train' if subject_id<7 else 'test'}
+                           for seed in (42,43,44,45,46) for subject_id in range(10)])
+    result=audit_legacy_conflicts(tmp_path,registry,('deterioration',),(3,),tmp_path/'audit.csv')
+    assert len(result)==5
+    assert result.task.eq('deterioration').all()

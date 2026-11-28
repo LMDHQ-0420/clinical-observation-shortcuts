@@ -65,8 +65,9 @@ def audit_legacy_conflicts(legacy_root: Path, registry: pd.DataFrame,
     """量化旧版各任务独立洗牌和新版统一患者登记的归属冲突。"""
     records = []
     for window in windows:
+        legacy_tasks=['sepsis_deterioration' if task=='deterioration' else task for task in tasks]
         old = pd.read_parquet(legacy_root / f'mimic_iv_{window}h.parquet',
-                              columns=['subject_id', *tasks])
+                              columns=['subject_id', *legacy_tasks])
         for task in tasks:
             old_task='sepsis_deterioration' if task=='deterioration' else task
             ids = np.sort(old.loc[old[old_task].notna(), 'subject_id'].dropna().unique())
