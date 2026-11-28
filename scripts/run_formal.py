@@ -64,7 +64,6 @@ def prepare(data_root:Path, output_root:Path):
     protocol=json.loads((output_root/'analysis_protocol.json').read_text())
     fig_manifest=output_root/'fig_checksum_before.txt'
     if not fig_manifest.exists():
-        from src.formal.identity import file_hash
         lines=[f'{file_hash(path)}  {path.relative_to(ROOT)}'
                for path in sorted((ROOT/'fig').rglob('*')) if path.is_file()]
         fig_manifest.parent.mkdir(parents=True,exist_ok=True)
@@ -80,9 +79,15 @@ def prepare(data_root:Path, output_root:Path):
                            data_root/'mimic_iv_3h.parquet',data_root/'split_registry.parquet')
     audit_legacy_conflicts(ROOT/'data/processed',registry,TASKS,WINDOWS,output_root/'legacy_split_conflicts.csv')
     audit_split_impact(ROOT/'data/processed',data_root,registry,TASKS,WINDOWS,output_root/'split_impact.csv')
-    state = build_state(data_root)
-    if state is None:
-        state = pd.read_parquet(data_root / 'mimic_iv_clinical_state.parquet')
+    state_path=data_root/'mimic_iv_clinical_state.parquet'
+    state_manifest=data_root/'mimic_iv_clinical_state_manifest.json'
+    if (state_path.is_file() and state_manifest.is_file() and
+        file_hash(state_path)==json.loads(state_manifest.read_text()).get('sha256')):
+        state=pd.read_parquet(state_path)
+        print('verified existing latest-vitals side table',len(state),flush=True)
+    else:
+        build_state(data_root)
+        state=pd.read_parquet(state_path)
     coverage=[]
     for window in WINDOWS:
         subset=state.loc[state.window_h.eq(window)]
@@ -100,7 +105,13 @@ def prepare(data_root:Path, output_root:Path):
                              'n_observed':int(observed.sum()),'coverage':float(observed.mean())})
     (output_root/'exp2').mkdir(parents=True,exist_ok=True)
     pd.DataFrame(coverage).to_csv(output_root/'exp2/state_control_coverage.csv',index=False)
-    build_diagnosis(data_root)
+    diagnosis_path=data_root/'eicu_diagnosis_timing.parquet'
+    diagnosis_manifest=data_root/'eicu_diagnosis_timing_manifest.json'
+    if (diagnosis_path.is_file() and diagnosis_manifest.is_file() and
+        file_hash(diagnosis_path)==json.loads(diagnosis_manifest.read_text()).get('sha256')):
+        print('verified existing diagnosis-timing side table',flush=True)
+    else:
+        build_diagnosis(data_root)
     impact=[]
     for dataset in ('mimic_iv','eicu'):
         for window in WINDOWS:
