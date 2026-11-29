@@ -8,6 +8,7 @@ files per time window. Used for external validation (experiments 2, 4).
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -15,6 +16,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from .feature_groups import LABEL_COLS
+from .semantic_events import eicu_vital_events, eicu_lab_events
 
 
 # ---------------------------------------------------------------------------
@@ -42,10 +44,10 @@ LAB_NAMES = {
     "total bilirubin":     "bilirubin",
     "PT - INR":            "inr",
     "pH":                  "abg_ph",
-    "pO2":                 "abg_po2",
-    "troponin - T":        "troponin",
-    "troponin I":          "troponin",
-    "Blood Culture":       "blood_culture",
+    "paO2":                "abg_po2",
+    "paCO2":               "abg_pco2",
+    "troponin - I":        "troponin_i",
+    "troponin - T":        "troponin_t",
 }
 
 # Antibiotic drug name substrings in medication table
@@ -109,6 +111,10 @@ def _flush_shards(buffers: dict, shard_dir: Path) -> None:
         if shard_path.exists():
             existing = pd.read_parquet(shard_path)
             new_df = pd.concat([existing, new_df], ignore_index=True)
+        # Raw eICU drugrate may contain numeric values and text such as "OFF".
+        # Preserve the source token; numerical use is explicitly parsed later.
+        for column in new_df.select_dtypes(include=['object']).columns:
+            new_df[column] = new_df[column].astype('string')
         new_df.to_parquet(shard_path, index=False)
 
 
@@ -116,23 +122,34 @@ def _read_shard(shard_dir: Path, gid: int) -> pd.DataFrame:
     p = shard_dir / f"{int(gid)}.parquet"
     if p.exists():
         return pd.read_parquet(p)
-    q = shard_dir.parent.parent / "cache_eicu_landmark_visit" / shard_dir.name / f"{int(gid)}.parquet"
-    return pd.read_parquet(q) if q.exists() else pd.DataFrame()
+    return pd.DataFrame()
 
 
 def _extract_all_windows(arg):
     """一位患者只读取一次三个事件 shard，计算所有合格截点。"""
-    stay, time_windows = arg
-    cache_dir = Path(__file__).resolve().parents[2] / 'data/processed/cache_eicu'
+    stay, time_windows, cache_dir = arg
     sid = stay['patientunitstayid']
     lab = _read_shard(cache_dir / 'lab', sid)
     vital = _read_shard(cache_dir / 'vitalPeriodic', sid)
     medication = _read_shard(cache_dir / 'medication', sid)
+    aperiodic = _read_shard(cache_dir / 'vitalAperiodic', sid)
+    infusion = _read_shard(cache_dir / 'infusionDrug', sid)
+    treatment = _read_shard(cache_dir / 'treatment', sid)
+    respiratory = _read_shard(cache_dir / 'respiratoryCare', sid)
+    if not lab.empty:
+        lab = lab.copy()
+        lab['labresultoffset'] = pd.to_numeric(lab.labresultoffset, errors='coerce')
+        revised = pd.to_numeric(lab.labresultrevisedoffset, errors='coerce') if 'labresultrevisedoffset' in lab else lab.labresultoffset
+        lab['available_offset'] = np.maximum(lab.labresultoffset, revised.fillna(lab.labresultoffset))
+    prepared_vitals = eicu_vital_events(vital, aperiodic)
+    prepared_labs = eicu_lab_events(lab)
     result = []
     for window_h in time_windows:
         if stay['unitdischargeoffset'] > window_h * 60:
             result.append((window_h, _extract_stay_features(
-                stay, window_h, lab, vital, medication, {}, pd.DataFrame())))
+                stay, window_h, lab, vital, medication, {}, pd.DataFrame(),
+                aperiodic, infusion, treatment, respiratory,
+                prepared_vitals, prepared_labs)))
     return result
 
 
@@ -158,9 +175,8 @@ def build_cohort(
     import gc
     eicu_dir   = Path(eicu_dir)
     output_dir = Path(output_dir)
-    cache_dir = Path(__file__).resolve().parents[2] / "data/processed/cache_eicu"
+    cache_dir = output_dir / 'cache_eicu'
     cache_dir.mkdir(parents=True, exist_ok=True)
-    short_cache = cache_dir.parent / "cache_eicu_landmark_visit"
 
     # Small tables — load fully
     print("Loading eICU small tables...")
@@ -183,8 +199,7 @@ def build_cohort(
         patient = patient.head(max_stays)
     print(f"eICU cohort size: {len(patient)}")
 
-    legacy_ids = set(pd.read_parquet(cache_dir.parent / "eicu_12h.parquet", columns=["stay_id"]).stay_id)
-    cohort_ids = set(patient.patientunitstayid) - legacy_ids
+    cohort_ids = set(patient.patientunitstayid)
     apache_sofa = {}
 
     diag_by_stay = {}
@@ -196,18 +211,26 @@ def build_cohort(
         "lab":           _find(eicu_dir, "lab"),
         "vitalPeriodic": _find(eicu_dir, "vitalPeriodic"),
         "medication":    _find(eicu_dir, "medication"),
+        "vitalAperiodic": _find(eicu_dir, "vitalAperiodic"),
+        "infusionDrug": _find(eicu_dir, "infusionDrug"),
+        "treatment": _find(eicu_dir, "treatment"),
+        "respiratoryCare": _find(eicu_dir, "respiratoryCare"),
     }
 
     for table_name, csv_path in large_files.items():
-        shard_dir = short_cache / table_name
-        if (shard_dir / ".complete").exists():
-            print(f"  {table_name}: short-stay cache complete, skipping scan")
+        from .mimic_cohort import _cache_identity, _valid_cache, _write_cache_manifest
+        shard_dir = cache_dir / table_name
+        identity = _cache_identity(csv_path, cohort_ids, table_name)
+        if _valid_cache(shard_dir, identity):
+            print(f"  {table_name}: verified event cache, skipping scan")
             continue
-        shard_dir.mkdir(parents=True, exist_ok=True)
+        if shard_dir.exists():
+            shutil.rmtree(shard_dir)
+        shard_dir.mkdir(parents=True)
         print(f"  Scanning {table_name} ({csv_path.name})...")
         buffers: dict[int, list] = {}
         buf_rows = 0
-        FLUSH_ROWS = 2_000_000
+        FLUSH_ROWS = 50_000_000  # eICU post-vital tables fit in RAM; write each stay once
         reader = pd.read_csv(
             csv_path,
             compression="gzip" if str(csv_path).endswith(".gz") else None,
@@ -230,15 +253,15 @@ def build_cohort(
                 gc.collect()
         if buffers:
             _flush_shards(buffers, shard_dir)
-        (shard_dir / ".complete").write_text("complete\n")
+        _write_cache_manifest(shard_dir, identity)
         print(f"    done → {shard_dir}")
         gc.collect()
 
     # 多进程计算按患者独立执行；每位患者只读取一次事件缓存。
     output_dir.mkdir(parents=True, exist_ok=True)
     records = {window: [] for window in time_windows}
-    args = ((stay, tuple(time_windows)) for _, stay in patient.iterrows())
-    with ProcessPoolExecutor(max_workers=8) as pool:
+    args = ((stay, tuple(time_windows), cache_dir) for _, stay in patient.iterrows())
+    with ProcessPoolExecutor(max_workers=16) as pool:
         for result in tqdm(pool.map(_extract_all_windows, args, chunksize=16),
                            total=len(patient), mininterval=10):
             for window_h, row in result:
@@ -257,6 +280,12 @@ def _extract_stay_features(
     medication: pd.DataFrame,
     apache_sofa: dict,
     diagnosis: pd.DataFrame,
+    aperiodic: pd.DataFrame | None = None,
+    infusion: pd.DataFrame | None = None,
+    treatment: pd.DataFrame | None = None,
+    respiratory: pd.DataFrame | None = None,
+    prepared_vitals: pd.DataFrame | None = None,
+    prepared_labs: pd.DataFrame | None = None,
 ) -> dict:
     """All DataFrames are pre-filtered to this stay only."""
     stay_id = stay["patientunitstayid"]
@@ -268,7 +297,11 @@ def _extract_stay_features(
     if vital.empty:
         vital = pd.DataFrame(columns=["observationoffset", "systemicmean"] + list(VITAL_COLS.keys()))
     if medication.empty:
-        medication = pd.DataFrame(columns=["drugstartoffset", "drugname"])
+        medication = pd.DataFrame(columns=["medicationid", "drugorderoffset", "drugstartoffset", "drugname"])
+    aperiodic = aperiodic if aperiodic is not None else pd.DataFrame()
+    infusion = infusion if infusion is not None else pd.DataFrame()
+    treatment = treatment if treatment is not None else pd.DataFrame()
+    respiratory = respiratory if respiratory is not None else pd.DataFrame()
 
     row: dict = {
         "stay_id": stay_id,
@@ -279,44 +312,30 @@ def _extract_stay_features(
 
     # --- Disease-state features ---
     row["age"] = float(stay["age_num"])
-    row["gender"] = 1 if str(stay.get("gender", "")).upper() in ("MALE", "M") else 0
+    gender = str(stay.get("gender", "")).upper()
+    row["gender"] = (1 if gender in ("MALE", "M") else
+                     0 if gender in ("FEMALE", "F") else np.nan)
     row["admission_source"] = _encode_admission_source(str(stay.get("unitadmitsource", "")))
 
-    # Vital sign first values within window (offset in minutes)
-    vit_stay = vital[
-        (vital["observationoffset"] >= 0) &
-        (vital["observationoffset"] < window_min)
-    ].sort_values("observationoffset") if not vital.empty else vital
+    # Source-specific wide/long layouts resolve to the same concept-by-time unit.
+    vital_events = prepared_vitals if prepared_vitals is not None else eicu_vital_events(vital, aperiodic)
+    eligible_vitals = vital_events.loc[
+        vital_events.measurement_time.ge(0) & vital_events.available_time.lt(window_min)]
+    for feat in VITAL_COLS.values():
+        sub = eligible_vitals.loc[eligible_vitals.concept.eq(feat)].sort_values('available_time')
+        row[f'{feat}_first'] = float(sub.value.iloc[0]) if len(sub) else np.nan
 
-    for eicu_col, feat in VITAL_COLS.items():
-        if eicu_col in vit_stay.columns:
-            sub = vit_stay[eicu_col].dropna()
-            value = float(sub.iloc[0]) if len(sub) > 0 else np.nan
-            if feat == "temp" and 80 <= value <= 115:
-                value = (value - 32) * 5 / 9
-            row[f"{feat}_first"] = value
-        else:
-            row[f"{feat}_first"] = np.nan
-
-    # Lab first values within window
     lab = lab.copy()
     if not lab.empty:
-        lab["available_offset"] = pd.to_numeric(lab["labresultoffset"], errors="coerce")
-        if "labresultrevisedoffset" in lab.columns:
-            revised = pd.to_numeric(lab["labresultrevisedoffset"], errors="coerce")
-            lab["available_offset"] = np.maximum(lab["available_offset"], revised.fillna(lab["available_offset"]))
-    lab_stay = lab[
-        (lab["labresultoffset"] >= 0) &
-        (lab["available_offset"] < window_min)
-    ] if not lab.empty else lab
-    for lab_name, feat in [
-        ("creatinine", "creatinine"), ("lactate", "lactate"), ("WBC x 1000", "wbc"),
-        ("Hgb", "hgb"), ("sodium", "sodium"), ("potassium", "potassium"),
-        ("total bilirubin", "bilirubin"), ("PT - INR", "inr"),
-    ]:
-        sub = lab_stay[lab_stay["labname"] == lab_name].sort_values("available_offset")
-        val = pd.to_numeric(sub["labresult"], errors="coerce").dropna()
-        row[f"{feat}_first"] = float(val.iloc[0]) if len(val) > 0 else np.nan
+        lab['labresultoffset'] = pd.to_numeric(lab.labresultoffset, errors='coerce')
+        revised = pd.to_numeric(lab.labresultrevisedoffset, errors='coerce') if 'labresultrevisedoffset' in lab else lab.labresultoffset
+        lab['available_offset'] = np.maximum(lab.labresultoffset, revised.fillna(lab.labresultoffset))
+    lab_events = prepared_labs if prepared_labs is not None else eicu_lab_events(lab)
+    eligible_labs = lab_events.loc[
+        lab_events.measurement_time.ge(0) & lab_events.available_time.lt(window_min)]
+    for feat in ('creatinine','lactate','wbc','hgb','sodium','potassium','bilirubin','inr'):
+        sub = eligible_labs.loc[eligible_labs.concept.eq(feat)].sort_values('available_time')
+        row[f'{feat}_first'] = float(sub.value.iloc[0]) if len(sub) else np.nan
 
     # --- Observation-behaviour features ---
     for wh in [3, 6, 12, 18, 24]:
@@ -331,23 +350,20 @@ def _extract_stay_features(
                 row["has_creatinine_6h"] = np.nan
                 row["orders_count_6h"] = np.nan
             if wh == 24:
-                for k in ["abg_count_24h", "orders_count_24h", "has_blood_culture_24h",
-                          "has_abg_24h", "has_troponin_24h", "has_cxr_24h", "cxr_count_24h"]:
+                for k in ["abg_count_24h", "orders_count_24h",
+                          "has_abg_24h", "has_troponin_24h"]:
                     row[k] = np.nan
             continue
 
-        vit_w = vital[
-            (vital["observationoffset"] >= 0) &
-            (vital["observationoffset"] < wmin)
-        ] if not vital.empty else vital
-        lab_w = lab_stay[lab_stay["available_offset"] < wmin]
+        vit_w = eligible_vitals.loc[eligible_vitals.available_time.lt(wmin)]
+        lab_w = eligible_labs.loc[eligible_labs.available_time.lt(wmin)]
 
         row[f"vitals_count_{wh}h"] = int(len(vit_w))
         row[f"labs_count_{wh}h"] = int(len(lab_w))
 
-        cr_w = lab_w[lab_w["labname"] == "creatinine"]
+        cr_w = lab_w.loc[lab_w.concept.eq("creatinine")]
         row[f"creatinine_repeat_{wh}h"] = max(0, len(cr_w) - 1)
-        lact_w = lab_w[lab_w["labname"] == "lactate"]
+        lact_w = lab_w.loc[lab_w.concept.eq("lactate")]
         row[f"lactate_repeat_{wh}h"] = max(0, len(lact_w) - 1)
 
         if wh == 6:
@@ -358,21 +374,12 @@ def _extract_stay_features(
                 (medication["drugstartoffset"] < wmin) &
                 (medication["drugorderoffset"] < wmin)
             ] if not medication.empty else medication
-            row["orders_count_6h"] = int(len(med_w))
+            row["orders_count_6h"] = int(med_w.medicationid.nunique()) if 'medicationid' in med_w else int(len(med_w))
 
-    lab_24 = lab_stay[lab_stay["available_offset"] < min(1440, window_min)]
-    abg_lab = lab_24[lab_24["labname"].isin(["pH", "pO2", "pCO2"])]
-    row["abg_count_24h"] = int(len(abg_lab))
-    row["has_abg_24h"] = int(len(abg_lab) > 0)
-    row["has_blood_culture_24h"] = int(
-        len(lab_24[lab_24["labname"].str.lower().str.contains("blood culture", na=False)]) > 0
-    )
-    row["has_troponin_24h"] = int(
-        len(lab_24[lab_24["labname"].str.lower().str.contains("troponin", na=False)]) > 0
-    )
-    # eICU has no separate imaging table; proxy via nurseCharting or set 0
-    row["has_cxr_24h"] = 0
-    row["cxr_count_24h"] = 0
+    lab_24 = eligible_labs.loc[eligible_labs.available_time.lt(min(1440, window_min))]
+    row['abg_count_24h'] = int(lab_24.concept.isin(('abg_ph','abg_po2','abg_pco2')).sum())
+    row['has_abg_24h'] = int(row['abg_count_24h'] > 0)
+    row['has_troponin_24h'] = int(lab_24.concept.isin(('troponin_i','troponin_t')).any())
 
     # 24h 命名为历史兼容；治疗与处方只使用预测截点之前的信息。
     med_24 = medication[
@@ -380,49 +387,60 @@ def _extract_stay_features(
         (medication["drugstartoffset"] < min(1440, window_min)) &
         (medication["drugorderoffset"] < min(1440, window_min))
     ] if not medication.empty else medication
-    row["orders_count_24h"] = int(len(med_24))
+    row["orders_count_24h"] = int(med_24.medicationid.nunique()) if 'medicationid' in med_24 else int(len(med_24))
 
     # --- Mixed features (24h) ---
     drug_names = med_24["drugname"].str.lower().fillna("")
     row["antibiotics_24h"] = int(
         drug_names.str.contains("|".join(ANTIBIOTIC_KEYWORDS), na=False).any()
     )
-    row["vasopressors_24h"] = int(
-        drug_names.str.contains("|".join(VASOPRESSOR_KEYWORDS), na=False).any()
-    )
-    # Mechanical ventilation: check medication for "mechanical ventilation" or ventilator
-    row["mechanical_ventilation_24h"] = int(
-        drug_names.str.contains("ventilat", na=False).any()
-    )
-    row["blood_culture_sent_24h"] = row["has_blood_culture_24h"]
+    if not infusion.empty:
+        infusion_offset = pd.to_numeric(infusion.infusionoffset, errors='coerce')
+        infusion_name = infusion.drugname.astype(str).str.lower()
+        active_rate = (pd.to_numeric(infusion.drugrate,errors='coerce').gt(0) |
+                       pd.to_numeric(infusion.infusionrate,errors='coerce').gt(0))
+        row['vasopressors_24h'] = int((infusion_offset.ge(0) & infusion_offset.lt(min(1440,window_min)) &
+            infusion_name.str.contains('|'.join(VASOPRESSOR_KEYWORDS),na=False) & active_rate).any())
+    else:
+        row['vasopressors_24h'] = 0
+    if not treatment.empty:
+        treatment_offset = pd.to_numeric(treatment.treatmentoffset, errors='coerce')
+        treatment_name = treatment.treatmentstring.astype(str).str.lower()
+        invasive = treatment_name.str.contains('mechanical ventilation',na=False) & ~treatment_name.str.contains('non-invasive',na=False)
+        row['mechanical_ventilation_24h'] = int((treatment_offset.ge(0) & treatment_offset.lt(min(1440,window_min)) & invasive).any())
+    else:
+        row['mechanical_ventilation_24h'] = 0
 
     # --- Labels ---
-    row.update(_extract_labels(stay, stay_id, lab, vital, medication, window_min))
+    row.update(_extract_labels(stay, stay_id, lab, vital, medication, window_min,
+                               infusion, treatment, respiratory, aperiodic))
     return row
 
 
-def _compute_deterioration(vital: pd.DataFrame, window_min: int, discharge_offset: float) -> float:
-    """MAP drop below 65 in the 24h after window (eICU lacks a SOFA timeline,
-    so we fall back to a MAP-only proxy — weaker than the MIMIC GCS+MAP proxy
-    but keeps both classes present)."""
-    if vital.empty or "systemicmean" not in vital.columns:
-        return np.nan
-    pre_start = max(0, window_min - 360)
-    post_end = window_min + 1440
-    pre_map = vital[
-        (vital["observationoffset"] >= pre_start) &
-        (vital["observationoffset"] < window_min)
-    ]["systemicmean"]
-    pre_map = pd.to_numeric(pre_map, errors="coerce").dropna()
-    post_map = vital[
-        (vital["observationoffset"] >= window_min) &
-        (vital["observationoffset"] < post_end)
-    ]["systemicmean"]
-    post_map = pd.to_numeric(post_map, errors="coerce").dropna()
-    if len(pre_map) > 0 and len(post_map) > 0:
-        if float(pre_map.median()) >= 70 and float(post_map.min()) < 65:
-            return 1
-    return 0.0 if len(pre_map) and len(post_map) and discharge_offset >= post_end else np.nan
+def _compute_deterioration(vital: pd.DataFrame, window_min: int,
+                           discharge_offset: float,
+                           aperiodic: pd.DataFrame | None = None) -> float:
+    """Exploratory MAP-only deterioration using invasive and cuff channels."""
+    parts=[]
+    for frame,column,priority in ((vital,'systemicmean',1),
+                                  (aperiodic,'noninvasivemean',0)):
+        if frame is None or frame.empty or column not in frame:
+            continue
+        x=pd.DataFrame({'time':pd.to_numeric(frame.observationoffset,errors='coerce'),
+                        'value':pd.to_numeric(frame[column],errors='coerce'),
+                        'priority':priority})
+        parts.append(x)
+    if not parts:return np.nan
+    obs=pd.concat(parts,ignore_index=True)
+    obs=obs.loc[obs.time.ge(0)&obs.value.between(20,250)].sort_values(
+        ['time','priority']).drop_duplicates('time')
+    pre_start=max(0,window_min-360)
+    post_end=window_min+1440
+    pre=obs.loc[obs.time.ge(pre_start)&obs.time.lt(window_min),'value']
+    post=obs.loc[obs.time.ge(window_min)&obs.time.lt(post_end),'value']
+    if len(pre) and len(post) and float(pre.median())>=70 and float(post.min())<65:
+        return 1.0
+    return 0.0 if len(pre) and len(post) and discharge_offset>=post_end else np.nan
 
 
 def _extract_labels(
@@ -432,6 +450,10 @@ def _extract_labels(
     vital: pd.DataFrame,
     medication: pd.DataFrame,
     window_min: int,
+    infusion: pd.DataFrame | None = None,
+    treatment: pd.DataFrame | None = None,
+    respiratory: pd.DataFrame | None = None,
+    aperiodic: pd.DataFrame | None = None,
 ) -> dict:
     """All DataFrames are pre-filtered to this stay only."""
     unit_status = str(stay.get("unitdischargestatus", "")).lower()
@@ -442,9 +464,10 @@ def _extract_labels(
 
     cr_all = lab[lab["labname"] == "creatinine"].copy() if not lab.empty else lab
     aki = np.nan
+    pre = post = pd.DataFrame()
     if len(cr_all):
         cr_all["labresult"] = pd.to_numeric(cr_all["labresult"], errors="coerce")
-        cr_all = cr_all.dropna(subset=["labresult"]).sort_values("labresultoffset")
+        cr_all = cr_all.loc[cr_all.labresult.gt(0)].sort_values("labresultoffset")
         pre = cr_all[(cr_all["available_offset"] >= 0) & (cr_all["available_offset"] < window_min)]
         post = cr_all[(cr_all["labresultoffset"] > window_min) & (cr_all["labresultoffset"] <= window_min + 2880)]
         if len(pre) and len(post):
@@ -455,20 +478,58 @@ def _extract_labels(
             elif stay["unitdischargeoffset"] >= window_min + 2880:
                 aki = 0.0
 
-    sep_det = _compute_deterioration(vital, window_min, stay["unitdischargeoffset"])
+    sep_det = _compute_deterioration(vital, window_min, stay["unitdischargeoffset"],aperiodic)
 
-    med_post = medication[(medication["drugstartoffset"] > window_min) & (medication["drugstartoffset"] <= window_min + 1440)] if not medication.empty else medication
-    drug_names = med_post["drugname"].str.lower().fillna("") if not med_post.empty else pd.Series([], dtype=str)
-    vaso_post = drug_names.str.contains("|".join(VASOPRESSOR_KEYWORDS), na=False).any()
-    mv_post   = drug_names.str.contains("ventilat", na=False).any()
-    esc = 1.0 if vaso_post or mv_post else (0.0 if stay["unitdischargeoffset"] >= window_min + 1440 else np.nan)
+    infusion = infusion if infusion is not None else pd.DataFrame()
+    treatment = treatment if treatment is not None else pd.DataFrame()
+    respiratory = respiratory if respiratory is not None else pd.DataFrame()
+    followup_end = window_min + 1440
+    vaso_start = False
+    if not infusion.empty:
+        drug = infusion.drugname.astype(str).str.lower()
+        offset = pd.to_numeric(infusion.infusionoffset, errors='coerce')
+        active_rate=(pd.to_numeric(infusion.drugrate,errors='coerce').gt(0) |
+                     pd.to_numeric(infusion.infusionrate,errors='coerce').gt(0))
+        relevant = infusion.loc[drug.str.contains('|'.join(VASOPRESSOR_KEYWORDS), na=False) & active_rate].copy()
+        relevant['offset'] = offset.loc[relevant.index]
+        for _, part in relevant.groupby(relevant.drugname.str.lower()):
+            before = part.offset.between(max(0,window_min-360),window_min,inclusive='left').any()
+            after = part.offset.between(window_min,followup_end,inclusive='right').any()
+            vaso_start |= bool(after and not before)
+    vent_start = False
+    if not respiratory.empty and {'ventstartoffset','airwaytype'}.issubset(respiratory.columns):
+        starts = pd.to_numeric(respiratory.ventstartoffset, errors='coerce')
+        airway = respiratory.airwaytype.astype(str).str.lower()
+        invasive_airway = airway.str.contains(
+            'oral ett|nasal ett|tracheostomy|double-lumen tube|cricothyrotomy',
+            regex=True, na=False)
+        # A positive ventstartoffset without an invasive airway is not proof of
+        # invasive ventilation; the raw table often omits airwaytype.
+        vent_start = bool((starts.gt(window_min) & starts.le(followup_end) & invasive_airway).any())
+    if not vent_start and not treatment.empty:
+        offset = pd.to_numeric(treatment.treatmentoffset, errors='coerce')
+        name = treatment.treatmentstring.astype(str).str.lower()
+        invasive = name.str.contains('mechanical ventilation',na=False) & ~name.str.contains('non-invasive',na=False)
+        vent_start = bool((offset.gt(window_min) & offset.le(followup_end) & invasive).any() and
+                          not (offset.ge(0) & offset.le(window_min) & invasive).any())
+    esc = 1.0 if vaso_start or vent_start else (0.0 if stay['unitdischargeoffset'] >= followup_end else np.nan)
 
+    def reason(value,proposed):return '' if pd.notna(value) else proposed
+    aki_reason=('missing_baseline_creatinine' if cr_all.empty or not len(pre) else
+                'missing_followup_creatinine' if not len(post) else 'incomplete_48h_followup')
+    det_reason=('incomplete_24h_followup' if stay['unitdischargeoffset']<window_min+1440 else
+                'missing_map_baseline_or_followup')
     return {
-        "icu_mortality":        icu_mort,
-        "inhosp_mortality":     inhosp_mort,
-        "aki":                  aki,
+        "icu_mortality": icu_mort,
+        "inhosp_mortality": inhosp_mort,
+        "aki": aki,
         "deterioration": sep_det,
-        "escalation":           esc,
+        "escalation": esc,
+        "icu_mortality_unknown_reason":reason(icu_mort,'missing_icu_discharge_status'),
+        "inhosp_mortality_unknown_reason":reason(inhosp_mort,'missing_or_pre_cutoff_hospital_discharge'),
+        "aki_unknown_reason":reason(aki,aki_reason),
+        "deterioration_unknown_reason":reason(sep_det,det_reason),
+        "escalation_unknown_reason":reason(esc,'incomplete_24h_followup'),
     }
 
 

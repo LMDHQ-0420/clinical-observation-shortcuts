@@ -1,6 +1,6 @@
 # 正式结果字段与粒度
 
-本文件对应 `configs/analysis_protocol.json` 的 landmark-v2 协议。所有 AUROC 和 Brier 均从患者级 `y_true`、`probability` 重算，不在计算中提前舍入。`analysis_id` 标识统计规则；`fit_id` 标识实际拟合输入；`evaluation_id` 标识评价患者、标签与结局版本。
+本文件对应 `configs/analysis_protocol.json` 的 landmark-v3 协议。所有 AUROC 和 Brier 均从患者级 `y_true`、`probability` 重算，不在计算中提前舍入。`analysis_id` 标识统计规则；`fit_id` 标识实际拟合输入；`evaluation_id` 标识评价患者、标签与结局版本。
 
 ## 通用键与状态
 
@@ -25,13 +25,19 @@
 | `outputs/age_correction_audit.json` | 窗口 | 入科年龄修正人数，确保锚定年龄不直接用于年龄层。 |
 | `outputs/riskset_audit.csv` | 数据集×窗口 | 成人索引住院、截点前离科/死亡/日期不确定排除与最终人数。 |
 | `outputs/stage_data_verification.json` | 数据集×窗口 | 暂存数据规范结局、年龄及空生命体征未知标签校验。 |
-| `outputs/stage_migration_audit.json` | 数据集×窗口 | 本轮已启动旧进程产物的一次性修正记录；新运行不需该步骤。 |
 | `outputs/endpoint_eligibility.csv` | 数据集×窗口×任务 | 结局定义、已知/未知人数、阳性/阴性与未知原因类别。 |
+| `outputs/unknown_reason_summary.csv` | 数据集×窗口×任务×互斥原因 | 各未知原因人数及首个适用原因的归类优先级。 |
 | `outputs/data_impact.csv` | 数据集×窗口×任务 | 新旧人数、事件数、新增/移除住院、可确定与未知结局数。 |
+| `outputs/repair_data_impact.csv` | 数据集×窗口×正式字段或任务 | 前后覆盖、非零人数、标签阳性/未知及共同住院改变人数。 |
+| `outputs/feature_contract.csv` | 每个模型、匹配、分层或结局字段 | 临床含义、两个原始来源、单位、可用时间、零与未知语义和修复决定。 |
+| `outputs/field_dictionary_identity.json` | 字典版本 | 本机 MIMIC-IV 2.2 两份字典的 SHA。 |
+| `outputs/source_error_audit.csv` | 窗口 | 错误胸片、真实胸片操作及血培养标本的时间可用性分布。 |
+| `outputs/retrain_plan.csv.gz` | 2,520 个模型配置 | 原/新拟合身份、逐分割人数/事件、特征顺序、重训/重推原因及最终状态。 |
+| `data/processed/raw_rebuild_manifest.json` | 原始重建 | raw→事件缓存→队列表的来源身份与固定 split 来源。 |
 | `outputs/feature_impact.csv` | 数据集×窗口×输入组或结局 | 共同住院实际数值或标签改变人数。 |
 | `outputs/split_impact.csv` | MIMIC 任务×窗口×种子 | 新旧 train/validation/test 人数与阳性数。 |
-| `outputs/legacy_split_conflicts.csv` | 任务×窗口×种子 | 旧归属与统一登记表冲突人数。 |
-| `outputs/data_source_manifest.json` | 处理文件 | 处理数据 SHA、原始档案校验清单来源。 |
+| `outputs/legacy_split_conflicts.csv` | 整批患者登记 | 上一轮固定患者登记与本轮登记的共同人数及冲突人数；冲突应为 0。 |
+| `outputs/data_source_manifest.json` | 处理文件 | 处理数据 SHA、原始档案校验清单、字典 SHA 和事件缓存身份。 |
 | `outputs/prescription_poe_linkage_audit.json` | 3 h 风险集所关联的全部住院处方 | POE 医嘱时间关联分子、分母；并非截点前处方单独关联率。 |
 | `outputs/model_registry.csv.gz` | 一个拟合组 | `fit_id`、模型/预处理器/预测 SHA、拟合来源及人数。 |
 | `outputs/validation_report.json` | 整批实验 | 完成模型数、外部概率数与验收失败清单。 |
@@ -44,10 +50,12 @@
 | 文件 | 一行代表 | 关键指标或规则 |
 |---|---|---|
 | `exp1/model_metrics.csv.gz` | 任务×算法×窗口×种子×四输入组 | AUROC、Brier、`fit_source`。期望 2,500 行。 |
-| `exp1/gain_metrics.csv.gz` | 任务×算法×窗口×种子 | 三增益、Brier 改善、同患者同步区间。期望 625 行。 |
+| `exp1/gain_metrics.csv.gz` | 任务×算法×窗口×种子 | 三增益、Brier 改善、主预设配置 2,000 次同患者同步区间；其余网格点估计。期望 625 行。 |
 | `exp1/config_summary.csv.gz` | 任务×算法×窗口 | 五种子均值、`n_seeds`、`complete_config`。 |
-| `exp2/balance.csv` | 窗口×种子×阶段×匹配协变量 | 匹配前后 SMD 与缺失情况。 |
-| `exp2/matched_metrics.csv.gz` | 任务×算法×窗口×种子×输入组 | 可确定结局的完整匹配对指标、模型来源。 |
+| `exp2/balance.csv` | 窗口×种子×阶段×匹配协变量 | 基础匹配前后 SMD 与缺失情况。 |
+| `exp2/matched_task_balance.csv.gz` | 任务×窗口×种子 | 125 组基础配对数、标签过滤保留对数、重配后最终配对数、事件、最终最大绝对 SMD 与资格。 |
+| `exp2/matched_task_balance_covariates.csv.gz` | 任务×窗口×种子×阶段×协变量 | 最终匹配人口每一项协变量的 SMD 和缺失覆盖。 |
+| `exp2/matched_metrics.csv.gz` | 任务×算法×窗口×种子×输入组 | 最终标签可评价匹配对指标、模型来源及平衡是否合格。 |
 | `exp2/matched_contrasts.csv.gz` | 任务×算法×窗口×种子 | 三增益与按匹配对同步抽样区间。 |
 | `exp2/state_control_metrics.csv.gz` | 两算法×五种子×两状态×两输入组 | 40 个模型的 AUROC 与 Brier；含 20 个主网格基线。 |
 | `exp2/state_control_contrasts.csv.gz` | 两算法×五种子 | 两状态 Observation Gain、前后变化与四模型同步区间。 |
@@ -56,7 +64,7 @@
 | `exp2/context_metrics.csv.gz`, `exp2/diagnosis_metrics.csv.gz` | 入院情境或截点前录入诊断分层 | 扩展分析增益；诊断未录入不等于疾病缺失。 |
 | `exp3/gain_components.csv.gz` | 内部配置×种子 | 来源分解的内部三增益。 |
 | `exp3/transfer_components.csv.gz` | 医院×配置×种子 | 同行外部减内部三来源变化。 |
-| `exp3/transfer_summary.csv.gz` | 任务 | 完整种子配置先等权、医院再等权的转移变化及医院抽样区间。 |
+| `exp3/transfer_summary.csv.gz` | 任务 | 完整种子配置先等权、医院再等权的转移变化及5,000 次医院抽样区间。 |
 | `exp4/age_metrics.csv.gz` | 内部/外部汇集/逐医院×四年龄层×配置×种子 | 分层 AUROC 与增益。 |
 | `exp4/age_contrasts.csv.gz` | 环境×配置×种子 | `>80` 减 `<45` 的 Observation Gain 与年龄层内患者区间。 |
 | `exp4/age_transfer_contrasts.csv.gz` | 外部环境×配置×种子 | 外部年龄差减内部年龄差及配对区间。 |
@@ -64,10 +72,18 @@
 | `exp4/age_eligibility.csv` | 环境×年龄层×配置×种子 | 人数、事件数与分层资格。 |
 | `exp5/hospital_metrics.csv.gz` | 医院×配置×种子 | 四输入组 AUROC/Brier、三增益、主资格与敏感性资格。 |
 | `exp5/hospital_reversal.csv.gz` | 医院×任务 | 内部正增益且外部可评估配置中，外部负增益的分子、分母与比例。 |
-| `exp5/hospital_summary.csv.gz` | 任务×医院资格版本 | 完整配置先跨种子均值、医院内配置等权、医院间等权及医院抽样区间。 |
+| `exp5/hospital_summary.csv.gz` | 任务×医院资格版本 | 完整配置先跨种子均值、医院内配置等权、医院间等权及5,000 次医院抽样区间。 |
 | `exp5/hospital_eligibility.csv` | 医院×任务×窗口 | 主资格 `n≥100、阳性≥5、阴性≥5` 与各类至少 50 的敏感性资格。 |
 | `exp5/probability_metrics.csv.gz` | 住院死亡 24h×LR/LightGBM×五种子×医院×两输入组 | AUROC、Brier 与来源。 |
 | `exp5/probability_contrasts.csv.gz` | 同配置×医院×种子 | Observation Gain、Brier 改善；合格医院附五种子同步患者抽样区间。 |
 | `exp5/probability_summary.csv.gz` | 模型×医院或医院等权总体 | 五种子均值、可评估医院数与患者/医院区间。 |
+| `exp5/calibration_maps.csv.gz` | 两算法×五种子×两输入组 | 20 个仅用源验证集拟合的带截距逻辑校准映射、来源身份与文件 SHA。 |
+| `exp5/calibration_metrics.csv.gz` | 内部测试或外部医院×校准前/后/源验证集常数×配置 | AUROC、Brier、校准截距/斜率诊断及不可估计原因。 |
+| `exp5/calibration_bins.csv.gz` | 同配置×概率分箱 | 可靠性曲线需要的样本数、平均概率、观察事件率。 |
+| `exp5/calibration_summary.csv.gz` | 数据集×模型×输入组×范围×概率版本 | 医院等权或患者汇集点估计；医院等权仅用既定资格医院。 |
 
 外部两项死亡结局为主分析；AKI、Deterioration、Escalation 是完整保留的探索性结果，定义差异见协议与不确定性审计。
+
+本轮 `calibrate` 是显式独立阶段：映射只读取源医院验证集概率与标签；`evaluate` 只读取已冻结映射。状态增强 20 个拟合仍单独计数，映射不计入主模型拟合。内部五个种子测试患者不同，不能套用外部共享患者的同步矩阵抽样。
+
+公开轻量包保存在 `outputs/landmark_v3_public_evidence.zip`。该包仅收代码、合成测试、协议、官方非患者字典摘录和汇总证据；患者级概率、真实患者键、完整匹配对与权重仅保存在本地。

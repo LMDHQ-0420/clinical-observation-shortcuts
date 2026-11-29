@@ -57,16 +57,18 @@ def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
     for task in summary.task:
         section=hospital.loc[hospital.task.eq(task)]
         n=len(section)
-        rng=np.random.default_rng(int.from_bytes(hashlib.sha256(
-            f"hospital/{task}/{protocol['analysis_id']}".encode()).digest()[:8],'big'))
+        bootstrap_seed=int.from_bytes(hashlib.sha256(
+            f"hospital/{task}/{protocol['analysis_id']}".encode()).digest()[:8],'big')
+        rng=np.random.default_rng(bootstrap_seed)
         draws={name:[] for name in agg}
-        for _ in range(protocol['n_bootstrap']):
+        for _ in range(protocol['primary_hospital_bootstrap']):
             ix=rng.integers(0,n,n)
             for name in agg:
                 draws[name].append(float(section.iloc[ix][name].mean()))
         mask=summary.task.eq(task)
         summary.loc[mask,'bootstrap_unit']='hospital'
-        summary.loc[mask,'bootstrap_requested']=protocol['n_bootstrap']
+        summary.loc[mask,'bootstrap_seed']=bootstrap_seed
+        summary.loc[mask,'bootstrap_requested']=protocol['primary_hospital_bootstrap']
         summary.loc[mask,'bootstrap_valid']=len(draws[next(iter(agg))])
         for name,sample in draws.items():
             summary.loc[mask,f'{name}_ci_low']=float(np.quantile(sample,.025))

@@ -51,7 +51,7 @@ def train_enhanced(config: dict, data_root: Path, output_root: Path,
 
 def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
     metric_rows, contrast_rows = [], []
-    count = protocol["n_bootstrap"]
+    count = protocol["primary_patient_bootstrap"]
     for model, seed in itertools.product(MODELS, SEEDS):
         probabilities = {}
         reference = None
@@ -84,7 +84,8 @@ def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
                     "observation_gain_after": enhanced,
                     "observation_gain_change": enhanced - base}
         observed = values(np.arange(len(y)))
-        rng = np.random.default_rng(int.from_bytes(hashlib.sha256(f"state/{model}/{seed}".encode()).digest()[:8], "big"))
+        bootstrap_seed = int.from_bytes(hashlib.sha256(f"state/{model}/{seed}".encode()).digest()[:8], "big")
+        rng = np.random.default_rng(bootstrap_seed)
         draws = {key: [] for key in observed}
         for _ in range(count):
             ix = rng.integers(0, len(y), len(y))
@@ -99,7 +100,8 @@ def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
                               "endpoint_version": manifest["endpoint_version"],
                               "evaluation_id": manifest["evaluation_id"],
                               "n": len(y), "n_positive": int(y.sum()), "n_negative": int(len(y) - y.sum()),
-                              "bootstrap_unit": "patient", "bootstrap_requested": count,
+                              "bootstrap_unit": "patient", "bootstrap_seed": bootstrap_seed,
+                              "bootstrap_requested": count,
                               "bootstrap_valid": len(draws["observation_gain_change"]), **observed,
                               **{f"{key}_ci_low": float(np.quantile(sample, .025)) for key, sample in draws.items()},
                               **{f"{key}_ci_high": float(np.quantile(sample, .975)) for key, sample in draws.items()}})

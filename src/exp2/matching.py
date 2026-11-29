@@ -52,7 +52,7 @@ def pair(frame: pd.DataFrame, caliper_sd: float, age_limit: float, train_logit_s
     continuous = frame[list(CONT)].to_numpy(dtype=float)
     missing = frame[list(MASK)].to_numpy(dtype=float)
     state = np.column_stack(((np.where(np.isnan(continuous), train_median, continuous) - train_median) / train_scale, missing))
-    gender = frame.gender.to_numpy(dtype=int)
+    gender = pd.to_numeric(frame.gender, errors="coerce").fillna(-1).to_numpy(dtype=int)
     source = frame.admission_source.to_numpy(dtype=int)
     age = frame.age.to_numpy(dtype=float)
     stay = frame.stay_id.to_numpy(dtype=int)
@@ -103,7 +103,7 @@ def pair(frame: pd.DataFrame, caliper_sd: float, age_limit: float, train_logit_s
 def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
         windows=(3, 6, 12, 18, 24), seeds=(42, 43, 44, 45, 46)) -> None:
     state = pd.read_parquet(data_root / "mimic_iv_clinical_state.parquet")
-    diagnostics, all_pairs, thresholds = [], [], []
+    diagnostics, all_pairs, thresholds, side_tables = [], [], [], []
     for window in windows:
         cohort = pd.read_parquet(data_root / f"mimic_iv_{window}h.parquet")
         st = state.loc[state.window_h.eq(window)].drop(columns="window_h")
@@ -148,6 +148,9 @@ def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
             train_median[~np.isfinite(train_median)] = 0
             train_scale = np.nanstd(train_cont, axis=0)
             train_scale[~np.isfinite(train_scale) | (train_scale < 1e-6)] = 1
+            side = test[['stay_id','subject_id','high_oii','oii','logit_ps',*BALANCE]].copy()
+            side['window_h'] = window; side['seed'] = seed
+            side_tables.append(side)
             before = smd(test)
             candidates = []
             for caliper in (0.1, 0.2, 0.3):
@@ -178,6 +181,9 @@ def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
                                "n_pairs": n_pairs, "n_matched": 2 * n_pairs,
                                "n_unmatched": len(test) - 2 * n_pairs,
                                "caliper_sd": caliper, "age_limit_years": age_limit,
+                               "train_logit_sd": sd,
+                               "train_median": train_median.tolist(),
+                               "train_scale": train_scale.tolist(),
                                "max_abs_smd_after": max_smd, "n_unassessable_smd":n_unassessable,
                                "balance_pass": bool(max_smd <= 0.1 and n_unassessable == 0),
                                "training_quantile_clip_1_99": clipping,
@@ -189,6 +195,7 @@ def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
     if pairs.duplicated(["window_h", "seed", "high_stay_id"]).any() or pairs.duplicated(["window_h", "seed", "low_stay_id"]).any():
         raise ValueError("重复匹配患者")
     pairs.to_csv(out / "matched_pairs.csv.gz", index=False, compression="gzip")
+    pd.concat(side_tables, ignore_index=True).to_csv(out/'matching_side.csv.gz',index=False,compression='gzip')
     pd.DataFrame(diagnostics).to_csv(out / "balance.csv", index=False)
     pd.DataFrame(thresholds).to_json(out / "matching_protocol.json", orient="records", indent=2)
     print("total pairs", len(pairs), flush=True)

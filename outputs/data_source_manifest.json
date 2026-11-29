@@ -1,53 +1,57 @@
 {
-  "protocol_id": "landmark-v2-20261128",
+  "protocol_id": "landmark-v3-20261129",
   "processed": {
     "eicu_12h.parquet": {
-      "sha256": "6a6cda087bec75fbcbc809353d71fbb5a3ebddbd2249b9be82278ec4d78bb39a",
-      "bytes": 4327389
+      "sha256": "2818a19756ad38904aacf66b17355933ced3a486facdfb3cc5732a8a1139440d",
+      "bytes": 4698179
     },
     "eicu_18h.parquet": {
-      "sha256": "ae20be300e12f39166bc40b6bd7acc34eb6a843a2e5b66a93b7223150a518333",
-      "bytes": 4409582
+      "sha256": "6753fd895efb464a4d47e9a7f00da6504edeafe7b3f290519c36505fd28f1fda",
+      "bytes": 4777816
     },
     "eicu_24h.parquet": {
-      "sha256": "e7179e17d6e678db4ead45e39d2fc9e5074f2bd76729b20cdebb7146b6f65f82",
-      "bytes": 4094340
+      "sha256": "7a21dada58e990444775e67ac9e742cf27ba071de573cb210e32f4763229a363",
+      "bytes": 4423727
     },
     "eicu_3h.parquet": {
-      "sha256": "92fa2d4afc4dbf7368b5fdee4dc60fac3b4f7d1d01b7216f1668d80d12177fab",
-      "bytes": 3473367
+      "sha256": "abe48f0b54678ec339ff31740702bf4a41e951e17e0f52924fbc2554dbce0116",
+      "bytes": 3813208
     },
     "eicu_6h.parquet": {
-      "sha256": "226a92b2a5018b1c29c550a3bd7fe35ad1c6927f2206029afa98337403e3edc9",
-      "bytes": 3978060
+      "sha256": "1a9124855a55a0dbc18bff9e57f434a7f47a0887175d89786d1ae9bf0d6375ae",
+      "bytes": 4340108
     },
     "eicu_diagnosis_timing.parquet": {
       "sha256": "5653e373ce77344f01f24268608553525c54518038091ffb77bcbb5faba5ad20",
       "bytes": 5608361
     },
     "mimic_iv_12h.parquet": {
-      "sha256": "b583862a045d82abe94134fe2a8b06a4f5f443a06426c3b3c180875823211816",
-      "bytes": 2326730
+      "sha256": "644993f924e4f779d6295e81bc012770c7fd540454f3c791f6ef4815cc229947",
+      "bytes": 2337809
     },
     "mimic_iv_18h.parquet": {
-      "sha256": "2da9246627ea6183359f08608b388535d8045fa6aa2bbe673a864f3b0fa695ef",
-      "bytes": 2334469
+      "sha256": "1a27a8baa77cd82d5b20f8a8db9ac961c6ee7d0d684e48ac409314a089371cc8",
+      "bytes": 2340522
     },
     "mimic_iv_24h.parquet": {
-      "sha256": "9c157e0e0f1a78aaa684099397ccfeb070b3232aac737820bec568b9ed02c4ce",
-      "bytes": 2211928
+      "sha256": "cea80bed2b5d6f2fd278b73523fee18584303d173917bd87285b8fd600a78a14",
+      "bytes": 2200100
     },
     "mimic_iv_3h.parquet": {
-      "sha256": "bfd30dd4a98d4fb3f185ea424935384a70b8bb614cd9925a5bd59aa102649b85",
-      "bytes": 1882733
+      "sha256": "d500ab4ec586d65fd078c8f826ea5a518bb5407e9034b133cb063c5d262f87db",
+      "bytes": 1922322
     },
     "mimic_iv_6h.parquet": {
-      "sha256": "99106ec22006fd2f15e9d3829f5b8d080740401d6779d5ab2a8c037cccfa93d1",
-      "bytes": 2161374
+      "sha256": "2be76fe49c4892a70628f1a60059f4be7d4d742aaf1dd4e08bac6298bf72198f",
+      "bytes": 2184429
     },
     "mimic_iv_clinical_state.parquet": {
-      "sha256": "95721365eb37552d89bcf3c7337d56cf3ef6e28074966c64406253fdea2f21a2",
-      "bytes": 28117348
+      "sha256": "b17660bf175b344c5ee114b6cd216a7dc0e6e4c325e8480ee9047244195df29a",
+      "bytes": 28114551
+    },
+    "poe_order_times.parquet": {
+      "sha256": "31ab140a55f6f2cb13a4438ae0b6c596f89f8323f80d9769ce3ef81f99f42e6b",
+      "bytes": 103508452
     },
     "split_registry.parquet": {
       "sha256": "34d55441ad3cb198002294ae0c810297f84b9b01bcbdc2f64ee5ecaf24cb558c",
@@ -64,6 +68,226 @@
       "checksum_manifest": "data/raw/eicu/eicu-collaborative-research-database-2.0/SHA256SUMS.txt",
       "checksum_manifest_sha256": "f2a4c0be23fece1b41eabf497a00461938d63462791381e528c90d9302d59fd0",
       "individual_archive_sha256_verified": false
+    }
+  },
+  "event_caches": {
+    "cache_mimic/chartevents": {
+      "manifest_sha256": "34853d8f8e3c66ddd24950a20e36e5902114d968b315b6b533036b518dd55f0e",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "chartevents",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/mimic_iv/mimic-iv-2.2/icu/chartevents.csv.gz",
+        "source_sha256": "451e55859336059a83135b0dcdd3631b413b26dd5553add220b0f0944ada6a25",
+        "selected_ids_sha256": "06365e256a61d3b3fe0f48978848e66525db50f32b9ef967a7dd7baa46904a2c",
+        "selected_ids_count": 50920,
+        "status": "complete",
+        "shard_count": 50917,
+        "dictionary_sha256": "83df9e7305f67234ebdd7cf92ab36ece6aeae613f0a88d092b3bdd52056b9e62",
+        "content_sha256": "211bfad5582732714f08d2543f60cc1539f8e9640149da99e8e346bb2c9f48a7"
+      }
+    },
+    "cache_mimic/inputevents": {
+      "manifest_sha256": "35a4f4142905fa3a3212bdc6eb1ce912c3c3bdef6d241dcf52da627f65955007",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "inputevents",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/mimic_iv/mimic-iv-2.2/icu/inputevents.csv.gz",
+        "source_sha256": "f79962e1cd104e71950596903307526ea232c726214184bb454621cc8293b51f",
+        "selected_ids_sha256": "06365e256a61d3b3fe0f48978848e66525db50f32b9ef967a7dd7baa46904a2c",
+        "selected_ids_count": 50920,
+        "status": "complete",
+        "shard_count": 50642,
+        "dictionary_sha256": "83df9e7305f67234ebdd7cf92ab36ece6aeae613f0a88d092b3bdd52056b9e62",
+        "content_sha256": "2280456e32d9fef2f26107f5b8489545ea06d6dc5df17bc60d6d77321a20d40d"
+      }
+    },
+    "cache_mimic/labevents": {
+      "manifest_sha256": "034743d27c80bd7271b068717c3dbfab2ba94368d1152974b2db12419379bc2c",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "labevents",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/mimic_iv/mimic-iv-2.2/hosp/labevents.csv.gz",
+        "source_sha256": "747f3336c7b609b345ccedb1a10598e4a2b352497eb15f9bf54b6848a4944ae4",
+        "selected_ids_sha256": "dfcc696a12f7b56d022f41b21807d6dbe35dd31c166df89fec9923ecbdbd532c",
+        "selected_ids_count": 50920,
+        "status": "complete",
+        "shard_count": 50485,
+        "dictionary_sha256": "c4f58ebbd4b8f31e827fda12e4b8e96146b6c4625d5bb8a193d10a00c169d9d6",
+        "content_sha256": "4a46690fce82cd66acaf46255d0922b3e5fc181d588def2824bcf61a28ed6fdd"
+      }
+    },
+    "cache_mimic/prescriptions": {
+      "manifest_sha256": "1215e38cbd02f06c5c636f5a3278c4075f13803a6ab399013e853a937e631b81",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "prescriptions",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/mimic_iv/mimic-iv-2.2/hosp/prescriptions.csv.gz",
+        "source_sha256": "655a93c4f8b5c5c95bc01e75210637c42822e7c83d1f004f4190e5e24219111c",
+        "selected_ids_sha256": "dfcc696a12f7b56d022f41b21807d6dbe35dd31c166df89fec9923ecbdbd532c",
+        "selected_ids_count": 50920,
+        "status": "complete",
+        "shard_count": 50800,
+        "dictionary_sha256": "83df9e7305f67234ebdd7cf92ab36ece6aeae613f0a88d092b3bdd52056b9e62",
+        "content_sha256": "ff25afb6833ec1be4e950ebfd226bdf2ba8db87b0abe390d38c21417fb814778"
+      }
+    },
+    "cache_mimic/procedureevents": {
+      "manifest_sha256": "a0088a194a903947002a51a72dc96c0452824682bb390a14c55611de6b44864d",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "procedureevents",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/mimic_iv/mimic-iv-2.2/icu/procedureevents.csv.gz",
+        "source_sha256": "fb01265dedc45a0c66dd5e1b44b84cdf096878fb8543e3e8cce8dadfb977ef57",
+        "selected_ids_sha256": "06365e256a61d3b3fe0f48978848e66525db50f32b9ef967a7dd7baa46904a2c",
+        "selected_ids_count": 50920,
+        "status": "complete",
+        "shard_count": 50725,
+        "dictionary_sha256": "83df9e7305f67234ebdd7cf92ab36ece6aeae613f0a88d092b3bdd52056b9e62",
+        "content_sha256": "77982a4ba9663395fe7cc8220e851772880c8b221dceca78b4dac17e1acae6b2"
+      }
+    },
+    "cache_eicu/infusionDrug": {
+      "manifest_sha256": "0560c99630769d5aa8e838af3539fb313fadabc3abbaf1780b4627c374c5d4a2",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "infusionDrug",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/infusionDrug.csv.gz",
+        "source_sha256": "f1c958b92a676b932626638f52d0cd5bb13fa53bf5a0ec25606ff4beefc9fc3b",
+        "dictionary_sha256": null,
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 53798,
+        "content_sha256": "6c3c26b10823ad4830ed3d853c5a79abc8bf0b33c06ff0c39c21c004289854ca"
+      }
+    },
+    "cache_eicu/lab": {
+      "manifest_sha256": "bfce41a22b0296aae01cd8a00630efcef2aa0d5a942ac48b11a98c6c15eda148",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "lab",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/lab.csv.gz",
+        "source_sha256": "91b55ed330015d31c424499cdae3b68e3b4cfe0c10e542548b5461520d93bc7a",
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 137270,
+        "dictionary_sha256": null,
+        "content_sha256": "8c48a3fba076cdd75a291579f579730c97adcbd99a98a7762bbbf1f6818925e7"
+      }
+    },
+    "cache_eicu/medication": {
+      "manifest_sha256": "a1f32bed0bf502f846784a7eeddaa401b8763e7e00425054426fed6d5538eeac",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "medication",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/medication.csv.gz",
+        "source_sha256": "3d504b48375e264a47799ed6a5ea2328f7fc6f776395b5d6738693f69810ebc5",
+        "dictionary_sha256": null,
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 115044,
+        "content_sha256": "f4954b897c41325a6526127df8efb2cd546ad938a4e5c6a3e4e755639765b57e"
+      }
+    },
+    "cache_eicu/respiratoryCare": {
+      "manifest_sha256": "ae4d9d0a9ed36312cb347043e268eb54c82ff933bd2401e24d75cc5dc861bfd9",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "respiratoryCare",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/respiratoryCare.csv.gz",
+        "source_sha256": "67b63bd70454dfca5fb37109718e3b8e40f1da111c0797d1d260e832c4ee55da",
+        "dictionary_sha256": null,
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 33656,
+        "content_sha256": "41be4d7721846ad2c806cde28b2d0ba7eff167e268306aae6a9d3ad5cb9c977d"
+      }
+    },
+    "cache_eicu/treatment": {
+      "manifest_sha256": "6084414e2d287c079631b75280a2214e58dc56b3236fbcc13459007a8381cf9a",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "treatment",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/treatment.csv.gz",
+        "source_sha256": "115ce152107aeab0f89f4c50c9b4b03a127a2d80618f70584d39e4b3fca4bd6b",
+        "dictionary_sha256": null,
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 115091,
+        "content_sha256": "e41fb7743474961c35a2e300864a030f14809eb0fdcb3e46e7793144b40e40bf"
+      }
+    },
+    "cache_eicu/vitalAperiodic": {
+      "manifest_sha256": "a578fa51483ab055c2cd9264ddf895041c8cd13aac415dcb8779b90fd93d6d8d",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "vitalAperiodic",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/vitalAperiodic.csv.gz",
+        "source_sha256": "8b23e5a50f8aabc6cb62fc69e2dcdf755a2e5649b1439a7ca413a7c5b2d5a9a0",
+        "dictionary_sha256": null,
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 134074,
+        "content_sha256": "fb034b69f0b520f83e9c4d97a8e38c917a83ca917bfdb7c24cdfa86b6c466f77"
+      }
+    },
+    "cache_eicu/vitalPeriodic": {
+      "manifest_sha256": "eb75daa4aa71c91e98d0c6545e9ab04398442674ffdefc32f8d96e07e903639a",
+      "identity": {
+        "version": "raw-event-cache-v3",
+        "table": "vitalPeriodic",
+        "source": "/home/ft/zhangwei_workspace/medical-ai-monitoring-shortcuts/code/data/raw/eicu/eicu-collaborative-research-database-2.0/vitalPeriodic.csv.gz",
+        "source_sha256": "329b522f97f7d3d0cb4541e4fc4afc32048eb8fd0f8c9b156907f845a992906c",
+        "selected_ids_sha256": "fdfcec4f6741f8e935dc81ca1bb584af17d898f12698ec7badad2660a735206e",
+        "selected_ids_count": 138855,
+        "status": "complete",
+        "shard_count": 135246,
+        "dictionary_sha256": null,
+        "content_sha256": "4e626878351172f614b82b2ab58d52cd19342c2b8ca6128d8929b59bbf2a119e"
+      }
+    }
+  },
+  "static_raw_inputs": {
+    "data/raw/mimic_iv/mimic-iv-2.2/icu/icustays.csv.gz": {
+      "sha256": "b7d37536d4ce6f68feb3c5a89068bec34c5f03a573162df02bd57aec53b87c7d",
+      "bytes": 2614571
+    },
+    "data/raw/mimic_iv/mimic-iv-2.2/hosp/patients.csv.gz": {
+      "sha256": "067cb98b9e8ce510781f3da69efff5f02b5a98d47d3431fe8784a9ea55aad5f3",
+      "bytes": 2312631
+    },
+    "data/raw/mimic_iv/mimic-iv-2.2/hosp/admissions.csv.gz": {
+      "sha256": "a68685e2ce8742eb98ed9ed20c9f40a4f97549bbc27f330e2131a5aed37142a1",
+      "bytes": 15516088
+    },
+    "data/raw/mimic_iv/mimic-iv-2.2/hosp/poe.csv.gz": {
+      "sha256": "1f451499bc7ef90c73579c5deacd6f0079b3a0aa55854cd46de36ddee9574bed",
+      "bytes": 498505135
+    },
+    "data/raw/eicu/eicu-collaborative-research-database-2.0/patient.csv.gz": {
+      "sha256": "2acf25f75144c5fc8a2a5b68c6741edac2dc7ca51021127f73e12f7428dc392b",
+      "bytes": 10359850
+    },
+    "data/raw/eicu/eicu-collaborative-research-database-2.0/diagnosis.csv.gz": {
+      "sha256": "1bc15709cfe9b376ef1da8b1ea47f61993e3d7dcc942f7c1eccbf162e5f2e0c8",
+      "bytes": 35218518
+    },
+    "data/raw/eicu/eicu-collaborative-research-database-2.0/admissionDx.csv.gz": {
+      "sha256": "f0018aa323eff5f3bfdfdc3286ff2304288bcfde122b3986fc6f8ea6dcc3ee5e",
+      "bytes": 7619661
+    }
+  },
+  "dictionaries": {
+    "data/raw/mimic_iv/mimic-iv-2.2/icu/d_items.csv.gz": {
+      "sha256": "83df9e7305f67234ebdd7cf92ab36ece6aeae613f0a88d092b3bdd52056b9e62"
+    },
+    "data/raw/mimic_iv/mimic-iv-2.2/hosp/d_labitems.csv.gz": {
+      "sha256": "c4f58ebbd4b8f31e827fda12e4b8e96146b6c4625d5bb8a193d10a00c169d9d6"
     }
   }
 }

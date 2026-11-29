@@ -21,27 +21,27 @@
   },
   "eicu_3h": {
     "n": 135045,
-    "n_without_vitals": 1829,
+    "n_without_vitals": 1796,
     "unknown_verified": true
   },
   "eicu_6h": {
     "n": 132546,
-    "n_without_vitals": 1626,
+    "n_without_vitals": 1597,
     "unknown_verified": true
   },
   "eicu_12h": {
     "n": 125969,
-    "n_without_vitals": 1385,
+    "n_without_vitals": 1363,
     "unknown_verified": true
   },
   "eicu_18h": {
     "n": 114276,
-    "n_without_vitals": 1180,
+    "n_without_vitals": 1167,
     "unknown_verified": true
   },
   "eicu_24h": {
     "n": 96447,
-    "n_without_vitals": 953,
+    "n_without_vitals": 943,
     "unknown_verified": true
   }
 }

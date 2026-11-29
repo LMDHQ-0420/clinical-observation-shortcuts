@@ -1,7 +1,7 @@
 {
-  "protocol_id": "landmark-v2-20261128",
-  "endpoint_version": "landmark-endpoints-v2",
-  "analysis_id": "paired-gain-bootstrap-v2-200",
+  "protocol_id": "landmark-v3-20261129",
+  "endpoint_version": "landmark-endpoints-v3",
+  "analysis_id": "paired-gain-bootstrap-v3",
   "datasets": {
     "internal": "MIMIC-IV 2.2",
     "external": "eICU-CRD 2.0"
@@ -11,9 +11,9 @@
   "death_time": "MIMIC admissions.deathtime exact timestamp; patients.dod is date-only and cannot set ICU death hour; eICU unit and hospital discharge status with discharge offsets",
   "input_availability": {
     "mimic_chart_and_lab": "measurement charttime >= ICU admission and max(charttime,storetime) < cutoff; missing storetime excluded",
-    "mimic_input_and_procedure": "starttime >= ICU admission and storetime < cutoff",
+    "mimic_input_and_procedure": "start/end overlap ICU observation interval and storetime before cutoff for prediction; endpoint episodes use event start/end",
     "mimic_prescriptions": "prescriptions.starttime and linked poe.ordertime both < cutoff; missing POE link excluded",
-    "eicu_vitals": "observationoffset in [0,cutoff); no separate entry timestamp in source",
+    "eicu_vitals": "valid concept-by-time measurements from vitalPeriodic and vitalAperiodic in [0,cutoff); no independent entry timestamp",
     "eicu_lab": "labresultoffset >=0 and max(labresultoffset,labresultrevisedoffset) < cutoff",
     "eicu_medication": "drugorderoffset and drugstartoffset both before cutoff"
   },
@@ -21,8 +21,8 @@
     "icu_mortality": "ICU death after cutoff and on or before ICU outtime; exact deathtime required in MIMIC",
     "inhosp_mortality": "hospital death after cutoff and before hospital discharge; exact MIMIC deathtime or eICU discharge status/offset",
     "aki": "creatinine rise >=0.3 mg/dL or >=1.5x last available pre-cutoff creatinine within next 48h; no qualifying follow-up -> unknown",
-    "deterioration": "operational Deterioration: GCS drop >=3 or MAP crossing from median >=70 to min <65 in next 24h (MIMIC); eICU MAP-only exploratory",
-    "escalation": "new vasopressor or invasive ventilation indicator within next 24h; incomplete negative follow-up -> unknown"
+    "deterioration": "MIMIC: >=3-point fall from last complete pre-cutoff GCS assessment to any complete same-time assessment in next 24h, or MAP median >=70 to min <65; unknown if branch coverage/follow-up insufficient. eICU MAP-only exploratory.",
+    "escalation": "MIMIC: new vasoactive class or invasive ventilation episode in next 24h after merging overlap/adjacent events; eICU infusion/treatment or explicitly invasive-airway respiratoryCare proxy exploratory."
   },
   "external_primary_tasks": [
     "icu_mortality",
@@ -88,5 +88,48 @@
       46
     ]
   },
-  "age_definition": "MIMIC ICU age = anchor_age + ICU intime year - anchor_year (age >89 is censored in source); eICU age uses source numeric age, >89 string mapped to 89"
+  "calibration_analysis": {
+    "task": "inhosp_mortality",
+    "window_h": 24,
+    "models": ["lr", "lgbm"],
+    "predictor_sets": ["clinical_state_treatment", "full_model"],
+    "seeds": [42, 43, 44, 45, 46],
+    "mapping_count": 20,
+    "method": "logit-logistic-intercept-v1",
+    "probability_clip": 0.000001,
+    "logistic_regression": {"C": 1000000, "solver": "lbfgs", "max_iter": 1000},
+    "mapping_fit_population": "source validation only; LightGBM validation also used for early stopping",
+    "evaluation_population": "source test and external hospitals; frozen maps only",
+    "constant_baseline": "source validation event rate"
+  },
+  "age_definition": "MIMIC ICU age = anchor_age + ICU intime year - anchor_year (age >89 is censored in source); eICU age uses source numeric age, >89 string mapped to 89",
+  "common_observation_count_unit": "one valid clinical concept per measurement timestamp; duplicate chart rows and arterial/noninvasive channel ties count once; source sampling frequency retained",
+  "shared_input_exclusions": {
+    "cxr": "no comparable eICU imaging event source",
+    "blood_culture": "MIMIC 90109 absent and no comparable eICU specimen event",
+    "noninvasive_ventilation": "excluded from invasive support indicator"
+  },
+  "primary_patient_bootstrap": 2000,
+  "primary_hospital_bootstrap": 5000,
+  "primary_patient_interval_configs": {
+    "tasks": [
+      "icu_mortality",
+      "inhosp_mortality"
+    ],
+    "models": [
+      "lr",
+      "lgbm"
+    ],
+    "window_h": 24,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "exploratory_grid_bootstrap": 0,
+  "vasopressor_definition": "MIMIC inputevents positive amount; eICU infusionDrug positive drugrate or infusionrate; source recording coverage differs",
+  "escalation_episode_gap": "merge same-support MIMIC intervals when overlapping or separated by no more than 60 minutes; new class if merged episode begins strictly after cutoff"
 }

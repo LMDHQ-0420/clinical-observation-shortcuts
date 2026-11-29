@@ -2,7 +2,7 @@
   {
     "window_h":3,
     "seed":42,
-    "threshold_train_median":0.0329956357,
+    "threshold_train_median":0.0405515528,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -27,25 +27,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10140,
-    "n_high":5014,
-    "n_low":5126,
-    "n_pairs":3361,
-    "n_matched":6722,
-    "n_unmatched":3418,
+    "n_high":5011,
+    "n_low":5129,
+    "n_pairs":3355,
+    "n_matched":6710,
+    "n_unmatched":3430,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0696979315,
+    "train_logit_sd":0.6372551278,
+    "train_median":[
+      66.0,
+      83.0,
+      119.0,
+      64.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2302376187,
+      19.1064800365,
+      22.1019454374,
+      15.4466356235,
+      0.6760119591,
+      5.2756321731,
+      2.7145001508
+    ],
+    "max_abs_smd_after":0.0829909575,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -79,7 +95,7 @@
   {
     "window_h":3,
     "seed":43,
-    "threshold_train_median":0.0330204882,
+    "threshold_train_median":0.0398434148,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -104,25 +120,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10152,
-    "n_high":5082,
-    "n_low":5070,
-    "n_pairs":3353,
-    "n_matched":6706,
-    "n_unmatched":3446,
+    "n_high":5086,
+    "n_low":5066,
+    "n_pairs":3363,
+    "n_matched":6726,
+    "n_unmatched":3426,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0737450149,
+    "train_logit_sd":0.6140553734,
+    "train_median":[
+      66.0,
+      83.0,
+      119.0,
+      64.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2225664756,
+      19.1398783285,
+      22.1000968862,
+      15.3643955307,
+      0.6757561244,
+      5.3056803499,
+      2.7175305328
+    ],
+    "max_abs_smd_after":0.0807002636,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -156,7 +188,7 @@
   {
     "window_h":3,
     "seed":44,
-    "threshold_train_median":0.0331035297,
+    "threshold_train_median":0.0413449163,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -181,25 +213,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10126,
-    "n_high":4965,
-    "n_low":5161,
-    "n_pairs":3332,
-    "n_matched":6664,
-    "n_unmatched":3462,
+    "n_high":5032,
+    "n_low":5094,
+    "n_pairs":3379,
+    "n_matched":6758,
+    "n_unmatched":3368,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0843712772,
+    "train_logit_sd":0.6170028379,
+    "train_median":[
+      66.0,
+      83.0,
+      119.0,
+      64.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2533282078,
+      19.0542582503,
+      22.1063428435,
+      15.4333981822,
+      0.6736079586,
+      5.2703273997,
+      2.7310338935
+    ],
+    "max_abs_smd_after":0.085281928,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -216,7 +264,7 @@
         112.0
       ],
       "temp_value":[
-        34.5,
+        34.4444444444,
         38.7777777778
       ],
       "rr_value":[
@@ -233,7 +281,7 @@
   {
     "window_h":3,
     "seed":45,
-    "threshold_train_median":0.0326195179,
+    "threshold_train_median":0.0395446467,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -258,25 +306,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10115,
-    "n_high":5202,
-    "n_low":4913,
-    "n_pairs":3414,
-    "n_matched":6828,
-    "n_unmatched":3287,
+    "n_high":5168,
+    "n_low":4947,
+    "n_pairs":3383,
+    "n_matched":6766,
+    "n_unmatched":3349,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0972784075,
+    "train_logit_sd":0.6091326006,
+    "train_median":[
+      66.0,
+      83.0,
+      119.0,
+      64.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.317329235,
+      19.0877887737,
+      22.0547132312,
+      15.445372859,
+      0.6740657794,
+      5.2801158531,
+      2.7000474031
+    ],
+    "max_abs_smd_after":0.082513696,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -310,7 +374,7 @@
   {
     "window_h":3,
     "seed":46,
-    "threshold_train_median":0.0330105947,
+    "threshold_train_median":0.0399235042,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -335,25 +399,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10154,
-    "n_high":4999,
-    "n_low":5155,
-    "n_pairs":3428,
-    "n_matched":6856,
-    "n_unmatched":3298,
+    "n_high":5060,
+    "n_low":5094,
+    "n_pairs":3437,
+    "n_matched":6874,
+    "n_unmatched":3280,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0681525025,
+    "train_logit_sd":0.6270270859,
+    "train_median":[
+      66.0,
+      83.0,
+      119.0,
+      64.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2245651802,
+      19.2082696161,
+      22.1146577493,
+      15.4873747338,
+      0.6793704025,
+      5.316201646,
+      2.7216357248
+    ],
+    "max_abs_smd_after":0.0819149874,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -387,7 +467,7 @@
   {
     "window_h":6,
     "seed":42,
-    "threshold_train_median":0.123657593,
+    "threshold_train_median":0.163004166,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -412,25 +492,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10069,
-    "n_high":4974,
-    "n_low":5095,
-    "n_pairs":3291,
-    "n_matched":6582,
-    "n_unmatched":3487,
-    "caliper_sd":0.3,
+    "n_high":4978,
+    "n_low":5091,
+    "n_pairs":3250,
+    "n_matched":6500,
+    "n_unmatched":3569,
+    "caliper_sd":0.2,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0840756599,
+    "train_logit_sd":0.6962633524,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      62.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2127893205,
+      18.0308316853,
+      20.5888587931,
+      14.3256800735,
+      0.6008496801,
+      5.1492652957,
+      2.6701120743
+    ],
+    "max_abs_smd_after":0.0982615828,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -464,7 +560,7 @@
   {
     "window_h":6,
     "seed":43,
-    "threshold_train_median":0.1192977164,
+    "threshold_train_median":0.1623318361,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -489,25 +585,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10074,
-    "n_high":5076,
-    "n_low":4998,
-    "n_pairs":3276,
-    "n_matched":6552,
-    "n_unmatched":3522,
-    "caliper_sd":0.3,
+    "n_high":5064,
+    "n_low":5010,
+    "n_pairs":3298,
+    "n_matched":6596,
+    "n_unmatched":3478,
+    "caliper_sd":0.1,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0957729535,
+    "train_logit_sd":0.6880760738,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      62.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.205576441,
+      18.0568844851,
+      20.5805154086,
+      14.3427600486,
+      0.6121850863,
+      5.1997396864,
+      2.6720674328
+    ],
+    "max_abs_smd_after":0.0838186926,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -524,11 +636,11 @@
         105.0
       ],
       "temp_value":[
-        35.0,
-        38.6903333333
+        34.9,
+        38.7
       ],
       "rr_value":[
-        8.0,
+        9.0,
         35.0
       ],
       "spo2_value":[
@@ -541,7 +653,7 @@
   {
     "window_h":6,
     "seed":44,
-    "threshold_train_median":0.1201800615,
+    "threshold_train_median":0.1638144703,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -566,25 +678,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10052,
-    "n_high":4945,
-    "n_low":5107,
-    "n_pairs":3254,
-    "n_matched":6508,
-    "n_unmatched":3544,
-    "caliper_sd":0.3,
+    "n_high":4946,
+    "n_low":5106,
+    "n_pairs":3200,
+    "n_matched":6400,
+    "n_unmatched":3652,
+    "caliper_sd":0.1,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0925725792,
+    "train_logit_sd":0.6876767841,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      62.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2321915987,
+      17.9415101662,
+      20.6080856175,
+      14.3388970496,
+      0.607223101,
+      5.1745162545,
+      2.6713851898
+    ],
+    "max_abs_smd_after":0.0756924104,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -601,11 +729,11 @@
         105.0
       ],
       "temp_value":[
-        35.0,
+        34.9,
         38.6666666667
       ],
       "rr_value":[
-        8.0,
+        9.0,
         35.0
       ],
       "spo2_value":[
@@ -618,7 +746,7 @@
   {
     "window_h":6,
     "seed":45,
-    "threshold_train_median":0.1236111323,
+    "threshold_train_median":0.1619009973,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -643,25 +771,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10035,
-    "n_high":5076,
-    "n_low":4959,
-    "n_pairs":3260,
-    "n_matched":6520,
-    "n_unmatched":3515,
-    "caliper_sd":0.2,
+    "n_high":5110,
+    "n_low":4925,
+    "n_pairs":3250,
+    "n_matched":6500,
+    "n_unmatched":3535,
+    "caliper_sd":0.1,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0956327423,
+    "train_logit_sd":0.6930923818,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      62.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2990782595,
+      18.0499740198,
+      20.5694058654,
+      14.406671577,
+      0.6033446161,
+      5.1871123115,
+      2.6694633816
+    ],
+    "max_abs_smd_after":0.0820910581,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -682,7 +826,7 @@
         38.6666666667
       ],
       "rr_value":[
-        8.0,
+        9.0,
         35.0
       ],
       "spo2_value":[
@@ -695,7 +839,7 @@
   {
     "window_h":6,
     "seed":46,
-    "threshold_train_median":0.1206576703,
+    "threshold_train_median":0.1631119581,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -720,25 +864,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":10060,
-    "n_high":4962,
-    "n_low":5098,
-    "n_pairs":3280,
-    "n_matched":6560,
-    "n_unmatched":3500,
+    "n_high":4996,
+    "n_low":5064,
+    "n_pairs":3308,
+    "n_matched":6616,
+    "n_unmatched":3444,
     "caliper_sd":0.2,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0743980503,
+    "train_logit_sd":0.6966572985,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      62.0,
+      36.7222222222,
+      18.0,
+      98.0
+    ],
+    "train_scale":[
+      17.2082978114,
+      18.0785376642,
+      20.6120371928,
+      14.3957476206,
+      0.6115902212,
+      5.1980242176,
+      2.6673227373
+    ],
+    "max_abs_smd_after":0.0848409919,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -747,7 +907,7 @@
         134.0
       ],
       "sbp_value":[
-        77.0,
+        78.0,
         175.0
       ],
       "dbp_value":[
@@ -772,7 +932,7 @@
   {
     "window_h":12,
     "seed":42,
-    "threshold_train_median":0.1214848552,
+    "threshold_train_median":0.148820086,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -797,25 +957,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9780,
-    "n_high":4846,
-    "n_low":4934,
-    "n_pairs":3094,
-    "n_matched":6188,
-    "n_unmatched":3592,
+    "n_high":4826,
+    "n_low":4954,
+    "n_pairs":3078,
+    "n_matched":6156,
+    "n_unmatched":3624,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0927887814,
+    "train_logit_sd":0.7247909581,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      61.0,
+      36.8333333333,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      17.111634334,
+      17.5291803354,
+      19.7645866248,
+      14.1796413062,
+      0.5635796671,
+      5.110274482,
+      2.5665491907
+    ],
+    "max_abs_smd_after":0.0914305146,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -849,7 +1025,7 @@
   {
     "window_h":12,
     "seed":43,
-    "threshold_train_median":0.1180047583,
+    "threshold_train_median":0.1455096124,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -874,25 +1050,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9779,
-    "n_high":4901,
-    "n_low":4878,
-    "n_pairs":3152,
-    "n_matched":6304,
-    "n_unmatched":3475,
-    "caliper_sd":0.3,
+    "n_high":4930,
+    "n_low":4849,
+    "n_pairs":3165,
+    "n_matched":6330,
+    "n_unmatched":3449,
+    "caliper_sd":0.2,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0775452921,
+    "train_logit_sd":0.7246424657,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      61.0,
+      36.8333333333,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      17.0948096184,
+      17.5427134179,
+      19.7475341622,
+      14.2230828086,
+      0.5703239869,
+      5.1826693393,
+      2.5699310305
+    ],
+    "max_abs_smd_after":0.0838378864,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -902,11 +1094,11 @@
       ],
       "sbp_value":[
         79.0,
-        172.38
+        172.39
       ],
       "dbp_value":[
         35.0,
-        106.0
+        105.0
       ],
       "temp_value":[
         35.4,
@@ -926,7 +1118,7 @@
   {
     "window_h":12,
     "seed":44,
-    "threshold_train_median":0.1199465713,
+    "threshold_train_median":0.1503655052,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -951,25 +1143,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9776,
-    "n_high":4809,
-    "n_low":4967,
-    "n_pairs":3097,
-    "n_matched":6194,
-    "n_unmatched":3582,
+    "n_high":4768,
+    "n_low":5008,
+    "n_pairs":3087,
+    "n_matched":6174,
+    "n_unmatched":3602,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0863890773,
+    "train_logit_sd":0.7255438578,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      61.0,
+      36.8333333333,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      17.1267205153,
+      17.5107701096,
+      19.7980849191,
+      14.1935392711,
+      0.5678414545,
+      5.1149368396,
+      2.5706379629
+    ],
+    "max_abs_smd_after":0.0671055515,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -986,7 +1194,7 @@
         105.0
       ],
       "temp_value":[
-        35.4,
+        35.3888888889,
         38.6666666667
       ],
       "rr_value":[
@@ -1003,7 +1211,7 @@
   {
     "window_h":12,
     "seed":45,
-    "threshold_train_median":0.119215807,
+    "threshold_train_median":0.145533233,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1028,25 +1236,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9774,
-    "n_high":4937,
-    "n_low":4837,
-    "n_pairs":3082,
-    "n_matched":6164,
-    "n_unmatched":3610,
-    "caliper_sd":0.3,
+    "n_high":4978,
+    "n_low":4796,
+    "n_pairs":3111,
+    "n_matched":6222,
+    "n_unmatched":3552,
+    "caliper_sd":0.2,
     "age_limit_years":10,
-    "max_abs_smd_after":0.084623044,
+    "train_logit_sd":0.7208310106,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      61.0,
+      36.8333333333,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      17.189582047,
+      17.5378839933,
+      19.6926762529,
+      14.2012511356,
+      0.5663132047,
+      5.1347481033,
+      2.5524677139
+    ],
+    "max_abs_smd_after":0.0880350794,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1067,7 +1291,7 @@
         38.6666666667
       ],
       "rr_value":[
-        8.0,
+        9.0,
         34.0
       ],
       "spo2_value":[
@@ -1080,7 +1304,7 @@
   {
     "window_h":12,
     "seed":46,
-    "threshold_train_median":0.1236986847,
+    "threshold_train_median":0.1527984141,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1105,25 +1329,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9773,
-    "n_high":4858,
-    "n_low":4915,
-    "n_pairs":3117,
-    "n_matched":6234,
-    "n_unmatched":3539,
+    "n_high":4861,
+    "n_low":4912,
+    "n_pairs":3131,
+    "n_matched":6262,
+    "n_unmatched":3511,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0878589707,
+    "train_logit_sd":0.7309801691,
+    "train_median":[
+      66.0,
+      82.0,
+      116.0,
+      61.0,
+      36.8333333333,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      17.1069210467,
+      17.5492775775,
+      19.752808566,
+      14.1039102185,
+      0.5687286257,
+      5.1513728743,
+      2.5666201681
+    ],
+    "max_abs_smd_after":0.0707820332,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1144,7 +1384,7 @@
         38.6666666667
       ],
       "rr_value":[
-        8.0,
+        9.0,
         34.0
       ],
       "spo2_value":[
@@ -1157,7 +1397,7 @@
   {
     "window_h":18,
     "seed":42,
-    "threshold_train_median":0.1202529785,
+    "threshold_train_median":0.1420323924,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1182,25 +1422,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9071,
-    "n_high":4515,
-    "n_low":4556,
-    "n_pairs":2833,
-    "n_matched":5666,
-    "n_unmatched":3405,
+    "n_high":4492,
+    "n_low":4579,
+    "n_pairs":2832,
+    "n_matched":5664,
+    "n_unmatched":3407,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0865537333,
+    "train_logit_sd":0.7793258702,
+    "train_median":[
+      66.0,
+      82.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      16.9349221725,
+      17.1328864702,
+      19.7743746397,
+      14.1988461326,
+      0.5519897911,
+      5.1710731713,
+      2.5444593297
+    ],
+    "max_abs_smd_after":0.0903957103,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1234,7 +1490,7 @@
   {
     "window_h":18,
     "seed":43,
-    "threshold_train_median":0.116001037,
+    "threshold_train_median":0.1371834153,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1259,25 +1515,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9108,
-    "n_high":4590,
-    "n_low":4518,
-    "n_pairs":2859,
-    "n_matched":5718,
-    "n_unmatched":3390,
+    "n_high":4586,
+    "n_low":4522,
+    "n_pairs":2884,
+    "n_matched":5768,
+    "n_unmatched":3340,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0763926756,
+    "train_logit_sd":0.7850906971,
+    "train_median":[
+      66.0,
+      82.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      16.9198995112,
+      17.1735538846,
+      19.7568719841,
+      14.2402027974,
+      0.554589147,
+      5.1850602439,
+      2.5457554865
+    ],
+    "max_abs_smd_after":0.0751973057,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1286,7 +1558,7 @@
         131.0
       ],
       "sbp_value":[
-        80.0,
+        81.0,
         173.0
       ],
       "dbp_value":[
@@ -1311,7 +1583,7 @@
   {
     "window_h":18,
     "seed":44,
-    "threshold_train_median":0.1185661096,
+    "threshold_train_median":0.1432426489,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1336,25 +1608,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9046,
-    "n_high":4440,
-    "n_low":4606,
-    "n_pairs":2802,
-    "n_matched":5604,
-    "n_unmatched":3442,
-    "caliper_sd":0.3,
+    "n_high":4438,
+    "n_low":4608,
+    "n_pairs":2829,
+    "n_matched":5658,
+    "n_unmatched":3388,
+    "caliper_sd":0.2,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0832832901,
+    "train_logit_sd":0.7778519785,
+    "train_median":[
+      66.0,
+      82.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      16.9419304679,
+      17.1092837697,
+      19.6931693089,
+      14.2921807928,
+      0.5529231062,
+      5.2100870639,
+      2.542606267
+    ],
+    "max_abs_smd_after":0.0890998911,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1368,7 +1656,7 @@
       ],
       "dbp_value":[
         35.0,
-        106.0
+        105.0
       ],
       "temp_value":[
         35.5,
@@ -1388,7 +1676,7 @@
   {
     "window_h":18,
     "seed":45,
-    "threshold_train_median":0.1175879782,
+    "threshold_train_median":0.1374645479,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1413,25 +1701,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9087,
-    "n_high":4605,
-    "n_low":4482,
-    "n_pairs":2876,
-    "n_matched":5752,
-    "n_unmatched":3335,
+    "n_high":4595,
+    "n_low":4492,
+    "n_pairs":2892,
+    "n_matched":5784,
+    "n_unmatched":3303,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0836891168,
+    "train_logit_sd":0.7843907206,
+    "train_median":[
+      66.0,
+      82.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      19.0,
+      97.0
+    ],
+    "train_scale":[
+      16.9725757285,
+      17.1778865945,
+      19.6626418446,
+      14.2521076745,
+      0.5533709993,
+      5.188470371,
+      2.5502797132
+    ],
+    "max_abs_smd_after":0.0855083341,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1445,7 +1749,7 @@
       ],
       "dbp_value":[
         35.0,
-        106.0
+        105.0
       ],
       "temp_value":[
         35.5,
@@ -1465,7 +1769,7 @@
   {
     "window_h":18,
     "seed":46,
-    "threshold_train_median":0.1251853765,
+    "threshold_train_median":0.1489978939,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1490,25 +1794,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":9101,
-    "n_high":4513,
-    "n_low":4588,
-    "n_pairs":2849,
-    "n_matched":5698,
-    "n_unmatched":3403,
+    "n_high":4527,
+    "n_low":4574,
+    "n_pairs":2850,
+    "n_matched":5700,
+    "n_unmatched":3401,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0926076459,
+    "train_logit_sd":0.785404489,
+    "train_median":[
+      66.0,
+      82.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      18.0,
+      97.0
+    ],
+    "train_scale":[
+      16.9160903497,
+      17.197476763,
+      19.6801292667,
+      14.2287623912,
+      0.5563637728,
+      5.1951476142,
+      2.5547575873
+    ],
+    "max_abs_smd_after":0.0760608645,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
@@ -1517,7 +1837,7 @@
         131.0
       ],
       "sbp_value":[
-        80.0,
+        80.18,
         173.0
       ],
       "dbp_value":[
@@ -1525,7 +1845,7 @@
         105.0
       ],
       "temp_value":[
-        35.5,
+        35.4816666667,
         38.6111111111
       ],
       "rr_value":[
@@ -1542,7 +1862,7 @@
   {
     "window_h":24,
     "seed":42,
-    "threshold_train_median":0.127173133,
+    "threshold_train_median":0.1455620608,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1567,31 +1887,47 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":7982,
-    "n_high":3968,
-    "n_low":4014,
-    "n_pairs":2496,
-    "n_matched":4992,
-    "n_unmatched":2990,
+    "n_high":3946,
+    "n_low":4036,
+    "n_pairs":2550,
+    "n_matched":5100,
+    "n_unmatched":2882,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0993447518,
+    "train_logit_sd":0.7557028543,
+    "train_median":[
+      67.0,
+      83.0,
+      117.0,
+      62.0,
+      36.8888888889,
+      19.0,
+      97.0
+    ],
+    "train_scale":[
+      16.7698687143,
+      17.0537831901,
+      20.0615214049,
+      14.2167546919,
+      0.5434156315,
+      5.2405655345,
+      2.6073073053
+    ],
+    "max_abs_smd_after":0.0910093685,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
       "hr_value":[
         50.0,
-        130.06
+        131.0
       ],
       "sbp_value":[
         81.0,
@@ -1619,7 +1955,7 @@
   {
     "window_h":24,
     "seed":43,
-    "threshold_train_median":0.1198657635,
+    "threshold_train_median":0.1380692719,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1644,34 +1980,50 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":7997,
-    "n_high":4076,
-    "n_low":3921,
-    "n_pairs":2536,
-    "n_matched":5072,
-    "n_unmatched":2925,
+    "n_high":4057,
+    "n_low":3940,
+    "n_pairs":2601,
+    "n_matched":5202,
+    "n_unmatched":2795,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0926675835,
+    "train_logit_sd":0.8025424256,
+    "train_median":[
+      67.0,
+      83.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      19.0,
+      97.0
+    ],
+    "train_scale":[
+      16.7407371653,
+      17.0251459232,
+      20.0982902845,
+      14.1908683369,
+      0.5433544802,
+      5.2288880796,
+      2.6134705862
+    ],
+    "max_abs_smd_after":0.0871838275,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
       "hr_value":[
-        49.0,
+        50.0,
         130.0
       ],
       "sbp_value":[
-        80.86,
+        81.0,
         175.0
       ],
       "dbp_value":[
@@ -1696,7 +2048,7 @@
   {
     "window_h":24,
     "seed":44,
-    "threshold_train_median":0.124445939,
+    "threshold_train_median":0.1463782572,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1721,30 +2073,46 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":7981,
-    "n_high":3939,
-    "n_low":4042,
-    "n_pairs":2515,
-    "n_matched":5030,
-    "n_unmatched":2951,
+    "n_high":3926,
+    "n_low":4055,
+    "n_pairs":2540,
+    "n_matched":5080,
+    "n_unmatched":2901,
     "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0919869652,
+    "train_logit_sd":0.8170800341,
+    "train_median":[
+      67.0,
+      82.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      19.0,
+      97.0
+    ],
+    "train_scale":[
+      16.7708186058,
+      17.0836421747,
+      20.1325150177,
+      14.1694994848,
+      0.5440637628,
+      5.2272629803,
+      2.6076037903
+    ],
+    "max_abs_smd_after":0.0929351343,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
       "hr_value":[
-        49.0,
+        50.0,
         131.0
       ],
       "sbp_value":[
@@ -1773,7 +2141,7 @@
   {
     "window_h":24,
     "seed":45,
-    "threshold_train_median":0.1219691554,
+    "threshold_train_median":0.1400024454,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1798,30 +2166,46 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":8038,
-    "n_high":4102,
-    "n_low":3936,
-    "n_pairs":2539,
-    "n_matched":5078,
-    "n_unmatched":2960,
-    "caliper_sd":0.3,
+    "n_high":4097,
+    "n_low":3941,
+    "n_pairs":2556,
+    "n_matched":5112,
+    "n_unmatched":2926,
+    "caliper_sd":0.2,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0879752385,
+    "train_logit_sd":0.7422051732,
+    "train_median":[
+      67.0,
+      83.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      19.0,
+      97.0
+    ],
+    "train_scale":[
+      16.7999194827,
+      17.1101225616,
+      20.0109956128,
+      14.203968209,
+      0.5441406707,
+      5.2354736138,
+      2.5748119466
+    ],
+    "max_abs_smd_after":0.0966600265,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{
       "hr_value":[
-        49.41,
+        50.0,
         130.59
       ],
       "sbp_value":[
@@ -1841,7 +2225,7 @@
         35.0
       ],
       "spo2_value":[
-        88.0,
+        89.0,
         100.0
       ]
     },
@@ -1850,7 +2234,7 @@
   {
     "window_h":24,
     "seed":46,
-    "threshold_train_median":0.1356159517,
+    "threshold_train_median":0.1585699601,
     "oii_features":[
       "vitals_count_3h",
       "vitals_count_6h",
@@ -1875,25 +2259,41 @@
       "abg_count_24h",
       "has_lactate_6h",
       "has_creatinine_6h",
-      "has_blood_culture_24h",
       "has_abg_24h",
       "has_troponin_24h",
       "orders_count_6h",
-      "orders_count_24h",
-      "has_cxr_24h",
-      "cxr_count_24h"
+      "orders_count_24h"
     ],
     "propensity_fit":"train_only",
     "matching_population":"test_only",
     "n_test":7960,
-    "n_high":3952,
-    "n_low":4008,
-    "n_pairs":2528,
-    "n_matched":5056,
-    "n_unmatched":2904,
-    "caliper_sd":0.2,
+    "n_high":3959,
+    "n_low":4001,
+    "n_pairs":2559,
+    "n_matched":5118,
+    "n_unmatched":2842,
+    "caliper_sd":0.3,
     "age_limit_years":10,
-    "max_abs_smd_after":0.0957078939,
+    "train_logit_sd":0.7759262664,
+    "train_median":[
+      67.0,
+      83.0,
+      117.0,
+      61.0,
+      36.8888888889,
+      19.0,
+      97.0
+    ],
+    "train_scale":[
+      16.7283794612,
+      17.1274875936,
+      20.028113876,
+      14.1863105736,
+      0.5461655108,
+      5.2472090799,
+      2.6131762614
+    ],
+    "max_abs_smd_after":0.0954517411,
     "n_unassessable_smd":0,
     "balance_pass":true,
     "training_quantile_clip_1_99":{

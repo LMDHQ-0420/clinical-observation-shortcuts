@@ -77,8 +77,7 @@ def feature_impact(root:Path,data_root:Path,destination:Path) -> pd.DataFrame:
                              'n_new_only':len(new)-len(shared),'n_removed':len(old)-len(shared),
                              'n_changed_on_shared':changed})
             for task in LABEL_COLS:
-                old_task='sepsis_deterioration' if task=='deterioration' else task
-                a=old.loc[shared,old_task];b=new.loc[shared,task]
+                a=old.loc[shared,task];b=new.loc[shared,task]
                 changed=int((~(a.eq(b)|(a.isna()&b.isna()))).sum())
                 rows.append({'dataset':dataset,'window_h':window,
                              'quantity':'endpoint','name':task,
@@ -103,8 +102,8 @@ def verify_stage_data(root: Path, data_root: Path) -> dict:
     ages['correct_age']=ages.anchor_age+ages.intime.dt.year-ages.anchor_year
     lookup=ages.set_index('stay_id').correct_age
     with_vitals=set()
-    for folder in ('cache_eicu/vitalPeriodic','cache_eicu_landmark_visit/vitalPeriodic'):
-        with_vitals.update(int(path.stem) for path in (root/'data/processed'/folder).glob('*.parquet'))
+    for folder in ('cache_eicu/vitalPeriodic','cache_eicu/vitalAperiodic'):
+        with_vitals.update(int(path.stem) for path in (data_root/folder).glob('*.parquet'))
     report={}
     for dataset in ('mimic_iv','eicu'):
         for window in WINDOWS:
@@ -125,3 +124,71 @@ def verify_stage_data(root: Path, data_root: Path) -> dict:
                 report[key]={'n':len(frame),'n_without_vitals':int(missing.sum()),
                              'unknown_verified':True}
     return report
+
+
+def repair_data_impact(root:Path,data_root:Path,destination:Path)->pd.DataFrame:
+    """Field- and endpoint-level coverage/change audit on corresponding index stays."""
+    from src.data.feature_groups import PREDICTOR_SETS,LABEL_COLS,LATEST_VITAL_FEATURES
+    formal=set(LATEST_VITAL_FEATURES)
+    for cols in PREDICTOR_SETS.values():formal.update(cols)
+    excluded={'has_cxr_24h','cxr_count_24h','has_blood_culture_24h','blood_culture_sent_24h'}
+    rows=[]
+    for dataset in ('mimic_iv','eicu'):
+        for window in WINDOWS:
+            old=pd.read_parquet(root/f'data/processed/{dataset}_{window}h.parquet').set_index('stay_id')
+            new=pd.read_parquet(data_root/f'{dataset}_{window}h.parquet').set_index('stay_id')
+            shared=old.index.intersection(new.index)
+            for field in sorted(formal|excluded):
+                if field.endswith('_latest'):continue
+                a=old[field] if field in old else pd.Series(np.nan,index=old.index)
+                b=new[field] if field in new else pd.Series(np.nan,index=new.index)
+                aa=a.loc[shared];bb=b.loc[shared]
+                changed=int((~(aa.eq(bb)|(aa.isna()&bb.isna()))).sum())
+                rows.append({'dataset':dataset,'window_h':window,'type':'feature','name':field,
+                    'formal_use':field in formal,'decision':'excluded' if field in excluded else 'retained_or_rebuilt',
+                    'n_old':len(old),'n_new':len(new),'n_shared':len(shared),
+                    'n_old_observed':int(a.notna().sum()),'n_new_observed':int(b.notna().sum()),
+                    'n_old_nonzero':int(pd.to_numeric(a,errors='coerce').fillna(0).ne(0).sum()),
+                    'n_new_nonzero':int(pd.to_numeric(b,errors='coerce').fillna(0).ne(0).sum()),
+                    'n_changed_shared':changed,'n_old_positive':np.nan,'n_new_positive':np.nan,
+                    'n_old_unknown':np.nan,'n_new_unknown':np.nan})
+            for task in LABEL_COLS:
+                aa=old[task].loc[shared];bb=new[task].loc[shared]
+                changed=int((~(aa.eq(bb)|(aa.isna()&bb.isna()))).sum())
+                a=old[task];b=new[task]
+                rows.append({'dataset':dataset,'window_h':window,'type':'endpoint','name':task,
+                    'formal_use':True,'decision':'rebuild' if task in ('deterioration','escalation','aki') else 'verify',
+                    'n_old':len(old),'n_new':len(new),'n_shared':len(shared),
+                    'n_old_observed':int(a.notna().sum()),'n_new_observed':int(b.notna().sum()),
+                    'n_old_nonzero':np.nan,'n_new_nonzero':np.nan,'n_changed_shared':changed,
+                    'n_old_positive':int(a.sum()),'n_new_positive':int(b.sum()),
+                    'n_old_unknown':int(a.isna().sum()),'n_new_unknown':int(b.isna().sum())})
+    # The matching and 24h state-enhancement features live in a separate
+    # pre-cutoff side table rather than the landmark cohort parquet.
+    old_side=pd.read_parquet(root/'data/processed/mimic_iv_clinical_state.parquet')
+    new_side=pd.read_parquet(data_root/'mimic_iv_clinical_state.parquet')
+    for window in WINDOWS:
+        left=old_side.loc[old_side.window_h.eq(window)].set_index('stay_id')
+        right=new_side.loc[new_side.window_h.eq(window)].set_index('stay_id')
+        shared=left.index.intersection(right.index)
+        for vital in ('hr','sbp','dbp','temp','rr','spo2'):
+            names=[(vital+'_value',vital+'_value','matching'),
+                   (vital+'_observed',vital+'_observed','matching')]
+            if window==24:
+                names.append((vital+'_latest',vital+'_value','state_enhancement'))
+            for name,source,role in names:
+                a=left[source];b=right[source]
+                aa=a.loc[shared];bb=b.loc[shared]
+                changed=int((~(aa.eq(bb)|(aa.isna()&bb.isna()))).sum())
+                rows.append({'dataset':'mimic_iv','window_h':window,'type':role,
+                    'name':name,'formal_use':True,'decision':'rebuild',
+                    'n_old':len(left),'n_new':len(right),'n_shared':len(shared),
+                    'n_old_observed':int(a.notna().sum()),'n_new_observed':int(b.notna().sum()),
+                    'n_old_nonzero':int(pd.to_numeric(a,errors='coerce').fillna(0).ne(0).sum()),
+                    'n_new_nonzero':int(pd.to_numeric(b,errors='coerce').fillna(0).ne(0).sum()),
+                    'n_changed_shared':changed,'n_old_positive':np.nan,
+                    'n_new_positive':np.nan,'n_old_unknown':np.nan,'n_new_unknown':np.nan})
+    out=pd.DataFrame(rows)
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    out.to_csv(destination,index=False)
+    return out

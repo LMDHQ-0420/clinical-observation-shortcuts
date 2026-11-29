@@ -132,7 +132,7 @@ def test_post_cutoff_entry_never_changes_mimic_inputs():
     pr=pd.DataFrame({'starttime':[cutoff-pd.Timedelta(minutes=15)],
                      'order_time':[cutoff+pd.Timedelta(minutes=1)],
                      'drug':['vancomycin']})
-    row=_extract_stay_features(stay,3,ce,le,pr,ie,pd.DataFrame(),{},{},{})
+    row=_extract_stay_features(stay,3,ce,le,pr,ie,pd.DataFrame())
     assert np.isnan(row['hr_first']) and np.isnan(row['creatinine_first'])
     assert row['vitals_count_3h']==0 and row['labs_count_3h']==0
     assert row['vasopressors_24h']==0 and row['antibiotics_24h']==0
@@ -205,7 +205,7 @@ def test_exp3_uses_same_hospital_config_rows_for_decomposition(tmp_path:Path):
                          'combined_gain':.03})
     pd.DataFrame(internal).to_csv(tmp_path/'exp1/gain_metrics.csv.gz',index=False)
     pd.DataFrame(external).to_csv(tmp_path/'exp5/hospital_metrics.csv.gz',index=False)
-    result=collect(tmp_path,{'analysis_id':'test','n_bootstrap':20})
+    result=collect(tmp_path,{'analysis_id':'test','primary_hospital_bootstrap':20})
     summary=pd.read_csv(tmp_path/'exp3/transfer_summary.csv.gz')
     assert result==(5,5,1)
     assert np.isclose(summary.observation_external_minus_internal.iloc[0],-.03)
@@ -274,10 +274,10 @@ def test_stage_verifier_rejects_wrong_age_and_false_eicu_negative(tmp_path: Path
         verify_stage_data(tmp_path,data)
 
 
-def test_legacy_split_audit_reads_old_endpoint_column(tmp_path: Path):
+def test_split_audit_reads_current_deterioration_column(tmp_path: Path):
     from src.formal.splits import audit_legacy_conflicts
     old=pd.DataFrame({'subject_id':list(range(10)),
-                      'sepsis_deterioration':[0,1]*5})
+                      'deterioration':[0,1]*5})
     old.to_parquet(tmp_path/'mimic_iv_3h.parquet')
     registry=pd.DataFrame([{'subject_id':subject_id,'seed':seed,
                             'split':'train' if subject_id<7 else 'test'}

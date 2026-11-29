@@ -54,7 +54,8 @@ def _one_config(args):
             not np.array_equal(frame.y_true, baseline.y_true)):
             raise ValueError(f"输入组患者或标签不一致: {task}/{model}/{window_h}/{seed}/{name}")
     probability = {name: frame.probability.to_numpy() for name, frame in frames.items()}
-    interval = paired_interval(baseline.y_true.to_numpy(), probability, count,
+    requested = count if task in ('icu_mortality','inhosp_mortality') and model in ('lr','lgbm') and window_h==24 else 0
+    interval = paired_interval(baseline.y_true.to_numpy(), probability, requested,
                                f"exp1/{task}/{model}/{window_h}/{seed}")
     m = manifests["full_model"]
     gain_row = {"analysis_id": analysis_id, "task": task,
@@ -73,7 +74,7 @@ def _one_config(args):
 
 def collect(root: Path, protocol: dict, n_bootstrap: int | None = None,
             workers: int = 8):
-    count = protocol["n_bootstrap"] if n_bootstrap is None else n_bootstrap
+    count = protocol["primary_patient_bootstrap"] if n_bootstrap is None else n_bootstrap
     jobs = [(root, protocol["analysis_id"], count, *key)
             for key in itertools.product(TASKS, MODELS, WINDOWS, SEEDS)]
     model_rows, gain_rows = [], []

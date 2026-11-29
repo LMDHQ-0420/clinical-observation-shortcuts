@@ -10,6 +10,9 @@ from __future__ import annotations
 import gzip
 import os
 import multiprocessing
+import hashlib
+import json
+import shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -18,6 +21,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from .feature_groups import LABEL_COLS
+from .semantic_events import mimic_vital_events, mimic_lab_events, completed_gcs, new_episode_after_cutoff
 
 # ---------------------------------------------------------------------------
 # MIMIC-IV item IDs
@@ -44,8 +48,7 @@ LAB_ITEMIDS = {
     "bilirubin":  [50885],
     "inr":        [51237],
     "abg":        [50820, 50821, 50818],   # pH, pO2, pCO2
-    "troponin":   [51002, 52598],
-    "blood_culture": [90109],
+    "troponin":   [51002, 51003],
 }
 
 # ICD-10 chapter prefixes for diagnosis categories
@@ -68,7 +71,7 @@ COMORBIDITY_MAP = {
 # Vasopressor item IDs in inputevents
 VASOPRESSOR_ITEMIDS = [221906, 221289, 221749, 222315, 221662]
 # Mechanical ventilation in procedureevents
-MV_ITEMIDS = [225792, 225794]
+MV_ITEMIDS = [225792]  # invasive ventilation only; 225794 is non-invasive
 # Antibiotic drug names (substring match in prescriptions)
 ANTIBIOTIC_KEYWORDS = ["penicillin", "cefazolin", "ceftriaxone", "vancomycin",
                        "piperacillin", "meropenem", "ciprofloxacin", "metronidazole",
@@ -112,8 +115,7 @@ POE_ORDER_TIMES = None
 
 def _extract_all_windows(arg):
     """一位患者只读取一次原始事件 shard，计算所有合格截点。"""
-    stay, time_windows = arg
-    cache_dir = Path(__file__).resolve().parents[2] / 'data/processed/cache'
+    stay, time_windows, cache_dir = arg
     sid, hid = stay['stay_id'], stay['hadm_id']
     ce = _read_shard(cache_dir / 'chartevents', id_col='stay_id', gid=sid)
     le = _read_shard(cache_dir / 'labevents', id_col='hadm_id', gid=hid)
@@ -137,6 +139,11 @@ def _extract_all_windows(arg):
             events['starttime'] = _parse_time(events['starttime'])
             if 'storetime' in events.columns:
                 events['storetime'] = _parse_time(events['storetime'])
+            if 'endtime' in events.columns:
+                events['endtime'] = _parse_time(events['endtime'])
+    vital_events = mimic_vital_events(ce)
+    lab_events = mimic_lab_events(le)
+    gcs_assessments = completed_gcs(ce)
     result = []
     for window_h in time_windows:
         cutoff = stay['intime'] + pd.Timedelta(hours=window_h)
@@ -149,7 +156,8 @@ def _extract_all_windows(arg):
         if pd.isna(death_time) and pd.notna(dod) and dod.normalize() <= cutoff.normalize():
             continue
         result.append((window_h, _extract_stay_features(
-            stay, window_h, ce, le, pr, ie, pe, {}, {}, {})))
+            stay, window_h, ce, le, pr, ie, pe,
+            vital_events, lab_events, gcs_assessments)))
     return result
 
 
@@ -179,9 +187,8 @@ def build_cohort(
     import gc
     mimic_dir  = Path(mimic_dir)
     output_dir = Path(output_dir)
-    cache_dir  = Path(__file__).resolve().parents[2] / "data/processed/cache"
+    cache_dir = output_dir / 'cache_mimic'
     cache_dir.mkdir(parents=True, exist_ok=True)
-    short_cache = cache_dir.parent / "cache_landmark_short"
 
     # ------------------------------------------------------------------
     # Step 1: small lookup tables (all easily fit in RAM)
@@ -221,17 +228,15 @@ def build_cohort(
         icustays = icustays.head(max_stays)
     print(f"Cohort size: {len(icustays)}")
 
-    short_stays = icustays[icustays["los_h"] < 12]
-    cohort_stay_ids = set(short_stays["stay_id"].tolist())
-    cohort_hadm_ids = set(short_stays["hadm_id"].tolist())
+    cohort_stay_ids = set(icustays['stay_id'].tolist())
+    cohort_hadm_ids = set(icustays['hadm_id'].tolist())
 
-    comorbidity_df, dx_cat_df = {}, {}
     del diagnoses, patients, admissions
     gc.collect()
 
-    poe_path = cache_dir.parent / "poe_order_times.parquet"
+    poe_path = output_dir / 'poe_order_times.parquet'
     if not poe_path.exists():
-        raise FileNotFoundError(f"缺少处方录入时间索引: {poe_path}")
+        raise FileNotFoundError(f"缺少处方录入时间索引: {poe_path}; 先运行 POE 索引构建")
     global POE_ORDER_TIMES
     POE_ORDER_TIMES = pd.read_parquet(poe_path).set_index("poe_id")["ordertime"]
 
@@ -247,12 +252,15 @@ def build_cohort(
     }
 
     for table_name, (csv_path, id_col) in large_files.items():
-        shard_dir = short_cache / table_name
-        if (shard_dir / ".complete").exists():
-            print(f"  {table_name}: short-stay cache complete, skipping scan")
-            continue
-        shard_dir.mkdir(parents=True, exist_ok=True)
+        shard_dir = cache_dir / table_name
         filter_ids = cohort_stay_ids if id_col == "stay_id" else cohort_hadm_ids
+        identity = _cache_identity(csv_path, filter_ids, table_name)
+        if _valid_cache(shard_dir, identity):
+            print(f"  {table_name}: verified event cache, skipping scan")
+            continue
+        if shard_dir.exists():
+            shutil.rmtree(shard_dir)
+        shard_dir.mkdir(parents=True)
         print(f"  Scanning {table_name} ({csv_path.name})...")
         buffers: dict[int, list[pd.DataFrame]] = {}
         buf_rows = 0
@@ -280,20 +288,15 @@ def build_cohort(
                 gc.collect()
         if buffers:
             _flush_shards(buffers, shard_dir, id_col)
-        (shard_dir / ".complete").write_text("complete\n")
+        _write_cache_manifest(shard_dir, identity)
         print(f"    done → {shard_dir}")
         gc.collect()
-
-    # ------------------------------------------------------------------
-    # Step 3: SOFA lookup — read from chartevents shard cache
-    # ------------------------------------------------------------------
-    sofa_dict = {}  # 整次住院 SOFA 不进入正式预测数据
 
     # 多进程计算按患者独立执行；每位患者只读取一次缓存。
     output_dir.mkdir(parents=True, exist_ok=True)
     records = {window: [] for window in time_windows}
-    args = ((stay, tuple(time_windows)) for _, stay in icustays.iterrows())
-    with ProcessPoolExecutor(max_workers=8,
+    args = ((stay, tuple(time_windows), cache_dir) for _, stay in icustays.iterrows())
+    with ProcessPoolExecutor(max_workers=16,
                              mp_context=multiprocessing.get_context('fork')) as pool:
         for result in tqdm(pool.map(_extract_all_windows, args, chunksize=16),
                            total=len(icustays), mininterval=10):
@@ -321,66 +324,52 @@ def _flush_shards(
 
 
 def _read_shard(shard_dir: Path, id_col: str, gid: int) -> pd.DataFrame:
-    """Read the cached parquet shard for a single stay/hadm ID."""
-    p = shard_dir / f"{int(gid)}.parquet"
-    if p.exists():
-        return pd.read_parquet(p)
-    q = shard_dir.parent.parent / "cache_landmark_short" / shard_dir.name / f"{int(gid)}.parquet"
-    return pd.read_parquet(q) if q.exists() else pd.DataFrame()
+    path = shard_dir / f"{int(gid)}.parquet"
+    return pd.read_parquet(path) if path.exists() else pd.DataFrame()
 
 
-def _compute_sofa_from_cache(
-    chartevents_cache: Path,
-    icustays: pd.DataFrame,
-) -> dict[int, float]:
-    """Compute a SOFA proxy per stay from cached chartevents shards.
+def _cache_identity(source: Path, ids: set, table: str) -> dict:
+    from src.formal.identity import file_hash
+    id_sha = hashlib.sha256(','.join(map(str, sorted(ids))).encode()).hexdigest()
+    if 'mimic-iv-2.2' in str(source):
+        root = source.parent.parent
+        dictionary = root / ('hosp/d_labitems.csv.gz' if table == 'labevents' else 'icu/d_items.csv.gz')
+        dictionary_sha = file_hash(dictionary)
+    else:
+        dictionary_sha = None
+    return {'version': 'raw-event-cache-v3', 'table': table,
+            'source': str(source.resolve()), 'source_sha256': file_hash(source),
+            'dictionary_sha256': dictionary_sha,
+            'selected_ids_sha256': id_sha, 'selected_ids_count': len(ids)}
 
-    Tries itemid 227428 (direct SOFA score) first.  If absent, estimates
-    neurological SOFA from GCS components (eye 220739, verbal 223900,
-    motor 223901): GCS total = sum of three; neuro_sofa = 4 if GCS<=5,
-    3 if <=9, 2 if <=12, 1 if <=14, 0 if 15.  This gives a valid [0,4]
-    sub-score that correlates with severity even when full SOFA is missing.
-    """
-    SOFA_DIRECT  = {227428}
-    GCS_EYE      = {220739}
-    GCS_VERBAL   = {223900}
-    GCS_MOTOR    = {223901}
 
-    result = {}
-    for _, stay in icustays.iterrows():
-        sid = stay["stay_id"]
-        ce = _read_shard(chartevents_cache, "stay_id", sid)
-        if ce.empty or "itemid" not in ce.columns:
-            continue
-        ce_t = ce.copy()
-        ce_t["charttime"] = _parse_time(ce_t["charttime"])
-        ce_t["valuenum"]  = pd.to_numeric(ce_t["valuenum"], errors="coerce")
-        ce_t = ce_t.sort_values("charttime")
+def _cache_content_hash(files: list[Path]) -> str:
+    from src.formal.identity import file_hash
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(f'{path.name}:{path.stat().st_size}:{file_hash(path)}\n'.encode())
+    return digest.hexdigest()
 
-        # Try direct SOFA score
-        direct = ce_t[ce_t["itemid"].isin(SOFA_DIRECT)]["valuenum"].dropna()
-        if len(direct) > 0:
-            result[sid] = float(direct.iloc[0])
-            continue
 
-        # Fall back to GCS-based neuro SOFA proxy
-        def _first_val(item_set):
-            sub = ce_t[ce_t["itemid"].isin(item_set)]["valuenum"].dropna()
-            return float(sub.iloc[0]) if len(sub) > 0 else np.nan
+def _valid_cache(directory: Path, identity: dict) -> bool:
+    path = directory / 'manifest.json'
+    if not path.exists():
+        return False
+    manifest = json.loads(path.read_text())
+    files = sorted(directory.glob('*.parquet'))
+    for key, value in identity.items():
+        if manifest.get(key) != value:
+            return False
+    if manifest.get('shard_count') != len(files) or manifest.get('status') != 'complete':
+        return False
+    return manifest.get('content_sha256') == _cache_content_hash(files)
 
-        eye    = _first_val(GCS_EYE)
-        verbal = _first_val(GCS_VERBAL)
-        motor  = _first_val(GCS_MOTOR)
-        if np.isnan(eye) or np.isnan(verbal) or np.isnan(motor):
-            continue
-        gcs = eye + verbal + motor
-        if   gcs <= 5:  neuro = 4.0
-        elif gcs <= 9:  neuro = 3.0
-        elif gcs <= 12: neuro = 2.0
-        elif gcs <= 14: neuro = 1.0
-        else:           neuro = 0.0
-        result[sid] = neuro
-    return result
+
+def _write_cache_manifest(directory: Path, identity: dict) -> None:
+    files=sorted(directory.glob('*.parquet'))
+    path=directory/'manifest.json'
+    path.write_text(json.dumps({**identity,'status':'complete','shard_count':len(files),
+                                'content_sha256':_cache_content_hash(files)},indent=2)+'\n')
 
 
 def _find(mimic_dir: Path, rel: str) -> Path:
@@ -400,9 +389,9 @@ def _extract_stay_features(
     prescriptions: pd.DataFrame,
     inputevents: pd.DataFrame,
     procedureevents: pd.DataFrame,
-    comorbidity_df: pd.DataFrame,
-    dx_cat_df: pd.DataFrame,
-    sofa_df: dict,
+    prepared_vitals: pd.DataFrame | None = None,
+    prepared_labs: pd.DataFrame | None = None,
+    prepared_gcs: pd.DataFrame | None = None,
 ) -> dict:
     stay_id = stay["stay_id"]
     hadm_id = stay["hadm_id"]
@@ -417,16 +406,20 @@ def _extract_stay_features(
     if prescriptions.empty:
         prescriptions = pd.DataFrame(columns=["starttime", "order_time", "drug"])
     if inputevents.empty:
-        inputevents = pd.DataFrame(columns=["starttime", "storetime", "itemid", "amount"])
+        inputevents = pd.DataFrame(columns=["starttime", "endtime", "storetime", "itemid", "amount"])
     if procedureevents.empty:
-        procedureevents = pd.DataFrame(columns=["starttime", "storetime", "itemid"])
+        procedureevents = pd.DataFrame(columns=["starttime", "endtime", "storetime", "itemid"])
+    for frame in (inputevents, procedureevents):
+        if 'endtime' not in frame:
+            frame['endtime'] = frame.starttime + pd.Timedelta(minutes=1)
 
     row: dict = {"stay_id": stay_id, "hadm_id": hadm_id,
                  "subject_id": stay["subject_id"], "window_h": window_h}
 
     # --- Disease-state features ---
     row["age"] = float(stay["age_at_intime"])
-    row["gender"] = 1 if str(stay["gender"]).upper() == "M" else 0
+    gender = str(stay.get("gender", "")).upper()
+    row["gender"] = 1 if gender == "M" else 0 if gender == "F" else np.nan
     row["admission_source"] = _encode_admission_source(stay.get("admission_location", ""))
 
     # Vital sign first values within window (chartevents already filtered to this stay)
@@ -434,22 +427,38 @@ def _extract_stay_features(
         (chartevents["charttime"] >= intime) &
         (chartevents["available_time"] < window_end)
     ]
-    for vital, itemids in VITAL_ITEMIDS.items():
-        sub = ce_stay[ce_stay["itemid"].isin(itemids)].sort_values(["available_time", "charttime"])
-        value = float(sub["valuenum"].iloc[0]) if len(sub) > 0 else np.nan
-        if vital == "temp" and 80 <= value <= 115:
-            value = (value - 32) * 5 / 9
-        row[f"{vital}_first"] = value
+    vital_events = prepared_vitals if prepared_vitals is not None else mimic_vital_events(chartevents)
+    def vitals_before(cutoff):
+        # Deduplicate only after filtering on the specific cutoff: an earlier
+        # available secondary channel must not disappear behind a later entry.
+        return vital_events.loc[
+            vital_events.measurement_time.ge(intime) & vital_events.available_time.lt(cutoff)
+        ].sort_values(['measurement_time','concept','priority','available_time']).drop_duplicates(
+            ['concept','measurement_time']).reset_index(drop=True)
+
+    eligible_vitals = vitals_before(window_end)
+    for vital in VITAL_ITEMIDS:
+        sub = eligible_vitals.loc[eligible_vitals.concept.eq(vital)].sort_values(
+            ['available_time', 'measurement_time'])
+        row[f"{vital}_first"] = float(sub.value.iloc[0]) if len(sub) else np.nan
 
     # Lab first values within window (labevents already filtered to this hadm)
     le_stay = labevents[
         (labevents["charttime"] >= intime) &
         (labevents["available_time"] < window_end)
     ]
-    for lab in ["creatinine", "lactate", "wbc", "hgb", "sodium", "potassium", "bilirubin", "inr"]:
-        itemids = LAB_ITEMIDS[lab]
-        sub = le_stay[le_stay["itemid"].isin(itemids)].sort_values(["available_time", "charttime"])
-        row[f"{lab}_first"] = float(sub["valuenum"].iloc[0]) if len(sub) > 0 else np.nan
+    lab_events = prepared_labs if prepared_labs is not None else mimic_lab_events(labevents)
+    def labs_before(cutoff):
+        return lab_events.loc[
+            lab_events.measurement_time.ge(intime) & lab_events.available_time.lt(cutoff)
+        ].sort_values(['measurement_time','concept','available_time']).drop_duplicates(
+            ['concept','measurement_time']).reset_index(drop=True)
+
+    eligible_labs = labs_before(window_end)
+    for lab in ("creatinine", "lactate", "wbc", "hgb", "sodium", "potassium", "bilirubin", "inr"):
+        sub = eligible_labs.loc[eligible_labs.concept.eq(lab)].sort_values(
+            ['available_time', 'measurement_time'])
+        row[f"{lab}_first"] = float(sub.value.iloc[0]) if len(sub) else np.nan
 
     # --- Observation-behaviour features ---
     for wh in [3, 6, 12, 18, 24]:
@@ -466,23 +475,20 @@ def _extract_stay_features(
             if wh == 24:
                 row["abg_count_24h"] = np.nan
                 row["orders_count_24h"] = np.nan
-                row["has_blood_culture_24h"] = np.nan
                 row["has_abg_24h"] = np.nan
                 row["has_troponin_24h"] = np.nan
                 row["has_cxr_24h"] = np.nan
                 row["cxr_count_24h"] = np.nan
             continue
         wend = intime + pd.Timedelta(hours=wh)
-        ce_w = ce_stay[ce_stay["available_time"] < wend]
-        le_w = le_stay[le_stay["available_time"] < wend]
+        vital_w = vitals_before(wend)
+        lab_w = labs_before(wend)
+        row[f"vitals_count_{wh}h"] = int(len(vital_w))
+        row[f"labs_count_{wh}h"] = int(len(lab_w))
 
-        all_vital_ids = [iid for ids in VITAL_ITEMIDS.values() for iid in ids]
-        row[f"vitals_count_{wh}h"] = int(ce_w[ce_w["itemid"].isin(all_vital_ids)].shape[0])
-        row[f"labs_count_{wh}h"] = int(le_w.shape[0])
-
-        cr_sub = le_w[le_w["itemid"].isin(LAB_ITEMIDS["creatinine"])]
+        cr_sub = lab_w.loc[lab_w.concept.eq("creatinine")]
         row[f"creatinine_repeat_{wh}h"] = max(0, len(cr_sub) - 1)
-        lact_sub = le_w[le_w["itemid"].isin(LAB_ITEMIDS["lactate"])]
+        lact_sub = lab_w.loc[lab_w.concept.eq("lactate")]
         row[f"lactate_repeat_{wh}h"] = max(0, len(lact_sub) - 1)
 
         if wh == 6:
@@ -495,21 +501,17 @@ def _extract_stay_features(
     le_24 = le_stay[le_stay["available_time"] < wend24]
     ce_24 = ce_stay[ce_stay["available_time"] < wend24]
 
-    row["abg_count_24h"] = int(le_24[le_24["itemid"].isin(LAB_ITEMIDS["abg"])].shape[0])
-    row["has_blood_culture_24h"] = int(
-        le_24[le_24["itemid"].isin(LAB_ITEMIDS["blood_culture"])].shape[0] > 0
-    )
+    lab_24 = eligible_labs.loc[eligible_labs.available_time.lt(min(wend24, window_end))]
+    row["abg_count_24h"] = int(lab_24.concept.isin(("abg_ph", "abg_po2", "abg_pco2")).sum())
     row["has_abg_24h"] = int(row["abg_count_24h"] > 0)
-    row["has_troponin_24h"] = int(
-        le_24[le_24["itemid"].isin(LAB_ITEMIDS["troponin"])].shape[0] > 0
-    )
-    row["orders_count_24h"] = _count_orders(prescriptions, intime, wend24)
-
-    # CXR via chartevents (item 221214 = chest x-ray)
-    cxr_items = [221214, 227680]
-    cxr_sub = ce_24[ce_24["itemid"].isin(cxr_items)]
-    row["has_cxr_24h"] = int(len(cxr_sub) > 0)
-    row["cxr_count_24h"] = int(len(cxr_sub))
+    row["has_troponin_24h"] = int(lab_24.concept.isin(("troponin_i", "troponin_t")).any())
+    # CXR is source-specific audit only: the external source has no comparable imaging log.
+    cxr = procedureevents.loc[
+        procedureevents.itemid.isin((225459, 229581)) &
+        procedureevents.starttime.ge(intime) & procedureevents.starttime.lt(min(wend24, window_end)) &
+        procedureevents.storetime.lt(window_end)]
+    row["has_cxr_24h"] = int(len(cxr) > 0)
+    row["cxr_count_24h"] = int(len(cxr))
 
     # 24h 命名为历史兼容；短窗口严格截断在当前预测时点。
     wend24 = min(wend24, window_end)
@@ -518,16 +520,17 @@ def _extract_stay_features(
     # --- Mixed features (24h) ---
     row["vasopressors_24h"] = int(
         inputevents[
-            (inputevents["starttime"] >= intime) &
             (inputevents["starttime"] < wend24) &
+            (inputevents["endtime"] > intime) &
             (inputevents["itemid"].isin(VASOPRESSOR_ITEMIDS)) &
+            (pd.to_numeric(inputevents['amount'],errors='coerce') > 0) &
             (inputevents["storetime"] < window_end)
         ].shape[0] > 0
     )
     row["mechanical_ventilation_24h"] = int(
         procedureevents[
-            (procedureevents["starttime"] >= intime) &
             (procedureevents["starttime"] < wend24) &
+            (procedureevents["endtime"] > intime) &
             (procedureevents["itemid"].isin(MV_ITEMIDS)) &
             (procedureevents["storetime"] < window_end)
         ].shape[0] > 0
@@ -541,11 +544,10 @@ def _extract_stay_features(
         "|".join(ANTIBIOTIC_KEYWORDS), na=False
     )
     row["antibiotics_24h"] = int(abx_mask.any())
-    row["blood_culture_sent_24h"] = row["has_blood_culture_24h"]
 
     # --- Labels ---
     row.update(_extract_labels(stay, hadm_id, labevents, inputevents, procedureevents,
-                               chartevents, window_h, sofa_df))
+                               chartevents, window_h, prepared_gcs))
     return row
 
 
@@ -556,7 +558,7 @@ def _count_orders(prescriptions: pd.DataFrame,
         (prescriptions["starttime"] < t_end) &
         (prescriptions["order_time"] < t_end)
     ]
-    return int(len(sub))
+    return int(sub.poe_id.nunique()) if "poe_id" in sub else int(len(sub))
 
 
 def _extract_labels(
@@ -567,7 +569,7 @@ def _extract_labels(
     procedureevents: pd.DataFrame,
     chartevents: pd.DataFrame,
     window_h: int,
-    sofa_df: dict,
+    prepared_gcs: pd.DataFrame | None = None,
 ) -> dict:
     stay_id = stay["stay_id"]
     intime = stay["intime"]
@@ -590,17 +592,34 @@ def _extract_labels(
     aki = _compute_aki(labevents, intime, window_end, stay.get("dischtime"))
 
     # 后续 24 小时 GCS/MAP 代理定义的操作性恶化终点。
-    deterioration = _compute_deterioration(chartevents, window_end, outtime)
+    deterioration = _compute_deterioration(chartevents, window_end, outtime, prepared_gcs)
 
     # Escalation: vasopressors / MV / ICU transfer within 24h after window
     esc = _compute_escalation(inputevents, procedureevents, window_end, outtime)
 
+    def reason(value, proposed):
+        return '' if pd.notna(value) else proposed
+    death_reason='death_time_missing_or_inconsistent' if expired else 'unknown_death_status'
+    cr=labevents.loc[labevents.itemid.isin(LAB_ITEMIDS['creatinine'])] if not labevents.empty else labevents
+    if len(cr):
+        cr=cr.loc[pd.to_numeric(cr.valuenum,errors='coerce').gt(0)]
+    pre_cr=cr.loc[cr.available_time.lt(window_end)] if len(cr) else cr
+    post_cr=cr.loc[cr.charttime.gt(window_end) & cr.charttime.le(window_end+pd.Timedelta(hours=48))] if len(cr) else cr
+    aki_reason=('missing_baseline_creatinine' if pre_cr.empty else
+                'missing_followup_creatinine' if post_cr.empty else 'incomplete_48h_followup')
+    det_reason=('incomplete_24h_followup' if pd.isna(outtime) or outtime<window_end+pd.Timedelta(hours=24)
+                else 'missing_complete_gcs_or_map_branch')
     return {
         "icu_mortality": icu_mort,
         "inhosp_mortality": inhosp_mort,
         "aki": aki,
         "deterioration": deterioration,
         "escalation": esc,
+        "icu_mortality_unknown_reason": reason(icu_mort,death_reason),
+        "inhosp_mortality_unknown_reason": reason(inhosp_mort,death_reason),
+        "aki_unknown_reason": reason(aki,aki_reason),
+        "deterioration_unknown_reason": reason(deterioration,det_reason),
+        "escalation_unknown_reason": reason(esc,'incomplete_24h_followup'),
     }
 
 
@@ -610,7 +629,7 @@ def _compute_aki(labevents: pd.DataFrame,
     cr = labevents[
         labevents["itemid"].isin(LAB_ITEMIDS["creatinine"])
     ].sort_values("charttime")
-    cr = cr[cr["valuenum"].notna()].sort_values(["available_time", "charttime"])
+    cr = cr.loc[pd.to_numeric(cr['valuenum'],errors='coerce').gt(0)].sort_values(["available_time", "charttime"])
     if len(cr) < 2:
         return np.nan
     baseline = cr[cr["available_time"] < window_end]["valuenum"]
@@ -631,33 +650,29 @@ def _compute_aki(labevents: pd.DataFrame,
 
 def _gcs_total(chartevents: pd.DataFrame, t_start: pd.Timestamp,
                t_end: pd.Timestamp, *, pre_cutoff: bool = False) -> float:
-    GCS_EYE, GCS_VBL, GCS_MOT = 220739, 223900, 223901
-    observed_time = chartevents['available_time'] if pre_cutoff else chartevents['charttime']
-    sub = chartevents[
-        (chartevents['charttime'] >= t_start) &
-        (observed_time < t_end) &
-        (chartevents['itemid'].isin([GCS_EYE, GCS_VBL, GCS_MOT]))
-    ]
-    if sub.empty:
-        return np.nan
-    last = sub.sort_values("charttime").groupby("itemid")["valuenum"].last()
-    if len(last) < 3:
-        return np.nan
-    return float(last.sum())
+    assessments = completed_gcs(chartevents)
+    observed = assessments.available_time if pre_cutoff else assessments.charttime
+    eligible = assessments.loc[assessments.charttime.ge(t_start) & observed.lt(t_end)]
+    return float(eligible.total.iloc[-1]) if len(eligible) else np.nan
 
 
 def _compute_deterioration(
     chartevents: pd.DataFrame,
     window_end: pd.Timestamp,
     outtime: pd.Timestamp,
+    prepared_gcs: pd.DataFrame | None = None,
 ) -> float:
+    if chartevents.empty:
+        return np.nan
     pre_start = window_end - pd.Timedelta(hours=6)
     post_end = window_end + pd.Timedelta(hours=24)
 
     # GCS proxy: drop >= 3 points ≈ neuro SOFA +2
-    gcs_pre = _gcs_total(chartevents, pre_start, window_end, pre_cutoff=True)
-    gcs_post = _gcs_total(chartevents, window_end, post_end)
-    if pd.notna(gcs_pre) and pd.notna(gcs_post) and (gcs_pre - gcs_post) >= 3:
+    assessments = prepared_gcs if prepared_gcs is not None else completed_gcs(chartevents)
+    prior = assessments.loc[assessments.charttime.ge(pre_start) & assessments.available_time.lt(window_end)]
+    gcs_pre = float(prior.total.iloc[-1]) if len(prior) else np.nan
+    post_gcs = assessments.loc[assessments.charttime.ge(window_end) & assessments.charttime.lt(post_end)]
+    if pd.notna(gcs_pre) and len(post_gcs) and (gcs_pre - post_gcs.total.min()) >= 3:
         return 1
 
     # MAP proxy: MAP drops below 70 after window (hemodynamic deterioration)
@@ -667,15 +682,17 @@ def _compute_deterioration(
         (chartevents["available_time"] < window_end) &
         (chartevents["itemid"].isin(MAP_ITEMIDS))
     ]["valuenum"].dropna()
+    pre_map = pre_map.loc[pre_map.between(20,250)]
     post_map = chartevents[
         (chartevents["charttime"] >= window_end) &
         (chartevents["charttime"] < post_end) &
         (chartevents["itemid"].isin(MAP_ITEMIDS))
     ]["valuenum"].dropna()
+    post_map = post_map.loc[post_map.between(20,250)]
     map_known = len(pre_map) > 0 and len(post_map) > 0
     if map_known and float(pre_map.median()) >= 70 and float(post_map.min()) < 65:
         return 1
-    gcs_known = pd.notna(gcs_pre) and pd.notna(gcs_post)
+    gcs_known = pd.notna(gcs_pre) and len(post_gcs) > 0
     return 0.0 if map_known and gcs_known and outtime >= post_end else np.nan
 
 
@@ -683,21 +700,26 @@ def _compute_escalation(
     inputevents: pd.DataFrame, procedureevents: pd.DataFrame,
     window_end: pd.Timestamp, outtime: pd.Timestamp,
 ) -> float:
-    """截点后 24 小时 ICU 内新启动升阶治疗；随访不足且未发生时记未知。"""
-    t_end = window_end + pd.Timedelta(hours=24)
-    vasopress = inputevents[
-        (inputevents["starttime"] > window_end) &
-        (inputevents["starttime"] <= t_end) &
-        (inputevents["itemid"].isin(VASOPRESSOR_ITEMIDS))
-    ]
-    mv = procedureevents[
-        (procedureevents["starttime"] > window_end) &
-        (procedureevents["starttime"] <= t_end) &
-        (procedureevents["itemid"].isin(MV_ITEMIDS))
-    ]
-    if len(vasopress) or len(mv):
+    """New vasoactive drug or invasive ventilation episode in the next 24h."""
+    followup_end = window_end + pd.Timedelta(hours=24)
+    events = []
+    for frame, ids, prefix in ((inputevents, VASOPRESSOR_ITEMIDS, "vaso"),
+                               (procedureevents, MV_ITEMIDS, "invasive_ventilation")):
+        if frame.empty:
+            continue
+        part = frame.loc[frame.itemid.isin(ids)].copy()
+        if prefix == 'vaso' and not part.empty:
+            part = part.loc[pd.to_numeric(part.amount, errors='coerce').gt(0)]
+        if part.empty:
+            continue
+        part['start'] = pd.to_datetime(part.starttime, errors='coerce')
+        part['end'] = pd.to_datetime(part.endtime, errors='coerce')
+        part['support'] = prefix if prefix == 'invasive_ventilation' else part.itemid.astype(str).map(lambda x: prefix + '_' + x)
+        events.append(part[['start', 'end', 'support']])
+    joined = pd.concat(events, ignore_index=True) if events else pd.DataFrame(columns=['start','end','support'])
+    if new_episode_after_cutoff(joined, window_end, followup_end):
         return 1.0
-    return 0.0 if outtime >= t_end else np.nan
+    return 0.0 if outtime >= followup_end else np.nan
 
 
 def _compute_comorbidities(diagnoses: pd.DataFrame) -> dict[int, dict]:

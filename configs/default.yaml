@@ -56,7 +56,7 @@ training:
     n_iter_no_change: 10
 analysis:
   n_bootstrap: 200
-protocol_version: landmark-v2-20261128
+protocol_version: landmark-v3-20261129
 predictor_sets:
 - clinical_state
 - observation

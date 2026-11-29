@@ -120,17 +120,19 @@ def collect(root: Path, protocol: dict, workers: int = 8):
         for task,section in by_hospital.groupby('task'):
             row={'analysis_id':protocol['analysis_id'],'task':task,'eligibility_rule':rule,
                  'n_hospitals':len(section),'n_configs':int(section.n_configs.sum()),
-                 'bootstrap_unit':'hospital','bootstrap_requested':protocol['n_bootstrap']}
-            rng=np.random.default_rng(int.from_bytes(hashlib.sha256(
-                f'hospital-summary/{task}/{rule}'.encode()).digest()[:8],'big'))
-            ix=rng.integers(0,len(section),(protocol['n_bootstrap'],len(section)))
+                 'bootstrap_unit':'hospital','bootstrap_requested':protocol['primary_hospital_bootstrap']}
+            bootstrap_seed=int.from_bytes(hashlib.sha256(
+                f'hospital-summary/{task}/{rule}'.encode()).digest()[:8],'big')
+            row['bootstrap_seed']=bootstrap_seed
+            rng=np.random.default_rng(bootstrap_seed)
+            ix=rng.integers(0,len(section),(protocol['primary_hospital_bootstrap'],len(section)))
             for name in gain_cols:
                 values=section[name].to_numpy(dtype=float)
                 draws=values[ix].mean(axis=1)
                 row[name]=float(values.mean())
                 row[f'{name}_ci_low']=float(np.quantile(draws,.025))
                 row[f'{name}_ci_high']=float(np.quantile(draws,.975))
-            row['bootstrap_valid']=protocol['n_bootstrap']
+            row['bootstrap_valid']=protocol['primary_hospital_bootstrap']
             summary_rows.append(row)
     atomic_csv(out/'hospital_summary.csv.gz',pd.DataFrame(summary_rows))
     probability = hospital.loc[hospital.task.eq("inhosp_mortality") & hospital.window_h.eq(24) &
@@ -201,11 +203,13 @@ def collect(root: Path, protocol: dict, workers: int = 8):
     for model,section in summary.loc[summary.complete_config&summary.eligible].groupby('model'):
         row={'analysis_id':protocol['analysis_id'],'model':model,'scope':'hospital_equal_overall',
              'n_hospitals':len(section),'n_seeds':len(SEEDS),'complete_config':True,
-             'bootstrap_unit':'hospital','bootstrap_requested':protocol['n_bootstrap'],
-             'bootstrap_valid':protocol['n_bootstrap']}
-        rng=np.random.default_rng(int.from_bytes(hashlib.sha256(
-            f'probability-hospitals/{model}'.encode()).digest()[:8],'big'))
-        ix=rng.integers(0,len(section),(protocol['n_bootstrap'],len(section)))
+             'bootstrap_unit':'hospital','bootstrap_requested':protocol['primary_hospital_bootstrap'],
+             'bootstrap_valid':protocol['primary_hospital_bootstrap']}
+        bootstrap_seed=int.from_bytes(hashlib.sha256(
+            f'probability-hospitals/{model}'.encode()).digest()[:8],'big')
+        row['bootstrap_seed']=bootstrap_seed
+        rng=np.random.default_rng(bootstrap_seed)
+        ix=rng.integers(0,len(section),(protocol['primary_hospital_bootstrap'],len(section)))
         for name in ('observation_gain','brier_improvement'):
             values=section[name].to_numpy(dtype=float)
             draws=values[ix].mean(axis=1)

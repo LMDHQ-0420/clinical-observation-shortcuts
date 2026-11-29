@@ -36,9 +36,9 @@ def test_semantic_predictor_sets_exclude_unavailable_fields():
                'dx_infection','dx_cardiovascular','dx_respiratory','dx_renal','dx_other'}
     assert uncertain.isdisjoint(CLINICAL_STATE_FEATURES)
     assert 'blood_culture_sent_24h' not in TREATMENT_FEATURES
-    assert 'has_blood_culture_24h' in OBSERVATION_FEATURES
+    assert 'has_blood_culture_24h' not in OBSERVATION_FEATURES
     assert len(features_for('clinical_state_treatment','first_plus_latest')) == 26
-    assert len(features_for('full_model','first_plus_latest')) == 56
+    assert len(features_for('full_model','first_plus_latest')) == len(PREDICTOR_SETS['full_model']) + 6
     assert set(PREDICTOR_SETS)=={'clinical_state','observation','clinical_state_treatment','full_model'}
 
 

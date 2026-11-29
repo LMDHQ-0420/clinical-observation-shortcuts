@@ -10,7 +10,7 @@ from src.formal.statistics import paired_interval
 
 def test_latest_available_vital_ignores_late_entry(tmp_path, monkeypatch):
     monkeypatch.setattr(clinical_state, 'ROOT', tmp_path)
-    directory = tmp_path / 'data/processed/cache/chartevents'
+    directory = tmp_path / 'data/processed/landmark_v3_staging/cache_mimic/chartevents'
     directory.mkdir(parents=True)
     events = pd.DataFrame({
         'itemid': [220045, 220045, 220045],
@@ -19,7 +19,7 @@ def test_latest_available_vital_ignores_late_entry(tmp_path, monkeypatch):
         'valuenum': [99, 80, 70],
     })
     events.to_parquet(directory / '1.parquet', index=False)
-    rows = {r['window_h']: r for r in clinical_state.extract_one((1, pd.Timestamp('2020-01-01')))}
+    rows = {r['window_h']: r for r in clinical_state.extract_one((1, pd.Timestamp('2020-01-01'), directory))}
     assert rows[3]['hr_value'] == 80
     assert rows[3]['hr_charttime'] == pd.Timestamp('2020-01-01 02:00:00')
     assert rows[3]['hr_available_time'] == pd.Timestamp('2020-01-01 02:05:00')

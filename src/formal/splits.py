@@ -65,11 +65,11 @@ def audit_legacy_conflicts(legacy_root: Path, registry: pd.DataFrame,
     """量化旧版各任务独立洗牌和新版统一患者登记的归属冲突。"""
     records = []
     for window in windows:
-        legacy_tasks=['sepsis_deterioration' if task=='deterioration' else task for task in tasks]
+        legacy_tasks=list(tasks)
         old = pd.read_parquet(legacy_root / f'mimic_iv_{window}h.parquet',
                               columns=['subject_id', *legacy_tasks])
         for task in tasks:
-            old_task='sepsis_deterioration' if task=='deterioration' else task
+            old_task=task
             ids = np.sort(old.loc[old[old_task].notna(), 'subject_id'].dropna().unique())
             for seed in SEEDS:
                 shuffled = ids.copy()
@@ -104,7 +104,7 @@ def audit_split_impact(legacy_root: Path, current_root: Path, registry: pd.DataF
         old=pd.read_parquet(legacy_root/f'mimic_iv_{window}h.parquet')
         new=pd.read_parquet(current_root/f'mimic_iv_{window}h.parquet')
         for task in tasks:
-            old_task='sepsis_deterioration' if task=='deterioration' else task
+            old_task=task
             original=old.loc[old[old_task].notna()]
             current=new.loc[new[task].notna()]
             for seed in SEEDS:
@@ -123,4 +123,32 @@ def audit_split_impact(legacy_root: Path, current_root: Path, registry: pd.DataF
     result=pd.DataFrame(rows)
     output.parent.mkdir(parents=True,exist_ok=True)
     result.to_csv(output,index=False)
+    return result
+
+
+def extend_frozen_registry(frozen_path: Path, current_path: Path, output: Path) -> pd.DataFrame:
+    """Preserve every registered patient×seed assignment; hash only new IDs."""
+    frozen = pd.read_parquet(frozen_path)
+    required = {'subject_id','seed','split'}
+    if not required.issubset(frozen) or frozen.duplicated(['subject_id','seed']).any():
+        raise ValueError('Frozen split registry is invalid')
+    current = pd.read_parquet(current_path, columns=['subject_id'])
+    ids = set(current.subject_id.dropna().unique())
+    existing = set(frozen.subject_id.dropna().unique())
+    additions = []
+    for pid in sorted(ids-existing):
+        for seed in SEEDS:
+            digest = hashlib.sha256(f'{SPLIT_VERSION}|{seed}|{pid}'.encode()).digest()
+            value = int.from_bytes(digest[:8],'big') / 2**64
+            split = 'train' if value < .7 else 'validation' if value < .8 else 'test'
+            additions.append({'subject_id':pid,'seed':seed,'split':split,'source':'new_hash'})
+    result = pd.concat([frozen,pd.DataFrame(additions)],ignore_index=True) if additions else frozen
+    if result.duplicated(['subject_id','seed']).any():raise ValueError('Duplicate frozen split key')
+    for seed in SEEDS:
+        observed=set(result.loc[result.seed.eq(seed),'subject_id'])
+        if not ids.issubset(observed):raise ValueError(f'Missing patient assignments seed={seed}')
+    output.parent.mkdir(parents=True,exist_ok=True)
+    temp=output.with_suffix(output.suffix+'.tmp')
+    result.to_parquet(temp,index=False)
+    temp.replace(output)
     return result

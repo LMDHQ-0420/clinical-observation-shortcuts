@@ -1,12 +1,12 @@
 """按 eICU 诊断实际录入偏移时间构造截点前诊断分层。"""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from src.formal.identity import file_hash
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/eicu/eicu-collaborative-research-database-2.0"
@@ -73,7 +73,9 @@ def build(data_root: Path) -> None:
               "future_fields_excluded": ["activeupondischarge"],
               "unrecorded_rule": "no diagnosis entered by cutoff, not absence of disease",
               "categories": CATEGORIES, "rows": len(out),
-              "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+              "sha256": file_hash(path),
+              "cohort_sha256": {str(window): file_hash(data_root / f"eicu_{window}h.parquet") for window in (3, 6, 12, 18, 24)},
+              "raw_sha256": {name: file_hash(RAW / f"{name}.csv.gz") for name in ("diagnosis", "admissionDx")},
               "overlap": "named categories are multi-label and can overlap"}
     (data_root / "eicu_diagnosis_timing_manifest.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n")

@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import shutil
 from pathlib import Path
 import joblib
 import numpy as np
@@ -22,6 +23,7 @@ MODEL_CONFIG_KEY = {"lr": "logistic", "rf": "random_forest", "xgb": "xgboost",
                     "lgbm": "lightgbm", "mlp": "mlp"}
 IMPLEMENTATION_VERSION = "landmark-tabular-v2"
 PREPROCESSOR_VERSION = "median-zscore-train-only-v1"
+PRIOR_OUTPUT_ROOT = Path(__file__).resolve().parents[2] / "outputs"
 
 
 def atomic_json(path: Path, value: dict) -> None:
@@ -91,24 +93,46 @@ def fit_group(config: dict, data_root: Path, output_root: Path, protocol: dict,
     model_path, transformer_path = cell / "model.joblib", cell / "transformer.joblib"
     pred_path = cell / "internal_predictions.csv.gz"
     previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    fit_valid = (previous.get("status") == "complete" and previous.get("fit_id") == fit_id
+    fit_valid = (previous.get("status") in ("fitted","complete") and previous.get("fit_id") == fit_id
                  and model_path.exists() and transformer_path.exists()
                  and previous.get("model_sha256") == file_hash(model_path)
                  and previous.get("transformer_sha256") == file_hash(transformer_path))
-    probability_valid = (fit_valid and previous.get("prediction_id") == pred_id
+    prior_cell = group_dir(PRIOR_OUTPUT_ROOT, task, model,
+                           window_h, seed, state_representation, predictor_set)
+    prior_manifest_path = prior_cell / 'manifest.json'
+    prior = json.loads(prior_manifest_path.read_text()) if prior_manifest_path.is_file() else {}
+    prior_fit_valid = (prior.get('status') == 'complete' and prior.get('fit_id') == fit_id
+                       and prior_cell != cell and (prior_cell/'model.joblib').is_file()
+                       and (prior_cell/'transformer.joblib').is_file()
+                       and prior.get('model_sha256') == file_hash(prior_cell/'model.joblib')
+                       and prior.get('transformer_sha256') == file_hash(prior_cell/'transformer.joblib'))
+    probability_valid = (fit_valid and previous.get("status") == "complete" and previous.get("prediction_id") == pred_id
                          and pred_path.exists() and previous.get("prediction_sha256") == file_hash(pred_path))
     prediction_valid = probability_valid and previous.get("evaluation_id") == eval_id
     if action == "plan":
-        return {"fit_id": fit_id, "evaluation_id": eval_id,
-                "fit_action": "reuse" if fit_valid else "retrain",
+        return {"fit_id": fit_id, "prediction_id": pred_id, "evaluation_id": eval_id,
+                "fit_action": "reuse_staging" if fit_valid else "reuse_prior_verified" if prior_fit_valid else "retrain",
                 "prediction_action": "reuse" if prediction_valid else "relabel" if probability_valid else "infer",
-                "cell": str(cell), "n_train": len(train), "n_validation": len(validation), "n_test": len(test)}
+                "cell": str(cell), "features": features,
+                "n_train": len(train), "n_validation": len(validation), "n_test": len(test),
+                "positive_train": int(train[task].sum()),
+                "positive_validation": int(validation[task].sum()),
+                "positive_test": int(test[task].sum())}
     if action == "infer" and not fit_valid:
         raise ValueError("冻结模型无有效拟合身份")
     if action not in ("train", "infer"):
         raise ValueError(action)
     cell.mkdir(parents=True, exist_ok=True)
-    if not fit_valid:
+    migrated = action == 'train' and not fit_valid and prior_fit_valid
+    if migrated:
+        for name in ('model.joblib','transformer.joblib'):
+            temp = cell / (name+'.tmp')
+            shutil.copyfile(prior_cell/name,temp)
+            os.replace(temp,cell/name)
+        fitted = joblib.load(model_path)
+        transformer = joblib.load(transformer_path)
+        fit_source = 'verified_previous_fit'
+    elif not fit_valid:
         transformer = EHRTransformer(features)
         x_train = transformer.fit_transform(train)
         x_val = transformer.transform(validation)
@@ -125,6 +149,27 @@ def fit_group(config: dict, data_root: Path, output_root: Path, protocol: dict,
         fit_source = previous.get("fit_source", "verified_existing_fit")
         fitted = joblib.load(model_path)
         transformer = joblib.load(transformer_path)
+    if action == 'train':
+        if fit_valid:
+            return previous
+        fitted_manifest = {
+            'status':'fitted','task':task,'model':model,'window_h':window_h,
+            'seed':seed,'state_representation':state_representation,
+            'predictor_set':predictor_set,'features':features,
+            'fit_id':fit_id,'prediction_id':pred_id,'evaluation_id':eval_id,
+            'cohort_id':cohort_id,'split_id':split_id(fixed_split,seed),
+            'endpoint_version':protocol['endpoint_version'],
+            'analysis_id':protocol['analysis_id'],'fit_source':fit_source,
+            'validation_used':validation_used,'model_config':settings,
+            'n_train':len(train),'n_validation':len(validation),'n_test':len(test),
+            'n_positive_test':int(test[task].sum()),
+            'model_sha256':file_hash(model_path),
+            'transformer_sha256':file_hash(transformer_path),
+        }
+        atomic_json(manifest_path,fitted_manifest)
+        return fitted_manifest
+    if action != 'infer':
+        raise ValueError(action)
     if not prediction_valid:
         if probability_valid:
             saved = read_prediction_csv(pred_path)

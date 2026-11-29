@@ -87,7 +87,7 @@ def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
         for name, value in gains(current).items():
             values[name].append(value)
     result = {"bootstrap_unit": "matched_pair" if pair_id is not None else "patient",
-              "bootstrap_requested": n_bootstrap,
+              "bootstrap_seed": seed, "bootstrap_requested": n_bootstrap,
               "bootstrap_valid": len(values["observation_gain"])}
     for name, sample in values.items():
         result[f"{name}_ci_low"] = float(np.quantile(sample, .025)) if sample else np.nan
@@ -121,7 +121,7 @@ def seed_synchronous_probability_interval(y: np.ndarray, reference: np.ndarray,
         values['observation_gain'].append(float(np.mean(gains_by_seed)))
         values['brier_improvement'].append(float(np.mean(brier_by_seed)))
     result = {'bootstrap_unit': 'patient_shared_across_seeds_and_models',
-              'bootstrap_requested': n_bootstrap,
+              'bootstrap_seed': seed, 'bootstrap_requested': n_bootstrap,
               'bootstrap_valid': len(values['observation_gain'])}
     for key, sample in values.items():
         result[f'{key}_ci_low'] = float(np.quantile(sample, .025)) if sample else np.nan

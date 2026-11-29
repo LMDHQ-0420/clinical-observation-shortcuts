@@ -13,9 +13,8 @@ OBSERVATION_FEATURES = [
     "creatinine_repeat_18h", "creatinine_repeat_24h",
     "lactate_repeat_3h", "lactate_repeat_6h", "lactate_repeat_12h",
     "lactate_repeat_18h", "lactate_repeat_24h",
-    "abg_count_24h", "has_lactate_6h", "has_creatinine_6h", "has_blood_culture_24h",
+    "abg_count_24h", "has_lactate_6h", "has_creatinine_6h",
     "has_abg_24h", "has_troponin_24h", "orders_count_6h", "orders_count_24h",
-    "has_cxr_24h", "cxr_count_24h",
 ]
 TREATMENT_FEATURES = ["antibiotics_24h", "vasopressors_24h", "mechanical_ventilation_24h"]
 LATEST_VITAL_FEATURES = ["hr_latest", "sbp_latest", "dbp_latest", "temp_latest", "rr_latest", "spo2_latest"]
