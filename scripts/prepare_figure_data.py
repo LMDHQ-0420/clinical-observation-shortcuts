@@ -41,7 +41,9 @@ def main():
  mc=read('exp2','matched_contrasts.csv.gz'); unique(mc,['task','model','window_h','seed'],'matched contrast'); good=mc[(mc.balance_pass==True)&mc.observation_gain.notna()].copy()
  if len(good)!=535:raise ValueError('expected 535 eligible contrasts')
  save('fig2b',good[['task','model','window_h','seed','combined_gain','observation_gain','n_pairs']],source=['exp2/matched_contrasts.csv.gz'],unit='eligible algorithm-window-seed configuration')
- keys=['task','model','window_h','seed']; orig=ex1g[keys+['state_representation','observation_gain']].rename(columns={'observation_gain':'original_gain'});match=good[keys+['observation_gain']].rename(columns={'observation_gain':'matched_gain'}); common=orig.merge(match,on=keys,validate='one_to_one');
+ keys=['task','model','window_h','seed']; fitcols=['fit_id_clinical_state','fit_id_observation','fit_id_clinical_state_treatment','fit_id_full_model']; orig=ex1g[keys+['state_representation','observation_gain']+fitcols].rename(columns={'observation_gain':'original_gain'});match=good[keys+['observation_gain']+fitcols].rename(columns={'observation_gain':'matched_gain'}); common=orig.merge(match,on=keys,validate='one_to_one',suffixes=('_original','_matched'));
+ for fit in fitcols:
+  if not (common[fit+'_original']==common[fit+'_matched']).all():raise ValueError(f'Fig2C fit identity mismatch: {fit}')
  if len(common)!=535:raise ValueError('matched original intersection')
  save('fig2c',common,source=['exp1/gain_metrics.csv.gz','exp2/matched_contrasts.csv.gz'],unit='common eligible configuration')
  sc=read('exp2','state_control_contrasts.csv.gz'); sm=read('exp2','state_control_metrics.csv.gz'); ss=read('exp2','state_control_summary.csv.gz'); unique(sc,keys,'state control'); save('fig2d',sc,source=['exp2/state_control_contrasts.csv.gz','exp2/state_control_metrics.csv.gz'],unit='paired seed');save('fig2d_formal_summary',ss,stats=True,source=['exp2/state_control_summary.csv.gz'],unit='five-seed formal mean')

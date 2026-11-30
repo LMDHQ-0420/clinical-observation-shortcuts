@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class FigureV3Tests(unittest.TestCase):
  def test_matched_pairs_and_absent_failures(self):
   b=pd.read_csv(ROOT/'outputs/exp2/matched_task_balance.csv.gz');c=pd.read_csv(ROOT/'outputs/figure_data/fig2c.csv.gz');d=pd.read_csv(ROOT/'outputs/figure_data/fig2b.csv.gz')
-  self.assertEqual((len(b),int(b.balance_pass.sum())),(125,107));self.assertEqual((len(c),len(d)),(535,535));self.assertFalse(c.duplicated(['task','model','window_h','seed']).any());self.assertTrue(c[['original_gain','matched_gain']].notna().all().all());self.assertEqual(625-len(d),90)
+  self.assertEqual((len(b),int(b.balance_pass.sum())),(125,107));self.assertEqual((len(c),len(d)),(535,535));self.assertFalse(c.duplicated(['task','model','window_h','seed']).any());self.assertTrue(c[['original_gain','matched_gain']].notna().all().all());self.assertEqual(625-len(d),90);self.assertTrue((c.fit_id_full_model_original==c.fit_id_full_model_matched).all());self.assertTrue((c.fit_id_clinical_state_treatment_original==c.fit_id_clinical_state_treatment_matched).all())
  def test_gain_additivity_and_calibration_sign(self):
   g=pd.read_csv(ROOT/'outputs/exp3/gain_components.csv.gz');self.assertLess(np.max(np.abs(g.combined_gain-g.treatment_gain-g.observation_gain)),1e-10)
   p=pd.read_csv(ROOT/'outputs/figure_statistics/calibration_contrasts.csv.gz');self.assertTrue(np.allclose(p.brier_error_increase,p.brier_full-p.brier_reference,equal_nan=True));self.assertTrue(np.allclose(p.observation_gain,p.auroc_full-p.auroc_reference,equal_nan=True))

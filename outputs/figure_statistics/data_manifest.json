@@ -113,7 +113,15 @@
       "seed",
       "state_representation",
       "original_gain",
-      "matched_gain"
+      "fit_id_clinical_state_original",
+      "fit_id_observation_original",
+      "fit_id_clinical_state_treatment_original",
+      "fit_id_full_model_original",
+      "matched_gain",
+      "fit_id_clinical_state_matched",
+      "fit_id_observation_matched",
+      "fit_id_clinical_state_treatment_matched",
+      "fit_id_full_model_matched"
     ],
     "source": [
       "exp1/gain_metrics.csv.gz",
