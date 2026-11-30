@@ -15,7 +15,7 @@ SOURCES={}; RECORDS={}
 def read(exp,name):
  p=OUT/exp/name; d=pd.read_csv(p); SOURCES[str(p.relative_to(ROOT))]=hashlib.sha256(p.read_bytes()).hexdigest(); return d
 def save(name,d,stats=False,source=None,unit=None):
- folder=STATS if stats else DATA; folder.mkdir(parents=True,exist_ok=True); p=folder/(name+'.csv.gz'); d.to_csv(p,index=False,compression='gzip'); RECORDS[name]={'file':str(p.relative_to(ROOT)),'rows':len(d),'columns':list(d.columns),'source':source or [],'unit':unit};return d
+ folder=STATS if stats else DATA; folder.mkdir(parents=True,exist_ok=True); p=folder/(name+'.csv.gz'); d.to_csv(p,index=False,compression={'method':'gzip','mtime':0}); RECORDS[name]={'file':str(p.relative_to(ROOT)),'rows':len(d),'columns':list(d.columns),'source':source or [],'unit':unit};return d
 def unique(d,keys,name):
  if d.duplicated(keys).any():raise ValueError(f'{name}: duplicate key {keys}')
 def finite(d,col):return d[pd.to_numeric(d[col],errors='coerce').notna()].copy()
