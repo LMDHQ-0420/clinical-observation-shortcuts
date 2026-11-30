@@ -1,13 +1,28 @@
-version: 1
+version: landmark-v3-20261129
 units: mm
-size_source: full-width 190 mm reference and approved two-by-two arrangement
+publication_override: null
+canvas_width_mm: 190
 rows:
+- id: fig1_row1
+  target_width: 190
+  target_height: 64
+  horizontal_gaps:
+  - 0
+  figures: &id001
+  - fig1a
+  - fig1b
+- id: fig1_row2
+  target_width: 190
+  target_height: 80
+  horizontal_gaps: []
+  figures: &id002
+  - fig1c
 - id: fig2_row1
   target_width: 190
   target_height: 86
   horizontal_gaps:
   - 0
-  figures:
+  figures: &id003
   - fig2a
   - fig2b
 - id: fig2_row2
@@ -15,99 +30,67 @@ rows:
   target_height: 86
   horizontal_gaps:
   - 0
-  figures:
+  figures: &id004
   - fig2c
   - fig2d
-canvas_width_mm: 190
-interpanel_gap_mm: 0
-panels:
-  fig1b:
-    width_mm: 110
-    height_mm: 64
-  fig1c:
-    width_mm: 190
-    height_mm: 80
-  fig2a:
-    width_mm: 90
-    height_mm: 86
-  fig2b:
-    width_mm: 100
-    height_mm: 86
-  fig2c:
-    width_mm: 100
-    height_mm: 86
-  fig2d:
-    width_mm: 90
-    height_mm: 86
-  fig3a:
-    width_mm: 106
-    height_mm: 58
-  fig3b:
-    width_mm: 84
-    height_mm: 58
-  fig3c:
-    width_mm: 190
-    height_mm: 80
-  fig4a:
-    width_mm: 102
-    height_mm: 86
-  fig4b:
-    width_mm: 88
-    height_mm: 86
-  fig4c:
-    width_mm: 190
-    height_mm: 72
-  fig5a:
-    width_mm: 84
-    height_mm: 84
-  fig5b:
-    width_mm: 190
-    height_mm: 82
-  fig5c:
-    width_mm: 106
-    height_mm: 84
+- id: fig3_row1
+  target_width: 190
+  target_height: 58
+  horizontal_gaps:
+  - 0
+  figures: &id005
+  - fig3a
+  - fig3b
+- id: fig3_row2
+  target_width: 190
+  target_height: 80
+  horizontal_gaps: []
+  figures: &id006
+  - fig3c
+- id: fig4_row1
+  target_width: 190
+  target_height: 82
+  horizontal_gaps:
+  - 0
+  figures: &id007
+  - fig4a
+  - fig4b
+- id: fig4_row2
+  target_width: 190
+  target_height: 72
+  horizontal_gaps: []
+  figures: &id008
+  - fig4c
+- id: fig5_row1
+  target_width: 190
+  target_height: 84
+  horizontal_gaps:
+  - 0
+  figures: &id009
+  - fig5a
+  - fig5b
+- id: fig5_row2
+  target_width: 190
+  target_height: 84
+  horizontal_gaps:
+  - 0
+  figures: &id010
+  - fig5c
+  - fig5d
 composition:
   fig1:
-  - - fig1b
-  - - fig1c
+  - *id001
+  - *id002
   fig2:
-  - - fig2a
-    - fig2b
-  - - fig2c
-    - fig2d
+  - *id003
+  - *id004
   fig3:
-  - - fig3a
-    - fig3b
-  - - fig3c
+  - *id005
+  - *id006
   fig4:
-  - - fig4a
-    - fig4b
-  - - fig4c
+  - *id007
+  - *id008
   fig5:
-  - - fig5a
-    - fig5c
-  - - fig5b
-row_width_checks_mm:
-  fig2_row1: 90 + 100 = 190
-  fig2_row2: 100 + 90 = 190
-  fig3_row1: 106 + 84 = 190
-  fig4_row1: 102 + 88 = 190
-  fig5_row1: 84 + 106 = 190
-  full_width_rows: '190'
-heatmap_panels: []
-legend_policy: all legends exported separately from data panels
-fig2_design:
-  row1:
-  - fig2a
-  - fig2b
-  row2:
-  - fig2c
-  - fig2d
-  data_sources:
-  - outputs/exp2/balance.csv
-  - outputs/exp2/results.csv.gz
-  - outputs/exp2/context.csv.gz
-  statistical_unit: model-window-seed configuration; matching balance uses window-seed
-    matching sets
-  size_source: user-approved 2x2 arrangement and 190 mm full-width reference
-  palette_exception: existing fig/style.py colors retained at user request
+  - *id009
+  - *id010
+note: 190 mm is the project working canvas, not a journal-mandated size

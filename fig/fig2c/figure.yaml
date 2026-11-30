@@ -1,16 +1,28 @@
-id: fig2c
-canvas: {width_mm: 100, height_mm: 86}
-formats: [pdf, svg, png]
-png_dpi: 500
-title: none
-panel_label: none
-kind: split half-violin
-data_source: outputs/exp2/results.csv.gz
-aggregation: 各任务×窗口的两半分别保留5模型×5种子共25个配置；内部十字纵线为四分位范围，横线为中位数，与Fig. 4A一致。
-x_axis: Window (h)
-y_axis: Residual ODI
-legend: Original Set versus Matched Set; separate frameless files
-style: Arial; existing fig/style.py palette at user request
+version: landmark-v3-20261129
+figure_id: fig2c
+purpose: Observation Gain
+expression: old fig2c split violin
+arrangement: bottom left
+data:
+  sources:
+  - outputs/figure_data/fig2c.csv.gz
+  filters: shared eligible matched configurations
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  aggregation: shared eligible configuration split violins, median and quartiles
+  statistical_unit: common eligible configuration
+layout:
+  units: mm
+  width: 100
+  height: 86
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
 exceptions:
-  - 用户明确要求延续项目现有图件的配色，因此使用 fig/style.py 的命名色，而非技能内置调色板。
-style_reference: Fig. 4A stacked layout, unoutlined violin fill and cross summary
+- Existing project palette and visual language explicitly requested by user

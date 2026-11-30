@@ -1,0 +1,25 @@
+version: landmark-v3-20261129
+figure_id: ext_calibration_58
+purpose: extension
+expression: extension
+arrangement: standalone full
+data:
+  sources:
+  - outputs/figure_data/ext_calibration_sensitivity_hospitals.csv.gz
+  - outputs/figure_statistics/calibration_contrast_summary.csv.gz
+  filters: Hospital Death, 24 h, source_calibrated, 58 stringent hospitals
+  join_keys: []
+  aggregation: same template as main analysis
+  statistical_unit: hospital five-seed mean
+layout:
+  units: mm
+  width: 100
+  height: 75
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: false
+exceptions:
+- Existing project palette and visual language explicitly requested by user

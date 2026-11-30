@@ -1,0 +1,27 @@
+{
+  "figure_id": "fig5d",
+  "generated_formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "dimensions_mm": {
+    "width": 98,
+    "height": 84
+  },
+  "png": {
+    "dpi": 500,
+    "width_px": 1929,
+    "height_px": 1653
+  },
+  "checks": {
+    "files": "pass",
+    "dimensions": "pass",
+    "font": "pass",
+    "color": "manual-pass",
+    "data_scope": "pass",
+    "visual_preview": "manual-pass",
+    "write_boundary": "pass"
+  },
+  "problems": []
+}

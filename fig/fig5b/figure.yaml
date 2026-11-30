@@ -1,23 +1,26 @@
-id: fig5b
-canvas:
-  width_mm: 190
-  height_mm: 82
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-faceted prediction-window boxplots with model medians
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 3、6、12、18和24小时五个预测时间窗；所有窗口分别绘制。
-y_axis: 内部ODI减去外部医院ODI；正值表示跨医院后出现收缩。各任务独立缩放。
-aggregation: 每个箱体只保留一个时间窗下5个模型×所有可估计医院×5个seed的结果，不跨时间窗平均或混合；箱体边缘是两个四分位数，贯穿箱体的黑线是中位数；五个彩色圆点是各模型在该窗口下跨医院和seed的中位数。
-caption_en: ODI Contraction = internal Raw ODI − external Raw ODI.
+version: landmark-v3-20261129
+figure_id: fig5b
+purpose: Brier Error Increase
+expression: old fig5c ridge
+arrangement: top right
+data:
+  sources:
+  - outputs/figure_data/fig5b.csv.gz
+  filters: same scope as Fig.5A
+  join_keys:
+  - model
+  - hospital_id
+  aggregation: 148 hospital five-seed means, ridge median and quartiles
+  statistical_unit: hospital five-seed mean
+layout:
+  units: mm
+  width: 98
+  height: 84
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

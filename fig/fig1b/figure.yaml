@@ -1,22 +1,29 @@
-id: fig1b
-canvas:
-  width_mm: 110
-  height_mm: 64
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: grouped feature-view AUROC violins
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 五个预测任务；每个任务内并列三种输入视野。
-y_axis: 原始AUROC，越高表示区分阳性与阴性患者的能力越强。
-aggregation: 每把小提琴保留5个模型×5个时间窗×5个seed的125个AUROC。时间窗和seed均不预先求平均；贯穿全宽的黑线是中位数，两条较细灰线分别是第25%和第75%分位。
+version: landmark-v3-20261129
+figure_id: fig1b
+purpose: AUROC
+expression: old fig1b full violin
+arrangement: top right
+data:
+  sources:
+  - outputs/figure_data/fig1b.csv.gz
+  filters: all formal eligible configurations
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  - predictor_set
+  aggregation: raw model-by-window-by-seed AUROC configuration distribution
+  statistical_unit: algorithm-window-seed configuration
+layout:
+  units: mm
+  width: 110
+  height: 64
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

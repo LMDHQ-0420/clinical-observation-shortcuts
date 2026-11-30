@@ -1,23 +1,32 @@
-id: fig4c
-canvas:
-  width_mm: 190
-  height_mm: 72
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-faceted prediction-window boxplots with model medians
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 3、6、12、18和24小时五个预测时间窗。
-y_axis: eICU年龄差减去MIMIC-IV年龄差；正值表示外部年龄梯度更大，负值表示更小。各任务独立缩放。
-aggregation: 每个箱体保留5个模型×5个seed的25个结果；箱体边缘是两个四分位数，贯穿箱体的黑线是中位数，五个彩色圆点分别是固定模型下5个seed的中位数。
-caption_en: Gap Change = external Age Gap − internal Age Gap; both Age Gaps use Raw ODI.
+version: landmark-v3-20261129
+figure_id: fig4c
+purpose: Age Gap Change = External Age Gap − Internal Age Gap
+expression: old fig4c window box and model dots
+arrangement: bottom full
+data:
+  sources:
+  - outputs/figure_data/fig4c.csv.gz
+  - outputs/figure_statistics/fig4c_formal_summary.csv.gz
+  filters: external_pooled, primary mortality tasks
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  - hospital_id
+  - environment
+  aggregation: algorithm-by-seed change box median/IQR/10–90%, algorithm dots five-seed
+    medians
+  statistical_unit: algorithm-window-seed change
+layout:
+  units: mm
+  width: 190
+  height: 72
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

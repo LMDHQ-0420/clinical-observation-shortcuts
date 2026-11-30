@@ -1,23 +1,30 @@
-id: fig4b
-canvas:
-  width_mm: 88
-  height_mm: 86
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-wise paired sina distributions
-legend: none
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: Age Gap＝>80岁组Raw ODI减去<45岁组Raw ODI；零表示两组没有差异。
-y_axis: 每个任务内有两行：上方MIMIC-IV、下方eICU。
-aggregation: 每行圆点云保留5个模型×5个时间窗×5个seed的125个年龄差，不先平均。圆点横向位置是实际年龄差，纵向抖动仅用于展示局部密度；灰线是四分位范围，黑线是中位数。
-caption_en: Age Gap = Raw ODI in the >80 group − Raw ODI in the <45 group.
+version: landmark-v3-20261129
+figure_id: fig4b
+purpose: Age Gap = Observation Gain(>80) − Observation Gain(<45)
+expression: old fig4b horizontal sina
+arrangement: top right
+data:
+  sources:
+  - outputs/figure_data/fig4b.csv.gz
+  filters: both young and old groups; same configurations across environments
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  - hospital_id
+  - environment
+  aggregation: paired configuration sina with median and IQR
+  statistical_unit: paired age-gap configuration
+layout:
+  units: mm
+  width: 88
+  height: 82
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

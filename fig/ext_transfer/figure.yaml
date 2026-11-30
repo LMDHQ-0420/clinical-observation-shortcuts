@@ -1,0 +1,27 @@
+version: landmark-v3-20261129
+figure_id: ext_transfer
+purpose: extension
+expression: extension
+arrangement: standalone full
+data:
+  sources:
+  - outputs/figure_data/ext_transfer.csv.gz
+  filters: external derived outcomes, exploratory
+  join_keys:
+  - task
+  - window_h
+  - hospital_id
+  aggregation: same template as main analysis
+  statistical_unit: hospital-window five-model mean
+layout:
+  units: mm
+  width: 190
+  height: 105
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: false
+exceptions:
+- Existing project palette and visual language explicitly requested by user

@@ -1,23 +1,29 @@
-id: fig5c
-canvas:
-  width_mm: 106
-  height_mm: 84
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-wise hospital reversal ridge distributions
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: Reversal Rate (%)，即一家医院中发生方向反转的模型—时间窗配置比例，范围0%到100%。
-y_axis: 五个预测任务；每条山脊是一项任务。
-aggregation: 先在固定任务—模型—时间窗—医院内对5个seed取平均，再判断外部ODI是否由正变负。山脊按医院汇总最多5个模型×5个时间窗的配置比例；模型圆点是该模型在全部可用医院×五个时间窗中的总体反转率，因此不再被限制在20%的倍数。
-caption_en: Reversal Rate (%) uses eligible configurations with positive internal Raw ODI and negative external Raw ODI.
+version: landmark-v3-20261129
+figure_id: fig5c
+purpose: Predicted Risk versus Observed Risk
+expression: new reliability line with existing style
+arrangement: bottom left
+data:
+  sources:
+  - outputs/figure_data/fig5c.csv.gz
+  - outputs/figure_statistics/calibration_curve_summary.csv.gz
+  filters: same scope as Fig.5A, fixed decile bins
+  join_keys:
+  - model
+  - seed
+  - predictor_set
+  aggregation: hospital-equal weighted decile bin rates per seed; descriptive five-seed
+    center
+  statistical_unit: equal-hospital seed-bin curve
+layout:
+  units: mm
+  width: 92
+  height: 84
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

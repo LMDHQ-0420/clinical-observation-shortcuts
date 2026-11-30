@@ -1,16 +1,29 @@
-id: fig2d
-canvas: {width_mm: 90, height_mm: 86}
-formats: [pdf, svg, png]
-png_dpi: 500
-title: none
-panel_label: none
-kind: horizontal boxplot
-data_source: outputs/exp2/context.csv.gz
-aggregation: 各任务×入院情境保留5模型×5窗口×5种子共125个配置；箱为四分位距，须为1.5倍四分位距内的值，外点单独显示。
-x_axis: Residual ODI; each outcome uses its own range
-y_axis: Admission Context
-legend: none
-style: Arial; existing fig/style.py palette at user request
+version: landmark-v3-20261129
+figure_id: fig2d
+purpose: Observation Gain before and after state enhancement
+expression: old fig2d horizontal points, now paired seeds
+arrangement: bottom right
+data:
+  sources:
+  - outputs/figure_data/fig2d.csv.gz
+  - outputs/figure_statistics/fig2d_formal_summary.csv.gz
+  filters: Hospital Death, 24 h, LR/LightGBM, seeds 42–46
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  aggregation: five real seed pairs and descriptive medians
+  statistical_unit: paired seed
+layout:
+  units: mm
+  width: 90
+  height: 86
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
 exceptions:
-  - 用户明确要求延续项目现有图件的配色，因此使用 fig/style.py 的命名色，而非技能内置调色板。
-style_reference: Fig. 1C box fill; 0.35 pt box edge at user request; Fig. 4A task-label style; additional spacing for per-row x ticks
+- Existing project palette and visual language explicitly requested by user

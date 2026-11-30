@@ -1,22 +1,28 @@
-id: fig3a
-canvas:
-  width_mm: 106
-  height_mm: 58
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-wise split violin comparison
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 五个预测任务；每个任务左半边为Raw ODI，右半边为Residual ODI。
-y_axis: ODI。零以上表示观察信息带来正向预测增量。
-aggregation: 每半把小提琴保留5个模型×5个时间窗×5个seed的125个结果。时间窗和seed均不预先求平均；十字纵线表示四分位范围，横线表示中位数。
+version: landmark-v3-20261129
+figure_id: fig3a
+purpose: Combined Gain and Observation Gain
+expression: old fig3a split violin
+arrangement: top left
+data:
+  sources:
+  - outputs/figure_data/fig3a.csv.gz
+  filters: all formal eligible configurations
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  aggregation: same configuration split violins, median and quartiles
+  statistical_unit: algorithm-window-seed configuration
+layout:
+  units: mm
+  width: 106
+  height: 58
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

@@ -1,22 +1,30 @@
-id: fig4a
-canvas:
-  width_mm: 102
-  height_mm: 86
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: stacked age-stratified split violins
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 四个年龄组：<45、45–64、65–80和>80岁。
-y_axis: Raw ODI；五行分别是五个预测任务，每行独立缩放纵轴。
-aggregation: 每个半小提琴保留5个模型×5个时间窗×5个seed的125个结果。时间窗和seed均不预先求平均；左半边来自MIMIC，右半边来自eICU。十字纵线表示四分位范围，横线表示中位数。
+version: landmark-v3-20261129
+figure_id: fig4a
+purpose: Observation Gain
+expression: old fig4a split violin
+arrangement: top left
+data:
+  sources:
+  - outputs/figure_data/fig4a.csv.gz
+  filters: internal and external_pooled with common eligible configurations; primary
+    mortality tasks
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  - environment
+  aggregation: paired eligible configuration split violins by age and environment
+  statistical_unit: common eligible configuration by age
+layout:
+  units: mm
+  width: 102
+  height: 82
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

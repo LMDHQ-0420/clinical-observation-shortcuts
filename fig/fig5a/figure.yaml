@@ -1,22 +1,27 @@
-id: fig5a
-canvas:
-  width_mm: 84
-  height_mm: 84
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-wise internal-external split violins
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 五个预测任务；每组左半边是MIMIC-IV，右半边是eICU医院中位数。
-y_axis: Raw ODI。
-aggregation: MIMIC-IV侧在固定任务—模型—窗口—seed内对重复医院行取均值，eICU侧在同一配置内取医院中位数；每半把最终保留5个模型×5个时间窗×5个seed的125个配置值。十字纵线表示四分位范围，横线表示中位数。
+version: landmark-v3-20261129
+figure_id: fig5a
+purpose: Brier Error Increase = Brier(Full Model) − Brier(Clinical State + Treatment)
+expression: old fig5a horizontal point and interval
+arrangement: top left
+data:
+  sources:
+  - outputs/figure_data/fig5a_internal.csv.gz
+  - outputs/figure_data/fig5a_external.csv.gz
+  - outputs/figure_statistics/calibration_contrast_summary.csv.gz
+  filters: Hospital Death, 24 h, LR/LightGBM, source_calibrated; 148 eligible hospitals
+  join_keys: []
+  aggregation: internal five seeds and mean; external equal-hospital mean and 5000
+    hospital-bootstrap 95% CI
+  statistical_unit: source test seed
+layout:
+  units: mm
+  width: 92
+  height: 84
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

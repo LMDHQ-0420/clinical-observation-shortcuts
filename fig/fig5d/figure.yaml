@@ -1,0 +1,27 @@
+version: landmark-v3-20261129
+figure_id: fig5d
+purpose: Observation Gain versus Brier Error Increase
+expression: new ordinary scatter with existing style
+arrangement: bottom right
+data:
+  sources:
+  - outputs/figure_data/fig5d.csv.gz
+  filters: same scope as Fig.5A, each hospital five-seed mean
+  join_keys:
+  - model
+  - hospital_id
+  aggregation: each hospital one point after five-seed mean of paired AUROC and Brier
+    differences
+  statistical_unit: hospital five-seed paired differences
+layout:
+  units: mm
+  width: 98
+  height: 84
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: false
+exceptions:
+- Existing project palette and visual language explicitly requested by user

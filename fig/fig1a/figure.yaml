@@ -1,0 +1,23 @@
+version: landmark-v3-20261129
+figure_id: fig1a
+purpose: concept only
+expression: new editable concept in existing palette
+arrangement: top left
+data:
+  sources: []
+  filters: schematic
+  join_keys: []
+  aggregation: same template as main analysis
+  statistical_unit: schematic
+layout:
+  units: mm
+  width: 80
+  height: 64
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: false
+exceptions:
+- Existing project palette and visual language explicitly requested by user

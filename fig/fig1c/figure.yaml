@@ -1,22 +1,29 @@
-id: fig1c
-canvas:
-  width_mm: 190
-  height_mm: 80
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-faceted model boxplots with prediction-window medians
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 五种表格模型：LR、RF、XGBoost、LightGBM和MLP。
-y_axis: Raw ODI（原始ODI），即加入观察信息后AUROC增加了多少。五个任务各自使用独立纵轴范围。
-aggregation: 箱体保留5个时间窗×5个seed的25个原始ODI，不先平均；每个彩色圆点是相应时间窗5个seed的中位数。
+version: landmark-v3-20261129
+figure_id: fig1c
+purpose: Observation Gain = AUROC(Full Model) − AUROC(Clinical State + Treatment)
+expression: old fig1c task box and window dots
+arrangement: bottom full
+data:
+  sources:
+  - outputs/figure_data/fig1c.csv.gz
+  filters: all formal eligible configurations
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  aggregation: box IQR, median, 10–90% whisker across 25 configurations; window dots
+    are five-seed medians
+  statistical_unit: algorithm-window-seed configuration
+layout:
+  units: mm
+  width: 190
+  height: 80
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

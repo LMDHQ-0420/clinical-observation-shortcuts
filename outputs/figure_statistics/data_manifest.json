@@ -1,0 +1,684 @@
+{
+  "fig1b": {
+    "file": "outputs/figure_data/fig1b.csv.gz",
+    "rows": 2500,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "state_representation",
+      "predictor_set",
+      "auroc",
+      "evaluable"
+    ],
+    "source": [
+      "exp1/model_metrics.csv.gz"
+    ],
+    "unit": "algorithm-window-seed configuration"
+  },
+  "fig1c": {
+    "file": "outputs/figure_data/fig1c.csv.gz",
+    "rows": 625,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "state_representation",
+      "observation_gain",
+      "evaluable"
+    ],
+    "source": [
+      "exp1/gain_metrics.csv.gz"
+    ],
+    "unit": "algorithm-window-seed configuration"
+  },
+  "fig2a": {
+    "file": "outputs/figure_data/fig2a.csv.gz",
+    "rows": 30,
+    "columns": [
+      "covariate",
+      "stage",
+      "median_abs_smd",
+      "min_abs_smd",
+      "max_abs_smd",
+      "n_valid",
+      "n_groups",
+      "n_unassessable"
+    ],
+    "source": [
+      "exp2/matched_task_balance.csv.gz",
+      "exp2/matched_task_balance_covariates.csv.gz"
+    ],
+    "unit": "task-window-seed matching group"
+  },
+  "fig2a_groups": {
+    "file": "outputs/figure_statistics/fig2a_groups.csv.gz",
+    "rows": 125,
+    "columns": [
+      "task",
+      "window_h",
+      "seed",
+      "matching_rule_id",
+      "n_test",
+      "n_test_label_known",
+      "n_base_pairs",
+      "n_label_retained_base_pairs",
+      "n_final_pairs",
+      "n_base_matched",
+      "n_final_matched",
+      "n_positive_final",
+      "n_negative_final",
+      "label_retention_fraction",
+      "final_to_base_pair_ratio",
+      "rematched_after_label_filter",
+      "max_abs_smd_final",
+      "n_unassessable_smd_final",
+      "balance_pass",
+      "evaluable",
+      "unevaluable_reason",
+      "balance_threshold",
+      "minimum_pairs"
+    ],
+    "source": [
+      "exp2/matched_task_balance.csv.gz"
+    ],
+    "unit": "matching group"
+  },
+  "fig2b": {
+    "file": "outputs/figure_data/fig2b.csv.gz",
+    "rows": 535,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "combined_gain",
+      "observation_gain",
+      "n_pairs"
+    ],
+    "source": [
+      "exp2/matched_contrasts.csv.gz"
+    ],
+    "unit": "eligible algorithm-window-seed configuration"
+  },
+  "fig2c": {
+    "file": "outputs/figure_data/fig2c.csv.gz",
+    "rows": 535,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "state_representation",
+      "original_gain",
+      "matched_gain"
+    ],
+    "source": [
+      "exp1/gain_metrics.csv.gz",
+      "exp2/matched_contrasts.csv.gz"
+    ],
+    "unit": "common eligible configuration"
+  },
+  "fig2d": {
+    "file": "outputs/figure_data/fig2d.csv.gz",
+    "rows": 10,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "cohort_id",
+      "split_id",
+      "endpoint_version",
+      "evaluation_id",
+      "n",
+      "n_positive",
+      "n_negative",
+      "bootstrap_unit",
+      "bootstrap_seed",
+      "bootstrap_requested",
+      "bootstrap_valid",
+      "baseline_reference_auroc_change",
+      "baseline_full_auroc_change",
+      "observation_gain_before",
+      "observation_gain_after",
+      "observation_gain_change",
+      "baseline_reference_auroc_change_ci_low",
+      "baseline_full_auroc_change_ci_low",
+      "observation_gain_before_ci_low",
+      "observation_gain_after_ci_low",
+      "observation_gain_change_ci_low",
+      "baseline_reference_auroc_change_ci_high",
+      "baseline_full_auroc_change_ci_high",
+      "observation_gain_before_ci_high",
+      "observation_gain_after_ci_high",
+      "observation_gain_change_ci_high"
+    ],
+    "source": [
+      "exp2/state_control_contrasts.csv.gz",
+      "exp2/state_control_metrics.csv.gz"
+    ],
+    "unit": "paired seed"
+  },
+  "fig2d_formal_summary": {
+    "file": "outputs/figure_statistics/fig2d_formal_summary.csv.gz",
+    "rows": 2,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "n_seeds",
+      "baseline_reference_auroc_change",
+      "baseline_full_auroc_change",
+      "observation_gain_before",
+      "observation_gain_after",
+      "observation_gain_change",
+      "complete_config"
+    ],
+    "source": [
+      "exp2/state_control_summary.csv.gz"
+    ],
+    "unit": "five-seed formal mean"
+  },
+  "ext_context": {
+    "file": "outputs/figure_data/ext_context.csv.gz",
+    "rows": 2500,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "admission_source",
+      "n",
+      "n_positive",
+      "n_negative",
+      "evaluable",
+      "unevaluable_reason",
+      "observation_gain",
+      "treatment_gain",
+      "combined_gain",
+      "brier_improvement"
+    ],
+    "source": [
+      "exp2/context_metrics.csv.gz"
+    ],
+    "unit": "context-by-configuration"
+  },
+  "fig3a": {
+    "file": "outputs/figure_data/fig3a.csv.gz",
+    "rows": 625,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "combined_gain",
+      "observation_gain"
+    ],
+    "source": [
+      "exp3/gain_components.csv.gz"
+    ],
+    "unit": "algorithm-window-seed configuration"
+  },
+  "fig3b": {
+    "file": "outputs/figure_data/fig3b.csv.gz",
+    "rows": 625,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "treatment_gain"
+    ],
+    "source": [
+      "exp3/gain_components.csv.gz"
+    ],
+    "unit": "algorithm-window-seed configuration"
+  },
+  "fig3c_model_hospital": {
+    "file": "outputs/figure_statistics/fig3c_model_hospital.csv.gz",
+    "rows": 16380,
+    "columns": [
+      "task",
+      "hospital_id",
+      "window_h",
+      "model",
+      "gain_change",
+      "n_seeds",
+      "n_models"
+    ],
+    "source": [
+      "exp3/transfer_components.csv.gz"
+    ],
+    "unit": "hospital-model-window five-seed mean"
+  },
+  "fig3c": {
+    "file": "outputs/figure_data/fig3c.csv.gz",
+    "rows": 1524,
+    "columns": [
+      "task",
+      "hospital_id",
+      "window_h",
+      "gain_change",
+      "n_models"
+    ],
+    "source": [
+      "exp3/transfer_components.csv.gz",
+      "exp3/transfer_summary.csv.gz"
+    ],
+    "unit": "hospital-window five-model mean"
+  },
+  "ext_transfer": {
+    "file": "outputs/figure_data/ext_transfer.csv.gz",
+    "rows": 1752,
+    "columns": [
+      "task",
+      "hospital_id",
+      "window_h",
+      "gain_change",
+      "n_models"
+    ],
+    "source": [
+      "exp3/transfer_components.csv.gz"
+    ],
+    "unit": "hospital-window five-model mean"
+  },
+  "fig3c_formal_summary": {
+    "file": "outputs/figure_statistics/fig3c_formal_summary.csv.gz",
+    "rows": 5,
+    "columns": [
+      "analysis_id",
+      "task",
+      "observation_external_minus_internal",
+      "treatment_external_minus_internal",
+      "combined_external_minus_internal",
+      "n_hospitals",
+      "n_configs",
+      "bootstrap_unit",
+      "bootstrap_seed",
+      "bootstrap_requested",
+      "bootstrap_valid",
+      "observation_external_minus_internal_ci_low",
+      "observation_external_minus_internal_ci_high",
+      "treatment_external_minus_internal_ci_low",
+      "treatment_external_minus_internal_ci_high",
+      "combined_external_minus_internal_ci_low",
+      "combined_external_minus_internal_ci_high"
+    ],
+    "source": [
+      "exp3/transfer_summary.csv.gz"
+    ],
+    "unit": "formal hospital-weighted task summary"
+  },
+  "fig4a": {
+    "file": "outputs/figure_data/fig4a.csv.gz",
+    "rows": 2000,
+    "columns": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "environment",
+      "age_group",
+      "observation_gain",
+      "n"
+    ],
+    "source": [
+      "exp4/age_metrics.csv.gz",
+      "exp4/age_eligibility.csv"
+    ],
+    "unit": "common eligible configuration by age"
+  },
+  "fig4b": {
+    "file": "outputs/figure_data/fig4b.csv.gz",
+    "rows": 500,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "environment",
+      "hospital_id",
+      "evaluation_id",
+      "cohort_id",
+      "fit_id_full_model",
+      "fit_id_clinical_state_treatment",
+      "age_gap_observation_gain",
+      "n_young",
+      "n_old",
+      "positive_young",
+      "positive_old",
+      "bootstrap_unit",
+      "bootstrap_requested",
+      "bootstrap_valid",
+      "age_gap_observation_gain_ci_low",
+      "age_gap_observation_gain_ci_high",
+      "n_env"
+    ],
+    "source": [
+      "exp4/age_contrasts.csv.gz"
+    ],
+    "unit": "paired age-gap configuration"
+  },
+  "fig4c": {
+    "file": "outputs/figure_data/fig4c.csv.gz",
+    "rows": 250,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "environment",
+      "hospital_id",
+      "evaluation_id",
+      "cohort_id",
+      "fit_id_full_model",
+      "fit_id_clinical_state_treatment",
+      "age_gap_observation_gain",
+      "n_young",
+      "n_old",
+      "positive_young",
+      "positive_old",
+      "bootstrap_unit",
+      "bootstrap_requested",
+      "bootstrap_valid",
+      "age_gap_observation_gain_ci_low",
+      "age_gap_observation_gain_ci_high",
+      "internal_age_gap",
+      "age_gap_transfer_change",
+      "age_gap_transfer_change_ci_low",
+      "age_gap_transfer_change_ci_high"
+    ],
+    "source": [
+      "exp4/age_transfer_contrasts.csv.gz",
+      "exp4/age_transfer_summary.csv.gz"
+    ],
+    "unit": "algorithm-window-seed change"
+  },
+  "ext_age": {
+    "file": "outputs/figure_data/ext_age.csv.gz",
+    "rows": 24225,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "environment",
+      "hospital_id",
+      "evaluation_id",
+      "cohort_id",
+      "fit_id_full_model",
+      "fit_id_clinical_state_treatment",
+      "age_gap_observation_gain",
+      "n_young",
+      "n_old",
+      "positive_young",
+      "positive_old",
+      "bootstrap_unit",
+      "bootstrap_requested",
+      "bootstrap_valid",
+      "age_gap_observation_gain_ci_low",
+      "age_gap_observation_gain_ci_high",
+      "internal_age_gap",
+      "age_gap_transfer_change",
+      "age_gap_transfer_change_ci_low",
+      "age_gap_transfer_change_ci_high"
+    ],
+    "source": [
+      "exp4/age_transfer_contrasts.csv.gz"
+    ],
+    "unit": "hospital algorithm-window-seed change"
+  },
+  "fig4c_formal_summary": {
+    "file": "outputs/figure_statistics/fig4c_formal_summary.csv.gz",
+    "rows": 6810,
+    "columns": [
+      "analysis_id",
+      "task",
+      "model",
+      "window_h",
+      "environment",
+      "hospital_id",
+      "n_seeds",
+      "age_gap_transfer_change",
+      "complete_config"
+    ],
+    "source": [
+      "exp4/age_transfer_summary.csv.gz"
+    ],
+    "unit": "five-seed summary"
+  },
+  "calibration_contrasts": {
+    "file": "outputs/figure_statistics/calibration_contrasts.csv.gz",
+    "rows": 6270,
+    "columns": [
+      "dataset",
+      "scope",
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "hospital_id",
+      "variant",
+      "n_reference",
+      "n_positive_reference",
+      "n_negative_reference",
+      "auroc_reference",
+      "brier_reference",
+      "evaluable_reference",
+      "fit_id_reference",
+      "calibration_id_reference",
+      "n_full",
+      "n_positive_full",
+      "n_negative_full",
+      "auroc_full",
+      "brier_full",
+      "evaluable_full",
+      "fit_id_full",
+      "calibration_id_full",
+      "observation_gain",
+      "brier_error_increase"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz"
+    ],
+    "unit": "paired domain/hospital seed probability version"
+  },
+  "fig5b": {
+    "file": "outputs/figure_data/fig5b.csv.gz",
+    "rows": 296,
+    "columns": [
+      "model",
+      "hospital_id",
+      "n_seeds",
+      "brier_error_increase",
+      "observation_gain",
+      "eligible",
+      "sensitivity_eligible"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz",
+      "exp5/hospital_eligibility.csv"
+    ],
+    "unit": "hospital five-seed mean"
+  },
+  "fig5d": {
+    "file": "outputs/figure_data/fig5d.csv.gz",
+    "rows": 296,
+    "columns": [
+      "model",
+      "hospital_id",
+      "n_seeds",
+      "brier_error_increase",
+      "observation_gain",
+      "eligible",
+      "sensitivity_eligible"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz",
+      "exp5/hospital_eligibility.csv"
+    ],
+    "unit": "hospital five-seed paired differences"
+  },
+  "ext_calibration_sensitivity_hospitals": {
+    "file": "outputs/figure_data/ext_calibration_sensitivity_hospitals.csv.gz",
+    "rows": 116,
+    "columns": [
+      "model",
+      "hospital_id",
+      "n_seeds",
+      "brier_error_increase",
+      "observation_gain",
+      "eligible",
+      "sensitivity_eligible"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz",
+      "exp5/hospital_eligibility.csv"
+    ],
+    "unit": "hospital five-seed mean"
+  },
+  "calibration_contrast_summary": {
+    "file": "outputs/figure_statistics/calibration_contrast_summary.csv.gz",
+    "rows": 4,
+    "columns": [
+      "scope",
+      "model",
+      "variant",
+      "bootstrap_seed",
+      "bootstrap_requested",
+      "bootstrap_unit",
+      "direction",
+      "mean",
+      "ci_low",
+      "ci_high",
+      "n_hospitals",
+      "bootstrap_valid"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz",
+      "exp5/hospital_eligibility.csv"
+    ],
+    "unit": "equal-hospital paired bootstrap"
+  },
+  "fig5a_internal": {
+    "file": "outputs/figure_data/fig5a_internal.csv.gz",
+    "rows": 10,
+    "columns": [
+      "model",
+      "seed",
+      "observation_gain",
+      "brier_error_increase",
+      "environment"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz"
+    ],
+    "unit": "source test seed"
+  },
+  "fig5a_external": {
+    "file": "outputs/figure_data/fig5a_external.csv.gz",
+    "rows": 2,
+    "columns": [
+      "model",
+      "brier_error_increase",
+      "ci_low",
+      "ci_high",
+      "n_hospitals",
+      "environment"
+    ],
+    "source": [
+      "exp5/calibration_metrics.csv.gz",
+      "exp5/hospital_eligibility.csv"
+    ],
+    "unit": "equal-hospital mean and bootstrap CI"
+  },
+  "fig5c": {
+    "file": "outputs/figure_data/fig5c.csv.gz",
+    "rows": 200,
+    "columns": [
+      "model",
+      "seed",
+      "predictor_set",
+      "bin_index",
+      "weighted_pred",
+      "weighted_obs",
+      "weight",
+      "n_hospitals",
+      "n_patients",
+      "predicted_risk",
+      "observed_risk"
+    ],
+    "source": [
+      "exp5/calibration_bins.csv.gz",
+      "exp5/calibration_metrics.csv.gz",
+      "exp5/hospital_eligibility.csv"
+    ],
+    "unit": "equal-hospital seed-bin curve"
+  },
+  "calibration_curve_summary": {
+    "file": "outputs/figure_statistics/calibration_curve_summary.csv.gz",
+    "rows": 40,
+    "columns": [
+      "model",
+      "predictor_set",
+      "bin_index",
+      "predicted_risk",
+      "observed_risk",
+      "n_seeds",
+      "n_hospitals_min"
+    ],
+    "source": [
+      "exp5/calibration_bins.csv.gz",
+      "exp5/calibration_metrics.csv.gz"
+    ],
+    "unit": "descriptive five-seed center"
+  },
+  "ext_reversal": {
+    "file": "outputs/figure_data/ext_reversal.csv.gz",
+    "rows": 713,
+    "columns": [
+      "analysis_id",
+      "task",
+      "hospital_id",
+      "n_configs",
+      "n_reversed",
+      "reversal_fraction",
+      "unevaluable_reason"
+    ],
+    "source": [
+      "exp5/hospital_reversal.csv.gz"
+    ],
+    "unit": "hospital configuration reversal fraction"
+  },
+  "panel_descriptive_statistics": {
+    "file": "outputs/figure_statistics/panel_descriptive_statistics.csv.gz",
+    "rows": 565,
+    "columns": [
+      "panel",
+      "metric",
+      "group",
+      "n",
+      "minimum",
+      "p10",
+      "q1",
+      "median",
+      "q3",
+      "p90",
+      "maximum",
+      "mean"
+    ],
+    "source": [
+      "prepared panel data"
+    ],
+    "unit": "displayed configuration or hospital distribution"
+  }
+}

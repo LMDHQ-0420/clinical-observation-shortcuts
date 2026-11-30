@@ -1,0 +1,30 @@
+version: landmark-v3-20261129
+figure_id: ext_age
+purpose: extension
+expression: extension
+arrangement: standalone full
+data:
+  sources:
+  - outputs/figure_data/ext_age.csv.gz
+  filters: external_hospital derived outcomes, exploratory
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  - hospital_id
+  - environment
+  aggregation: same template as main analysis
+  statistical_unit: hospital algorithm-window-seed change
+layout:
+  units: mm
+  width: 190
+  height: 100
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: false
+exceptions:
+- Existing project palette and visual language explicitly requested by user

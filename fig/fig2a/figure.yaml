@@ -1,22 +1,26 @@
-id: fig2a
-canvas: {width_mm: 90, height_mm: 86}
-formats: [pdf, svg, png]
-png_dpi: 500
-title: none
-panel_label: none
-kind: grouped horizontal bars
-data_source: outputs/exp2/balance.csv
-aggregation: 对25个窗口×种子匹配集合的每项协变量，分别计算匹配前后绝对SMD的中位数。
-x_axis: Absolute SMD
-y_axis: 截点前临床状态协变量及其测量指示
-reference_line: Absolute SMD = 0.1
-legend: separate frameless files
-style: Arial; existing fig/style.py palette at user request
+version: landmark-v3-20261129
+figure_id: fig2a
+purpose: absolute standardized mean difference
+expression: old fig2a horizontal paired bars
+arrangement: top left
+data:
+  sources:
+  - outputs/figure_data/fig2a.csv.gz
+  - outputs/figure_statistics/fig2a_groups.csv.gz
+  filters: all formal eligible configurations
+  join_keys: []
+  aggregation: median and observed minimum–maximum absolute SMD per covariate and
+    stage across 125 groups
+  statistical_unit: task-window-seed matching group
+layout:
+  units: mm
+  width: 90
+  height: 86
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
 exceptions:
-  - 用户明确要求延续项目现有图件的配色，因此使用 fig/style.py 的命名色，而非技能内置调色板。
-style_reference: Shared font/axis style; paired bars using the existing blue/orange palette
-semantic_colors:
-  Before Matching: blue
-  After Matching: orange
-color_treatment: existing palette colors at full strength, no added lightening
-bar_style: adjacent paired bars with no gap and no outline
+- Existing project palette and visual language explicitly requested by user

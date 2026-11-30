@@ -1,23 +1,28 @@
-id: fig3b
-canvas:
-  width_mm: 84
-  height_mm: 58
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-wise AUROC-change sina distributions
-legend: none
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: Reference Gain，即AUROC(Clinical State And Treatment Model)−AUROC(Clinical State Model)。
-y_axis: 五个预测任务；每行密度抖动圆点对应一项任务，纵向抖动没有数值含义。
-aggregation: 每行保留5个模型×5个时间窗×5个seed的125个结果，不先平均。每个圆点是一个配置结果；灰色横线表示四分位范围，黑色竖线表示中位数。
-caption_en: Reference Gain = AUROC(Clinical State And Treatment Model) − AUROC(Clinical State Model).
+version: landmark-v3-20261129
+figure_id: fig3b
+purpose: Treatment Gain
+expression: old fig3b horizontal sina
+arrangement: top right
+data:
+  sources:
+  - outputs/figure_data/fig3b.csv.gz
+  filters: all formal eligible configurations
+  join_keys:
+  - task
+  - model
+  - window_h
+  - seed
+  aggregation: configuration sina with median and IQR
+  statistical_unit: algorithm-window-seed configuration
+layout:
+  units: mm
+  width: 84
+  height: 58
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

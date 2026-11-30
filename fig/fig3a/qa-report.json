@@ -1,0 +1,27 @@
+{
+  "figure_id": "fig3a",
+  "generated_formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "dimensions_mm": {
+    "width": 106,
+    "height": 58
+  },
+  "png": {
+    "dpi": 500,
+    "width_px": 2086,
+    "height_px": 1141
+  },
+  "checks": {
+    "files": "pass",
+    "dimensions": "pass",
+    "font": "pass",
+    "color": "manual-pass",
+    "data_scope": "pass",
+    "visual_preview": "manual-pass",
+    "write_boundary": "pass"
+  },
+  "problems": []
+}

@@ -1,31 +1,10 @@
-"""Render the available tracked panels and their separate legends."""
-
-from pathlib import Path
-
-import matplotlib.pyplot as plt
-import yaml
-
-from figures import BUILDERS, LEGEND_SPECS
-from style import export, legend_figure
-
-ROOT = Path(__file__).resolve().parent
-
+#!/usr/bin/env python3
+"""Render all standalone v3 panels, legends, extensions, and vector composites."""
+from v3_figures import SIZES, COMPOSITION, render_panel, render_composite
 
 def main():
-    for panel, builder in BUILDERS.items():
-        outdir = ROOT / panel
-        if not outdir.is_dir():
-            continue
-        spec = yaml.safe_load((outdir / "figure.yaml").read_text())
-        print(f"render {panel}", flush=True)
-        export(builder(), outdir, panel, dpi=spec["png_dpi"])
-        if panel in LEGEND_SPECS:
-            legend = LEGEND_SPECS[panel]
-            export(legend_figure(legend["handles"], legend["width"],
-                                 legend["height"], legend["ncol"]),
-                   outdir, f"{panel}-legend", dpi=spec["png_dpi"])
-        plt.close("all")
-
-
-if __name__ == "__main__":
-    main()
+    for name in SIZES:
+        print('render',name,flush=True); render_panel(name)
+    for name in COMPOSITION:
+        print('assemble',name,flush=True); render_composite(name)
+if __name__=='__main__': main()

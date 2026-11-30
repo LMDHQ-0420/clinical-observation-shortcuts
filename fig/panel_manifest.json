@@ -1,0 +1,737 @@
+[
+  {
+    "figure_id": "fig1",
+    "final_panel_letter": "A",
+    "panel_id": "fig1a",
+    "final_position": "top left",
+    "source_style_panel": "new editable concept in existing palette",
+    "plot_script": "fig/fig1a/plot_fig1a.py",
+    "data_files": [],
+    "filters": "schematic",
+    "join_keys": [],
+    "aggregation": "same template as main analysis",
+    "statistical_unit": "schematic",
+    "metric_definition": "concept only",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 0,
+    "n_seeds": null,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig1a/fig1a.pdf",
+      "fig/fig1a/fig1a.svg",
+      "fig/fig1a/fig1a.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig1",
+    "final_panel_letter": "B",
+    "panel_id": "fig1b",
+    "final_position": "top right",
+    "source_style_panel": "old fig1b full violin",
+    "plot_script": "fig/fig1b/plot_fig1b.py",
+    "data_files": [
+      "outputs/figure_data/fig1b.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "predictor_set"
+    ],
+    "aggregation": "raw model-by-window-by-seed AUROC configuration distribution",
+    "statistical_unit": "algorithm-window-seed configuration",
+    "metric_definition": "AUROC",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 625,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig1b/fig1b.pdf",
+      "fig/fig1b/fig1b.svg",
+      "fig/fig1b/fig1b.png",
+      "fig/fig1b/fig1b-legend.pdf",
+      "fig/fig1b/fig1b-legend.svg",
+      "fig/fig1b/fig1b-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig1",
+    "final_panel_letter": "C",
+    "panel_id": "fig1c",
+    "final_position": "bottom full",
+    "source_style_panel": "old fig1c task box and window dots",
+    "plot_script": "fig/fig1c/plot_fig1c.py",
+    "data_files": [
+      "outputs/figure_data/fig1c.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "box IQR, median, 10–90% whisker across 25 configurations; window dots are five-seed medians",
+    "statistical_unit": "algorithm-window-seed configuration",
+    "metric_definition": "Observation Gain = AUROC(Full Model) − AUROC(Clinical State + Treatment)",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 625,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig1c/fig1c.pdf",
+      "fig/fig1c/fig1c.svg",
+      "fig/fig1c/fig1c.png",
+      "fig/fig1c/fig1c-legend.pdf",
+      "fig/fig1c/fig1c-legend.svg",
+      "fig/fig1c/fig1c-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig2",
+    "final_panel_letter": "A",
+    "panel_id": "fig2a",
+    "final_position": "top left",
+    "source_style_panel": "old fig2a horizontal paired bars",
+    "plot_script": "fig/fig2a/plot_fig2a.py",
+    "data_files": [
+      "outputs/figure_data/fig2a.csv.gz",
+      "outputs/figure_statistics/fig2a_groups.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [],
+    "aggregation": "median and observed minimum–maximum absolute SMD per covariate and stage across 125 groups",
+    "statistical_unit": "task-window-seed matching group",
+    "metric_definition": "absolute standardized mean difference",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 125,
+    "n_seeds": null,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig2a/fig2a.pdf",
+      "fig/fig2a/fig2a.svg",
+      "fig/fig2a/fig2a.png",
+      "fig/fig2a/fig2a-legend.pdf",
+      "fig/fig2a/fig2a-legend.svg",
+      "fig/fig2a/fig2a-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig2",
+    "final_panel_letter": "B",
+    "panel_id": "fig2b",
+    "final_position": "top right",
+    "source_style_panel": "old fig2b window bars",
+    "plot_script": "fig/fig2b/plot_fig2b.py",
+    "data_files": [
+      "outputs/figure_data/fig2b.csv.gz"
+    ],
+    "filters": "balance_pass=true and evaluable",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "eligible configuration median bars and 10–90% whiskers",
+    "statistical_unit": "eligible algorithm-window-seed configuration",
+    "metric_definition": "Combined Gain and Observation Gain",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 535,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig2b/fig2b.pdf",
+      "fig/fig2b/fig2b.svg",
+      "fig/fig2b/fig2b.png",
+      "fig/fig2b/fig2b-legend.pdf",
+      "fig/fig2b/fig2b-legend.svg",
+      "fig/fig2b/fig2b-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig2",
+    "final_panel_letter": "C",
+    "panel_id": "fig2c",
+    "final_position": "bottom left",
+    "source_style_panel": "old fig2c split violin",
+    "plot_script": "fig/fig2c/plot_fig2c.py",
+    "data_files": [
+      "outputs/figure_data/fig2c.csv.gz"
+    ],
+    "filters": "shared eligible matched configurations",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "shared eligible configuration split violins, median and quartiles",
+    "statistical_unit": "common eligible configuration",
+    "metric_definition": "Observation Gain",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 535,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig2c/fig2c.pdf",
+      "fig/fig2c/fig2c.svg",
+      "fig/fig2c/fig2c.png",
+      "fig/fig2c/fig2c-legend.pdf",
+      "fig/fig2c/fig2c-legend.svg",
+      "fig/fig2c/fig2c-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig2",
+    "final_panel_letter": "D",
+    "panel_id": "fig2d",
+    "final_position": "bottom right",
+    "source_style_panel": "old fig2d horizontal points, now paired seeds",
+    "plot_script": "fig/fig2d/plot_fig2d.py",
+    "data_files": [
+      "outputs/figure_data/fig2d.csv.gz",
+      "outputs/figure_statistics/fig2d_formal_summary.csv.gz"
+    ],
+    "filters": "Hospital Death, 24 h, LR/LightGBM, seeds 42–46",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "five real seed pairs and descriptive medians",
+    "statistical_unit": "paired seed",
+    "metric_definition": "Observation Gain before and after state enhancement",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 10,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig2d/fig2d.pdf",
+      "fig/fig2d/fig2d.svg",
+      "fig/fig2d/fig2d.png",
+      "fig/fig2d/fig2d-legend.pdf",
+      "fig/fig2d/fig2d-legend.svg",
+      "fig/fig2d/fig2d-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig3",
+    "final_panel_letter": "A",
+    "panel_id": "fig3a",
+    "final_position": "top left",
+    "source_style_panel": "old fig3a split violin",
+    "plot_script": "fig/fig3a/plot_fig3a.py",
+    "data_files": [
+      "outputs/figure_data/fig3a.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "same configuration split violins, median and quartiles",
+    "statistical_unit": "algorithm-window-seed configuration",
+    "metric_definition": "Combined Gain and Observation Gain",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 625,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig3a/fig3a.pdf",
+      "fig/fig3a/fig3a.svg",
+      "fig/fig3a/fig3a.png",
+      "fig/fig3a/fig3a-legend.pdf",
+      "fig/fig3a/fig3a-legend.svg",
+      "fig/fig3a/fig3a-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig3",
+    "final_panel_letter": "B",
+    "panel_id": "fig3b",
+    "final_position": "top right",
+    "source_style_panel": "old fig3b horizontal sina",
+    "plot_script": "fig/fig3b/plot_fig3b.py",
+    "data_files": [
+      "outputs/figure_data/fig3b.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "configuration sina with median and IQR",
+    "statistical_unit": "algorithm-window-seed configuration",
+    "metric_definition": "Treatment Gain",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 625,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig3b/fig3b.pdf",
+      "fig/fig3b/fig3b.svg",
+      "fig/fig3b/fig3b.png",
+      "fig/fig3b/fig3b-legend.pdf",
+      "fig/fig3b/fig3b-legend.svg",
+      "fig/fig3b/fig3b-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig3",
+    "final_panel_letter": "C",
+    "panel_id": "fig3c",
+    "final_position": "bottom full",
+    "source_style_panel": "old fig5b/fig4c window box and model dots",
+    "plot_script": "fig/fig3c/plot_fig3c.py",
+    "data_files": [
+      "outputs/figure_data/fig3c.csv.gz",
+      "outputs/figure_statistics/fig3c_model_hospital.csv.gz",
+      "outputs/figure_statistics/fig3c_formal_summary.csv.gz"
+    ],
+    "filters": "complete five-seed and five-model hospital-window sets; primary mortality tasks",
+    "join_keys": [
+      "task",
+      "window_h",
+      "hospital_id"
+    ],
+    "aggregation": "five-seed model-hospital means then five-model hospital-window means; boxes median/IQR/10–90%, colored dots model hospital-equal means",
+    "statistical_unit": "hospital-window five-model mean",
+    "metric_definition": "Gain Change = External Observation Gain − Internal Observation Gain",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 10,
+    "n_seeds": null,
+    "n_hospitals": 165,
+    "output_files": [
+      "fig/fig3c/fig3c.pdf",
+      "fig/fig3c/fig3c.svg",
+      "fig/fig3c/fig3c.png",
+      "fig/fig3c/fig3c-legend.pdf",
+      "fig/fig3c/fig3c-legend.svg",
+      "fig/fig3c/fig3c-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig4",
+    "final_panel_letter": "A",
+    "panel_id": "fig4a",
+    "final_position": "top left",
+    "source_style_panel": "old fig4a split violin",
+    "plot_script": "fig/fig4a/plot_fig4a.py",
+    "data_files": [
+      "outputs/figure_data/fig4a.csv.gz"
+    ],
+    "filters": "internal and external_pooled with common eligible configurations; primary mortality tasks",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "environment"
+    ],
+    "aggregation": "paired eligible configuration split violins by age and environment",
+    "statistical_unit": "common eligible configuration by age",
+    "metric_definition": "Observation Gain",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 250,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/fig4a/fig4a.pdf",
+      "fig/fig4a/fig4a.svg",
+      "fig/fig4a/fig4a.png",
+      "fig/fig4a/fig4a-legend.pdf",
+      "fig/fig4a/fig4a-legend.svg",
+      "fig/fig4a/fig4a-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig4",
+    "final_panel_letter": "B",
+    "panel_id": "fig4b",
+    "final_position": "top right",
+    "source_style_panel": "old fig4b horizontal sina",
+    "plot_script": "fig/fig4b/plot_fig4b.py",
+    "data_files": [
+      "outputs/figure_data/fig4b.csv.gz"
+    ],
+    "filters": "both young and old groups; same configurations across environments",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "hospital_id",
+      "environment"
+    ],
+    "aggregation": "paired configuration sina with median and IQR",
+    "statistical_unit": "paired age-gap configuration",
+    "metric_definition": "Age Gap = Observation Gain(>80) − Observation Gain(<45)",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 250,
+    "n_seeds": 5,
+    "n_hospitals": 0,
+    "output_files": [
+      "fig/fig4b/fig4b.pdf",
+      "fig/fig4b/fig4b.svg",
+      "fig/fig4b/fig4b.png",
+      "fig/fig4b/fig4b-legend.pdf",
+      "fig/fig4b/fig4b-legend.svg",
+      "fig/fig4b/fig4b-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig4",
+    "final_panel_letter": "C",
+    "panel_id": "fig4c",
+    "final_position": "bottom full",
+    "source_style_panel": "old fig4c window box and model dots",
+    "plot_script": "fig/fig4c/plot_fig4c.py",
+    "data_files": [
+      "outputs/figure_data/fig4c.csv.gz",
+      "outputs/figure_statistics/fig4c_formal_summary.csv.gz"
+    ],
+    "filters": "external_pooled, primary mortality tasks",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "hospital_id",
+      "environment"
+    ],
+    "aggregation": "algorithm-by-seed change box median/IQR/10–90%, algorithm dots five-seed medians",
+    "statistical_unit": "algorithm-window-seed change",
+    "metric_definition": "Age Gap Change = External Age Gap − Internal Age Gap",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 250,
+    "n_seeds": 5,
+    "n_hospitals": 0,
+    "output_files": [
+      "fig/fig4c/fig4c.pdf",
+      "fig/fig4c/fig4c.svg",
+      "fig/fig4c/fig4c.png",
+      "fig/fig4c/fig4c-legend.pdf",
+      "fig/fig4c/fig4c-legend.svg",
+      "fig/fig4c/fig4c-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig5",
+    "final_panel_letter": "A",
+    "panel_id": "fig5a",
+    "final_position": "top left",
+    "source_style_panel": "old fig5a horizontal point and interval",
+    "plot_script": "fig/fig5a/plot_fig5a.py",
+    "data_files": [
+      "outputs/figure_data/fig5a_internal.csv.gz",
+      "outputs/figure_data/fig5a_external.csv.gz",
+      "outputs/figure_statistics/calibration_contrast_summary.csv.gz"
+    ],
+    "filters": "Hospital Death, 24 h, LR/LightGBM, source_calibrated; 148 eligible hospitals",
+    "join_keys": [],
+    "aggregation": "internal five seeds and mean; external equal-hospital mean and 5000 hospital-bootstrap 95% CI",
+    "statistical_unit": "source test seed",
+    "metric_definition": "Brier Error Increase = Brier(Full Model) − Brier(Clinical State + Treatment)",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 10,
+    "n_seeds": 5,
+    "n_hospitals": 148,
+    "output_files": [
+      "fig/fig5a/fig5a.pdf",
+      "fig/fig5a/fig5a.svg",
+      "fig/fig5a/fig5a.png",
+      "fig/fig5a/fig5a-legend.pdf",
+      "fig/fig5a/fig5a-legend.svg",
+      "fig/fig5a/fig5a-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig5",
+    "final_panel_letter": "B",
+    "panel_id": "fig5b",
+    "final_position": "top right",
+    "source_style_panel": "old fig5c ridge",
+    "plot_script": "fig/fig5b/plot_fig5b.py",
+    "data_files": [
+      "outputs/figure_data/fig5b.csv.gz"
+    ],
+    "filters": "same scope as Fig.5A",
+    "join_keys": [
+      "model",
+      "hospital_id"
+    ],
+    "aggregation": "148 hospital five-seed means, ridge median and quartiles",
+    "statistical_unit": "hospital five-seed mean",
+    "metric_definition": "Brier Error Increase",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 2,
+    "n_seeds": 5,
+    "n_hospitals": 148,
+    "output_files": [
+      "fig/fig5b/fig5b.pdf",
+      "fig/fig5b/fig5b.svg",
+      "fig/fig5b/fig5b.png",
+      "fig/fig5b/fig5b-legend.pdf",
+      "fig/fig5b/fig5b-legend.svg",
+      "fig/fig5b/fig5b-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig5",
+    "final_panel_letter": "C",
+    "panel_id": "fig5c",
+    "final_position": "bottom left",
+    "source_style_panel": "new reliability line with existing style",
+    "plot_script": "fig/fig5c/plot_fig5c.py",
+    "data_files": [
+      "outputs/figure_data/fig5c.csv.gz",
+      "outputs/figure_statistics/calibration_curve_summary.csv.gz"
+    ],
+    "filters": "same scope as Fig.5A, fixed decile bins",
+    "join_keys": [
+      "model",
+      "seed",
+      "predictor_set"
+    ],
+    "aggregation": "hospital-equal weighted decile bin rates per seed; descriptive five-seed center",
+    "statistical_unit": "equal-hospital seed-bin curve",
+    "metric_definition": "Predicted Risk versus Observed Risk",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 10,
+    "n_seeds": 5,
+    "n_hospitals": 148,
+    "output_files": [
+      "fig/fig5c/fig5c.pdf",
+      "fig/fig5c/fig5c.svg",
+      "fig/fig5c/fig5c.png",
+      "fig/fig5c/fig5c-legend.pdf",
+      "fig/fig5c/fig5c-legend.svg",
+      "fig/fig5c/fig5c-legend.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "fig5",
+    "final_panel_letter": "D",
+    "panel_id": "fig5d",
+    "final_position": "bottom right",
+    "source_style_panel": "new ordinary scatter with existing style",
+    "plot_script": "fig/fig5d/plot_fig5d.py",
+    "data_files": [
+      "outputs/figure_data/fig5d.csv.gz"
+    ],
+    "filters": "same scope as Fig.5A, each hospital five-seed mean",
+    "join_keys": [
+      "model",
+      "hospital_id"
+    ],
+    "aggregation": "each hospital one point after five-seed mean of paired AUROC and Brier differences",
+    "statistical_unit": "hospital five-seed paired differences",
+    "metric_definition": "Observation Gain versus Brier Error Increase",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 2,
+    "n_seeds": 5,
+    "n_hospitals": 148,
+    "output_files": [
+      "fig/fig5d/fig5d.pdf",
+      "fig/fig5d/fig5d.svg",
+      "fig/fig5d/fig5d.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "extension",
+    "final_panel_letter": null,
+    "panel_id": "ext_context",
+    "final_position": "standalone full",
+    "source_style_panel": "extension reused main style",
+    "plot_script": "fig/ext_context/plot_ext_context.py",
+    "data_files": [
+      "outputs/figure_data/ext_context.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed"
+    ],
+    "aggregation": "same template as main analysis",
+    "statistical_unit": "context-by-configuration",
+    "metric_definition": "specified in axes",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 625,
+    "n_seeds": 5,
+    "n_hospitals": null,
+    "output_files": [
+      "fig/ext_context/ext_context.pdf",
+      "fig/ext_context/ext_context.svg",
+      "fig/ext_context/ext_context.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "extension",
+    "final_panel_letter": null,
+    "panel_id": "ext_transfer",
+    "final_position": "standalone full",
+    "source_style_panel": "extension reused main style",
+    "plot_script": "fig/ext_transfer/plot_ext_transfer.py",
+    "data_files": [
+      "outputs/figure_data/ext_transfer.csv.gz"
+    ],
+    "filters": "external derived outcomes, exploratory",
+    "join_keys": [
+      "task",
+      "window_h",
+      "hospital_id"
+    ],
+    "aggregation": "same template as main analysis",
+    "statistical_unit": "hospital-window five-model mean",
+    "metric_definition": "specified in axes",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 15,
+    "n_seeds": null,
+    "n_hospitals": 157,
+    "output_files": [
+      "fig/ext_transfer/ext_transfer.pdf",
+      "fig/ext_transfer/ext_transfer.svg",
+      "fig/ext_transfer/ext_transfer.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "extension",
+    "final_panel_letter": null,
+    "panel_id": "ext_age",
+    "final_position": "standalone full",
+    "source_style_panel": "extension reused main style",
+    "plot_script": "fig/ext_age/plot_ext_age.py",
+    "data_files": [
+      "outputs/figure_data/ext_age.csv.gz"
+    ],
+    "filters": "external_hospital derived outcomes, exploratory",
+    "join_keys": [
+      "task",
+      "model",
+      "window_h",
+      "seed",
+      "hospital_id",
+      "environment"
+    ],
+    "aggregation": "same template as main analysis",
+    "statistical_unit": "hospital algorithm-window-seed change",
+    "metric_definition": "specified in axes",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 375,
+    "n_seeds": 5,
+    "n_hospitals": 126,
+    "output_files": [
+      "fig/ext_age/ext_age.pdf",
+      "fig/ext_age/ext_age.svg",
+      "fig/ext_age/ext_age.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "extension",
+    "final_panel_letter": null,
+    "panel_id": "ext_reversal",
+    "final_position": "standalone full",
+    "source_style_panel": "extension reused main style",
+    "plot_script": "fig/ext_reversal/plot_ext_reversal.py",
+    "data_files": [
+      "outputs/figure_data/ext_reversal.csv.gz"
+    ],
+    "filters": "all formal eligible configurations",
+    "join_keys": [
+      "task",
+      "hospital_id"
+    ],
+    "aggregation": "same template as main analysis",
+    "statistical_unit": "hospital configuration reversal fraction",
+    "metric_definition": "specified in axes",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 5,
+    "n_seeds": null,
+    "n_hospitals": 167,
+    "output_files": [
+      "fig/ext_reversal/ext_reversal.pdf",
+      "fig/ext_reversal/ext_reversal.svg",
+      "fig/ext_reversal/ext_reversal.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  },
+  {
+    "figure_id": "extension",
+    "final_panel_letter": null,
+    "panel_id": "ext_calibration_58",
+    "final_position": "standalone full",
+    "source_style_panel": "extension reused main style",
+    "plot_script": "fig/ext_calibration_58/plot_ext_calibration_58.py",
+    "data_files": [
+      "outputs/figure_data/ext_calibration_sensitivity_hospitals.csv.gz",
+      "outputs/figure_statistics/calibration_contrast_summary.csv.gz"
+    ],
+    "filters": "Hospital Death, 24 h, source_calibrated, 58 stringent hospitals",
+    "join_keys": [],
+    "aggregation": "same template as main analysis",
+    "statistical_unit": "hospital five-seed mean",
+    "metric_definition": "specified in axes",
+    "color_encoding": "fig/color_registry.json semantic mapping",
+    "n_configs": 0,
+    "n_seeds": null,
+    "n_hospitals": 58,
+    "output_files": [
+      "fig/ext_calibration_58/ext_calibration_58.pdf",
+      "fig/ext_calibration_58/ext_calibration_58.svg",
+      "fig/ext_calibration_58/ext_calibration_58.png"
+    ],
+    "source_sha256": {},
+    "plot_code_identity": "8605a75ff97772bdae09ffda64eb902bc17ba4db955b1b7f9859d78bf38ccf5b"
+  }
+]

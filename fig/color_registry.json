@@ -34,5 +34,55 @@
     "all_text": "#111111",
     "zero_reference": "#D2D6DB",
     "missing": "#ECEFF2"
+  },
+  "semantic": {
+    "task": {
+      "ICU Death": "#3264B0",
+      "Hospital Death": "#D9574F",
+      "AKI": "#178C8C",
+      "Deterioration": "#E08B2C",
+      "Escalation": "#7651B5"
+    },
+    "algorithm": {
+      "LR": "#3264B0",
+      "RF": "#D9574F",
+      "XGBoost": "#178C8C",
+      "LightGBM": "#E08B2C",
+      "MLP": "#7651B5"
+    },
+    "window": {
+      "3 h": "#3264B0",
+      "6 h": "#D9574F",
+      "12 h": "#178C8C",
+      "18 h": "#E08B2C",
+      "24 h": "#7651B5"
+    },
+    "environment": {
+      "Internal": "#3264B0",
+      "External": "#D9574F"
+    },
+    "predictor_set": {
+      "Clinical State": "#3264B0",
+      "Observation": "#E08B2C",
+      "Clinical State + Treatment": "#65758B",
+      "Full Model": "#178C8C"
+    },
+    "gain": {
+      "Combined Gain": "#D9574F",
+      "Observation Gain": "#3264B0",
+      "Treatment Gain": "#178C8C"
+    },
+    "matching": {
+      "Before Matching": "#3264B0",
+      "After Matching": "#E08B2C"
+    },
+    "set": {
+      "Original Set": "#178C8C",
+      "Matched Set": "#E08B2C"
+    },
+    "state": {
+      "Initial State": "#3264B0",
+      "Enhanced State": "#E08B2C"
+    }
   }
 }

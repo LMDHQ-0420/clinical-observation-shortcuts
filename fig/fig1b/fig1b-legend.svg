@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="173.429994pt" height="4.302000000000001pt" viewBox="111.527997 8.601164999999998 173.429994 4.302000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="235.45799300000002pt" height="5.022000000000001pt" viewBox="25.469999 6.8825199999999995 235.45799300000002 5.022000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-26T21:07:22.599447</dc:date>
+    <dc:date>2026-11-30T14:55:02.521651</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,47 +21,98 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 22.677165
-L 396.850394 22.677165
-L 396.850394 0
+   <path d="M 0 19.84252
+L 283.464567 19.84252
+L 283.464567 0
 L 0 0
-L 0 22.677165
+L 0 19.84252
 z
 " style="fill: none"/>
   </g>
   <g id="legend_1">
-   <g id="patch_2">
-    <path d="M 111.448306 12.837973
-L 119.18164 12.837973
-L 119.18164 8.777973
-L 111.448306 8.777973
+   <g id="line2d_1">
+    <defs>
+     <path id="mfe7e424a2e" d="M 0 2
+C 0.530406 2 1.03916 1.789267 1.414214 1.414214
+C 1.789267 1.03916 2 0.530406 2 0
+C 2 -0.530406 1.789267 -1.03916 1.414214 -1.414214
+C 1.03916 -1.789267 0.530406 -2 0 -2
+C -0.530406 -2 -1.03916 -1.789267 -1.414214 -1.414214
+C -1.789267 -1.03916 -2 -0.530406 -2 0
+C -2 0.530406 -1.789267 1.03916 -1.414214 1.414214
+C -1.03916 1.789267 -0.530406 2 0 2
 z
-" style="fill: #5f86c1"/>
+" style="stroke: #3264b0"/>
+    </defs>
+    <g>
+     <use xlink:href="#mfe7e424a2e" x="27.858799" y="9.39065" style="fill: #3264b0; stroke: #3264b0"/>
+    </g>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="122.37164" y="12.837973" transform="rotate(-0 122.37164 12.837973)">Clinical State Model</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="36.848799" y="11.42065" transform="rotate(-0 36.848799 11.42065)">Clinical State</text>
    </g>
-   <g id="patch_3">
-    <path d="M 180.876421 12.837973
-L 188.609754 12.837973
-L 188.609754 8.777973
-L 180.876421 8.777973
+   <g id="line2d_2">
+    <defs>
+     <path id="m9f1900b618" d="M 0 2
+C 0.530406 2 1.03916 1.789267 1.414214 1.414214
+C 1.789267 1.03916 2 0.530406 2 0
+C 2 -0.530406 1.789267 -1.03916 1.414214 -1.414214
+C 1.03916 -1.789267 0.530406 -2 0 -2
+C -0.530406 -2 -1.03916 -1.789267 -1.414214 -1.414214
+C -1.789267 -1.03916 -2 -0.530406 -2 0
+C -2 0.530406 -1.789267 1.03916 -1.414214 1.414214
+C -1.03916 1.789267 -0.530406 2 0 2
 z
-" style="fill: #e7a55a"/>
+" style="stroke: #e08b2c"/>
+    </defs>
+    <g>
+     <use xlink:href="#m9f1900b618" x="83.74633" y="9.39065" style="fill: #e08b2c; stroke: #e08b2c"/>
+    </g>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="191.799754" y="12.837973" transform="rotate(-0 191.799754 12.837973)">Observation Model</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="92.73633" y="11.42065" transform="rotate(-0 92.73633 11.42065)">Observation</text>
    </g>
-   <g id="patch_4">
-    <path d="M 247.726254 12.837973
-L 255.459587 12.837973
-L 255.459587 8.777973
-L 247.726254 8.777973
+   <g id="line2d_3">
+    <defs>
+     <path id="m5f56b72766" d="M 0 2
+C 0.530406 2 1.03916 1.789267 1.414214 1.414214
+C 1.789267 1.03916 2 0.530406 2 0
+C 2 -0.530406 1.789267 -1.03916 1.414214 -1.414214
+C 1.03916 -1.789267 0.530406 -2 0 -2
+C -0.530406 -2 -1.03916 -1.789267 -1.414214 -1.414214
+C -1.789267 -1.03916 -2 -0.530406 -2 0
+C -2 0.530406 -1.789267 1.03916 -1.414214 1.414214
+C -1.03916 1.789267 -0.530406 2 0 2
 z
-" style="fill: #4aa5a5"/>
+" style="stroke: #65758b"/>
+    </defs>
+    <g>
+     <use xlink:href="#m5f56b72766" x="137.05558" y="9.39065" style="fill: #65758b; stroke: #65758b"/>
+    </g>
    </g>
    <g id="text_3">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="258.649587" y="12.837973" transform="rotate(-0 258.649587 12.837973)">Full Model</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="146.04558" y="11.42065" transform="rotate(-0 146.04558 11.42065)">Clinical State + Treatment</text>
+   </g>
+   <g id="line2d_4">
+    <defs>
+     <path id="m5393483bee" d="M 0 2
+C 0.530406 2 1.03916 1.789267 1.414214 1.414214
+C 1.789267 1.03916 2 0.530406 2 0
+C 2 -0.530406 1.789267 -1.03916 1.414214 -1.414214
+C 1.03916 -1.789267 0.530406 -2 0 -2
+C -0.530406 -2 -1.03916 -1.789267 -1.414214 -1.414214
+C -1.789267 -1.03916 -2 -0.530406 -2 0
+C -2 0.530406 -1.789267 1.03916 -1.414214 1.414214
+C -1.03916 1.789267 -0.530406 2 0 2
+z
+" style="stroke: #178c8c"/>
+    </defs>
+    <g>
+     <use xlink:href="#m5393483bee" x="225.663268" y="9.39065" style="fill: #178c8c; stroke: #178c8c"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="234.653268" y="11.42065" transform="rotate(-0 234.653268 11.42065)">Full Model</text>
    </g>
   </g>
  </g>

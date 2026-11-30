@@ -1,23 +1,31 @@
-id: fig3c
-canvas:
-  width_mm: 190
-  height_mm: 80
-formats:
-- pdf
-- svg
-- png
-png_dpi: 500
-title: none
-panel_label: none
-kind: task-faceted model boxplots with prediction-window medians
-legend: separate frameless files
-heatmap: false
-data_policy: stored result files only; five seeds averaged only where explicitly stated;
-  missing values preserved
-legend_frame: none
-tick_guide_lines: forbidden
-all_text_color: black
-x_axis: 五种表格模型；五种颜色的圆点表示五个预测时间窗。
-y_axis: Reference Gain，即AUROC(Clinical State And Treatment Model)−AUROC(Clinical State Model)；每个任务独立缩放纵轴。
-aggregation: 每个箱体保留5个时间窗×5个seed的25个结果；圆点是固定模型和时间窗下5个seed的中位数。纵轴按箱线须的可见范围缩放，避免极端值造成无效留白。
-caption_en: Reference Gain = AUROC(Clinical State And Treatment Model) − AUROC(Clinical State Model).
+version: landmark-v3-20261129
+figure_id: fig3c
+purpose: Gain Change = External Observation Gain − Internal Observation Gain
+expression: old fig5b/fig4c window box and model dots
+arrangement: bottom full
+data:
+  sources:
+  - outputs/figure_data/fig3c.csv.gz
+  - outputs/figure_statistics/fig3c_model_hospital.csv.gz
+  - outputs/figure_statistics/fig3c_formal_summary.csv.gz
+  filters: complete five-seed and five-model hospital-window sets; primary mortality
+    tasks
+  join_keys:
+  - task
+  - window_h
+  - hospital_id
+  aggregation: five-seed model-hospital means then five-model hospital-window means;
+    boxes median/IQR/10–90%, colored dots model hospital-equal means
+  statistical_unit: hospital-window five-model mean
+layout:
+  units: mm
+  width: 190
+  height: 80
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: true
+exceptions:
+- Existing project palette and visual language explicitly requested by user

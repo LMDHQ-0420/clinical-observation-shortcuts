@@ -1,0 +1,387 @@
+{
+  "status": "pass",
+  "panels": 22,
+  "composites": 5,
+  "results": [
+    {
+      "name": "fig1a",
+      "dimensions_mm": [
+        80,
+        64
+      ],
+      "png_pixels": [
+        1574,
+        1259
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig1b",
+      "dimensions_mm": [
+        110,
+        64
+      ],
+      "png_pixels": [
+        2165,
+        1259
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig1c",
+      "dimensions_mm": [
+        190,
+        80
+      ],
+      "png_pixels": [
+        3740,
+        1574
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig2a",
+      "dimensions_mm": [
+        90,
+        86
+      ],
+      "png_pixels": [
+        1771,
+        1692
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig2b",
+      "dimensions_mm": [
+        100,
+        86
+      ],
+      "png_pixels": [
+        1968,
+        1692
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig2c",
+      "dimensions_mm": [
+        100,
+        86
+      ],
+      "png_pixels": [
+        1968,
+        1692
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig2d",
+      "dimensions_mm": [
+        90,
+        86
+      ],
+      "png_pixels": [
+        1771,
+        1692
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig3a",
+      "dimensions_mm": [
+        106,
+        58
+      ],
+      "png_pixels": [
+        2086,
+        1141
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig3b",
+      "dimensions_mm": [
+        84,
+        58
+      ],
+      "png_pixels": [
+        1653,
+        1141
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig3c",
+      "dimensions_mm": [
+        190,
+        80
+      ],
+      "png_pixels": [
+        3740,
+        1574
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig4a",
+      "dimensions_mm": [
+        102,
+        82
+      ],
+      "png_pixels": [
+        2007,
+        1614
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig4b",
+      "dimensions_mm": [
+        88,
+        82
+      ],
+      "png_pixels": [
+        1732,
+        1614
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig4c",
+      "dimensions_mm": [
+        190,
+        72
+      ],
+      "png_pixels": [
+        3740,
+        1417
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig5a",
+      "dimensions_mm": [
+        92,
+        84
+      ],
+      "png_pixels": [
+        1811,
+        1653
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig5b",
+      "dimensions_mm": [
+        98,
+        84
+      ],
+      "png_pixels": [
+        1929,
+        1653
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig5c",
+      "dimensions_mm": [
+        92,
+        84
+      ],
+      "png_pixels": [
+        1811,
+        1653
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig5d",
+      "dimensions_mm": [
+        98,
+        84
+      ],
+      "png_pixels": [
+        1929,
+        1653
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "ext_context",
+      "dimensions_mm": [
+        190,
+        85
+      ],
+      "png_pixels": [
+        3740,
+        1673
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "ext_transfer",
+      "dimensions_mm": [
+        190,
+        105
+      ],
+      "png_pixels": [
+        3740,
+        2066
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "ext_age",
+      "dimensions_mm": [
+        190,
+        100
+      ],
+      "png_pixels": [
+        3740,
+        1968
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "ext_reversal",
+      "dimensions_mm": [
+        190,
+        80
+      ],
+      "png_pixels": [
+        3740,
+        1574
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "ext_calibration_58",
+      "dimensions_mm": [
+        100,
+        75
+      ],
+      "png_pixels": [
+        1968,
+        1476
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig1",
+      "dimensions_mm": [
+        190,
+        149
+      ],
+      "png_pixels": [
+        3740,
+        2933
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig2",
+      "dimensions_mm": [
+        190,
+        177
+      ],
+      "png_pixels": [
+        3740,
+        3484
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig3",
+      "dimensions_mm": [
+        190,
+        143
+      ],
+      "png_pixels": [
+        3740,
+        2814
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig4",
+      "dimensions_mm": [
+        190,
+        159
+      ],
+      "png_pixels": [
+        3740,
+        3129
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    },
+    {
+      "name": "fig5",
+      "dimensions_mm": [
+        190,
+        173
+      ],
+      "png_pixels": [
+        3740,
+        3405
+      ],
+      "pdf_embedded_arial": true,
+      "svg_editable_text": true,
+      "problems": []
+    }
+  ],
+  "issues": [],
+  "manual_visual_review": "The five assembled figures and five extension PNGs were inspected at intended layout and as a contact sheet."
+}

@@ -1,0 +1,26 @@
+version: landmark-v3-20261129
+figure_id: ext_reversal
+purpose: extension
+expression: extension
+arrangement: standalone full
+data:
+  sources:
+  - outputs/figure_data/ext_reversal.csv.gz
+  filters: all formal eligible configurations
+  join_keys:
+  - task
+  - hospital_id
+  aggregation: same template as main analysis
+  statistical_unit: hospital configuration reversal fraction
+layout:
+  units: mm
+  width: 190
+  height: 80
+  size_source: user-approved 190 mm working canvas
+  dpi: 500
+style:
+  font: Arial
+  palette: fig/color_registry.json
+  separate_legend: false
+exceptions:
+- Existing project palette and visual language explicitly requested by user
