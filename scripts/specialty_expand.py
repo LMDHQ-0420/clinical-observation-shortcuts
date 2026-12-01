@@ -506,6 +506,8 @@ def validate(workers):
       'exp2/state_control_metrics.csv.gz':(500,['task','model','window_h','seed','state_representation','predictor_set']),
       'exp2/state_control_contrasts.csv.gz':(125,['task','model','window_h','seed']),
       'exp2/state_control_summary.csv.gz':(25,['task','model','window_h']),
+      'exp2/state_control_model_refs.csv.gz':(500,['task','model','window_h','seed','state_representation','predictor_set']),
+      'exp2/state_control_task_coverage.csv.gz':(30,['task','window_h','vital']),
       'exp5/calibration_maps.csv.gz':(250,keys),
       'exp5/calibration_convergence_audit.csv.gz':(250,keys),
       'exp5/calibration_probability_audit.csv.gz':(500,keys+['dataset']),
@@ -557,6 +559,9 @@ def validate(workers):
         actual=included.groupby('task').eligible_hospital_reference.sum().astype(int)
         expected=original.loc[original.window_h.eq(24)].groupby('task').eligible.sum().astype(int)
         if not actual.equals(expected):raise ValueError(f'任务医院资格不一致: {actual.to_dict()} / {expected.to_dict()}')
+        strict_actual=included.groupby('task').sensitivity_eligible_reference.sum().astype(int)
+        strict_expected=original.loc[original.window_h.eq(24)].groupby('task').sensitivity_eligible.sum().astype(int)
+        if not strict_actual.equals(strict_expected):raise ValueError('各任务严格医院资格不一致')
     except Exception as exc:errors.append(f'统计口径: {exc!r}')
     # 将新增拟合写入正式模型注册表，保留原有主网格和 20 个已验证专项模型。
     try:
@@ -582,9 +587,23 @@ def validate(workers):
     changed=subprocess.check_output(['git','status','--short','--','fig'],cwd=ROOT,text=True).strip()
     if changed:errors.append('fig/ 有本轮改动: '+changed)
     paths=[STAGE/k for k in tables]
-    paths += [STAGE/'analysis_protocol.json',STAGE/'specialty_plan.csv.gz',STAGE/'model_registry.csv.gz']
+    paths += [STAGE/'analysis_protocol.json',STAGE/'specialty_plan.csv.gz',STAGE/'model_registry.csv.gz',STAGE/'specialty_test_report.json']
     sha={str(p.relative_to(STAGE)):file_hash(p) for p in paths if p.is_file()}
     atomic_json(STAGE/'specialty_result_sha256.json',sha)
+    published_path=lambda path:str((BASE/path.relative_to(STAGE)).relative_to(ROOT))
+    artifacts={}
+    for r in plan.itertuples():
+        task,model,window,seed,ps=r.task,r.model,int(r.window_h),int(r.seed),r.predictor_set
+        if r.enhanced_action!='reuse_prior_verified':
+            cell=enhanced_cell(STAGE,task,model,window,seed,ps)
+            for name in ('manifest.json','model.joblib','transformer.joblib','internal_predictions.csv.gz'):
+                path=cell/name
+                if path.is_file():artifacts[published_path(path)]=file_hash(path)
+        mp=mapping_path(STAGE,task,model,window,seed,ps)
+        for path in [mp,*[mp.parent/f'{ps}_{dataset}_predictions.csv.gz' for dataset in ('mimic_iv','eicu')]]:
+            if path.is_file():artifacts[published_path(path)]=file_hash(path)
+    artifacts.update({published_path(path):file_hash(path) for path in paths if path.is_file()})
+    atomic_json(STAGE/'specialty_all_artifact_sha256.json',artifacts)
     report={'status':'complete' if not errors else 'failed','analysis_id':spec['analysis_id'],
             'plan_configs':len(plan),'enhanced_new_planned':int(plan.enhanced_action.ne('reuse_prior_verified').sum()),
             'enhanced_reused_planned':int(plan.enhanced_action.eq('reuse_prior_verified').sum()),
@@ -613,7 +632,7 @@ def promote(workers):
     for group,names in {'exp2':['state_control_metrics.csv.gz','state_control_contrasts.csv.gz','state_control_summary.csv.gz','state_control_model_refs.csv.gz','state_control_task_coverage.csv.gz'],
                         'exp5':['probability_metrics.csv.gz','probability_contrasts.csv.gz','probability_summary.csv.gz','calibration_maps.csv.gz','calibration_metrics.csv.gz','calibration_bins.csv.gz','calibration_summary.csv.gz','calibration_convergence_audit.csv.gz','calibration_probability_audit.csv.gz']}.items():
         moves += [(STAGE/group/name,BASE/group/name) for name in names]
-    for name in ('analysis_protocol.json','specialty_plan.csv.gz','model_registry.csv.gz','specialty_validation_report.json','specialty_result_sha256.json','specialty_run_log.jsonl','specialty_expansion_report.md','specialty_public_evidence.zip','specialty_evidence_manifest.json'):
+    for name in ('analysis_protocol.json','specialty_plan.csv.gz','model_registry.csv.gz','specialty_validation_report.json','specialty_test_report.json','specialty_result_sha256.json','specialty_all_artifact_sha256.json','specialty_run_log.jsonl','specialty_expansion_report.md','specialty_public_evidence.zip','specialty_evidence_manifest.json'):
         moves.append((STAGE/name,BASE/name))
     backup=STAGE/'backup_before_promote';backup.mkdir(parents=True,exist_ok=True)
     complete=[]
@@ -730,21 +749,22 @@ def report_and_package(workers):
               f"- 校准映射 {len(maps)} 个；负斜率 {int(maps.slope.lt(0).sum())} 个，收敛警告 {int(maps.convergence_warning.sum())} 个。500 份内部/外部概率中，进入裁剪范围的配置×患者概率记录数为 {int(probability_audit.n_clipped_low.sum()+probability_audit.n_clipped_high.sum())}，校准后按配置统计的唯一概率数损失合计 {int(probability_audit.n_unique_lost.sum())}；各配置见概率审计表。原始与校准 AUROC 差值按实际评价保存，不预设完全不变。",
               f"- 校准指标 {len(cal)} 条；校准分箱 {len(pd.read_csv(STAGE/'exp5/calibration_bins.csv.gz'))} 条；逐配置概率对照 {len(contrasts)} 条。",
               f"- 状态配对不可评价配置 {int(pd.read_csv(STAGE/'exp2/state_control_contrasts.csv.gz').evaluable.eq(False).sum())} 条；校准诊断无效状态和原因保留在指标表。",
-              '- 五种子内部测试患者不完全相同，五种子摘要为描述性均值，不平均患者区间端点。医院总区间按医院等权 5,000 次重采样。',
+              '- 五种子内部测试患者不完全相同，五种子摘要为描述性均值，不平均患者区间端点。医院总区间按医院等权 5,000 次重采样；区间只反映冻结模型与映射下的评价抽样，不覆盖训练不确定性。',
               '- 源验证集同时用于 XGBoost／LightGBM 的早停，该事实保留在映射元数据中；外部标签未用于校准映射拟合。',
+              '- 逐任务、逐算法和逐医院区间未进行多重比较校正；不将所有正负点估计解释为普遍显著。',
               '', '## 正式产物','',
               '- 协议：`configs/analysis_protocol.json` 与 `outputs/analysis_protocol.json`。',
               '- 计划与执行：`outputs/specialty_plan.csv.gz`、`outputs/specialty_run_log.jsonl`、`outputs/model_registry.csv.gz`。',
               '- 状态增强：`outputs/exp2/state_control_metrics.csv.gz`、`state_control_contrasts.csv.gz`、`state_control_summary.csv.gz`、`state_control_model_refs.csv.gz`、`state_control_task_coverage.csv.gz`。',
               '- 概率与校准：`outputs/exp5/probability_*.csv.gz`、`calibration_*.csv.gz`；校准映射按 task/window/model/seed/input 归档，另有 `calibration_convergence_audit.csv.gz`。',
-              '- 验证与散列：`outputs/specialty_validation_report.json`、`outputs/specialty_result_sha256.json`。',
+              '- 验证与散列：`outputs/specialty_validation_report.json`、`outputs/specialty_test_report.json`、`outputs/specialty_result_sha256.json`。',
               '', '原始数据、患者键、患者级概率与模型权重仅留本机，不进入公开证据 ZIP。','']
     path=STAGE/'specialty_expansion_report.md';path.write_text('\n'.join(lines))
     code_commit=os.popen('git rev-parse HEAD').read().strip()
     index={'analysis_id':spec['analysis_id'],'code_commit_at_packaging':code_commit,'files':{}}
     files=[PROTOCOL,ROOT/'scripts/specialty_expand.py',ROOT/'src/exp1/trainer.py',
-           ROOT/'tests/test_specialty_expansion.py',STAGE/'specialty_plan.csv.gz',
-           STAGE/'specialty_validation_report.json',STAGE/'specialty_result_sha256.json',
+           ROOT/'tests/test_specialty_expansion.py',ROOT/'docs/audit/result_schema.md',ROOT/'scripts/run_formal.py',STAGE/'specialty_plan.csv.gz',
+           STAGE/'specialty_validation_report.json',STAGE/'specialty_test_report.json',STAGE/'specialty_result_sha256.json',STAGE/'specialty_all_artifact_sha256.json',
            STAGE/'model_registry.csv.gz',STAGE/'exp2/state_control_summary.csv.gz',
            STAGE/'exp5/probability_summary.csv.gz',STAGE/'exp5/calibration_summary.csv.gz',
            STAGE/'exp5/calibration_maps.csv.gz',path]

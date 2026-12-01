@@ -36,7 +36,9 @@ __pycache__/
 !/outputs/specialty_plan.csv.gz
 !/outputs/specialty_run_log.jsonl
 !/outputs/specialty_validation_report.json
+!/outputs/specialty_test_report.json
 !/outputs/specialty_result_sha256.json
+!/outputs/specialty_all_artifact_sha256.json
 !/outputs/specialty_evidence_manifest.json
 !/outputs/specialty_expansion_report.md
 !/outputs/specialty_public_evidence.zip

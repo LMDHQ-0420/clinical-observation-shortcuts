@@ -93,3 +93,5 @@
 公开轻量包保存在 `outputs/landmark_v3_public_evidence.zip`。该包仅收代码、合成测试、协议、官方非患者字典摘录和汇总证据；患者级概率、真实患者键、完整匹配对与权重仅保存在本地。
 
 专项差值统一为 `observation_gain = AUROC_full − AUROC_reference`、`brier_improvement = Brier_reference − Brier_full`、`brier_difference = Brier_full − Brier_reference`。原始与源校准概率由 `variant` 分开，`task/model/window_h/seed/predictor_set/state_representation` 是模型与映射的完整配置键；评价记录另含 `dataset/scope/hospital_id/variant`。外部 AKI、Deterioration 与 Escalation 维持探索性终点标记。
+
+`outputs/specialty_all_artifact_sha256.json` 列出本轮全部新增增强模型、映射、校准概率和正式表的文件散列；这些患者级概率与模型权重文件仅留本机，公开仓库只提交散列清单。
