@@ -7,15 +7,15 @@
   ],
   "dimensions_mm": {
     "width": 100,
-    "height": 120
+    "height": 105
   },
   "png": {
     "dpi": 500,
     "width_px": 1968,
-    "height_px": 2362
+    "height_px": 2066
   },
   "plot_rows": 5000,
-  "pdf_png_rms_600px": 15.03,
+  "pdf_png_rms_800px": 14.47,
   "checks": {
     "files": "pass",
     "dimensions": "pass",

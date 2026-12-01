@@ -12,8 +12,8 @@ data:
   statistical_notes: 125 algorithm-window-seed AUROCs per task and input group.
 layout:
   units: mm
-  width: 100
-  height: 68
+  width: 95
+  height: 74
   size_source: user_layout
   dpi: 500
 style:

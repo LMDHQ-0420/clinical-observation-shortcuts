@@ -2,7 +2,7 @@
 """Write figure specifications from the user-confirmed PNAS panel plan."""
 from pathlib import Path
 import yaml
-from panels import SIZE, COMPOSITION, GAP, VERTICAL_GAP
+from panels import SIZE, COMPOSITION, GAP, VERTICAL_GAP, CANVAS_MM
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = {
@@ -77,16 +77,16 @@ for big, rows in COMPOSITION.items():
         widths = [SIZE[p][0] for p in row]
         height = SIZE[row[0]][1]
         assert all(SIZE[p][1] == height for p in row)
-        assert sum(widths) + GAP * (len(row)-1) == 190
-        ROWS.append({"id": f"{big}-row-{idx+1}", "target_width": 190,
+        assert sum(widths) + GAP * (len(row)-1) == CANVAS_MM
+        ROWS.append({"id": f"{big}-row-{idx+1}", "target_width": CANVAS_MM,
                      "target_height": height,
                      "horizontal_gaps": [GAP] * (len(row)-1),
                      "figures": row})
 plan = {
     "version": 2, "units": "mm", "publication_override": None,
-    "size_source": "user_190mm_canvas_and_original_style",
+    "size_source": "user_180mm_square_canvas",
     "vertical_gap": VERTICAL_GAP, "rows": ROWS,
-    "composites": {k: {"width": 190, "height": sum(SIZE[r[0]][1] for r in rows)
+    "composites": {k: {"width": CANVAS_MM, "height": sum(SIZE[r[0]][1] for r in rows)
                     + VERTICAL_GAP*(len(rows)-1), "rows": rows}
                    for k, rows in COMPOSITION.items()},
     "figures": [{"id": k, "directory": f"code/fig/{k}", "width": v[0],

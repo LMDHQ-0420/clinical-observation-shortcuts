@@ -16,8 +16,8 @@ data:
     followed by equal-hospital and five-seed mean.
 layout:
   units: mm
-  width: 190
-  height: 175
+  width: 180
+  height: 180
   size_source: user_layout
   dpi: 500
 style:

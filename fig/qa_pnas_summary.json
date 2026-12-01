@@ -8,15 +8,15 @@
     ],
     "dimensions_mm": {
       "width": 80,
-      "height": 68
+      "height": 74
     },
     "png": {
       "dpi": 500,
       "width_px": 1574,
-      "height_px": 1338
+      "height_px": 1456
     },
     "plot_rows": null,
-    "pdf_png_rms_600px": 17.24,
+    "pdf_png_rms_800px": 20.47,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -39,16 +39,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 100,
-      "height": 68
+      "width": 95,
+      "height": 74
     },
     "png": {
       "dpi": 500,
-      "width_px": 1968,
-      "height_px": 1338
+      "width_px": 1870,
+      "height_px": 1456
     },
     "plot_rows": 2500,
-    "pdf_png_rms_600px": 21.06,
+    "pdf_png_rms_800px": 18.4,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -71,16 +71,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
-      "height": 85
+      "width": 180,
+      "height": 102
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
-      "height_px": 1673
+      "width_px": 3543,
+      "height_px": 2007
     },
     "plot_rows": 625,
-    "pdf_png_rms_600px": 20.22,
+    "pdf_png_rms_800px": 21.94,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -103,16 +103,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 90,
-      "height": 108
+      "width": 87.5,
+      "height": 88
     },
     "png": {
       "dpi": 500,
-      "width_px": 1771,
-      "height_px": 2125
+      "width_px": 1722,
+      "height_px": 1732
     },
     "plot_rows": 30,
-    "pdf_png_rms_600px": 19.99,
+    "pdf_png_rms_800px": 22.15,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -135,16 +135,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 90,
-      "height": 108
+      "width": 87.5,
+      "height": 88
     },
     "png": {
       "dpi": 500,
-      "width_px": 1771,
-      "height_px": 2125
+      "width_px": 1722,
+      "height_px": 1732
     },
     "plot_rows": 535,
-    "pdf_png_rms_600px": 17.18,
+    "pdf_png_rms_800px": 20.45,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -167,16 +167,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 90,
-      "height": 108
+      "width": 87.5,
+      "height": 88
     },
     "png": {
       "dpi": 500,
-      "width_px": 1771,
-      "height_px": 2125
+      "width_px": 1722,
+      "height_px": 1732
     },
     "plot_rows": 535,
-    "pdf_png_rms_600px": 16.15,
+    "pdf_png_rms_800px": 19.15,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -199,16 +199,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 90,
-      "height": 108
+      "width": 87.5,
+      "height": 88
     },
     "png": {
       "dpi": 500,
-      "width_px": 1771,
-      "height_px": 2125
+      "width_px": 1722,
+      "height_px": 1732
     },
     "plot_rows": 125,
-    "pdf_png_rms_600px": 19.64,
+    "pdf_png_rms_800px": 22.62,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -232,15 +232,15 @@
     ],
     "dimensions_mm": {
       "width": 100,
-      "height": 83
+      "height": 80
     },
     "png": {
       "dpi": 500,
       "width_px": 1968,
-      "height_px": 1633
+      "height_px": 1574
     },
     "plot_rows": 625,
-    "pdf_png_rms_600px": 18.22,
+    "pdf_png_rms_800px": 18.51,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -263,16 +263,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 80,
-      "height": 83
+      "width": 75,
+      "height": 80
     },
     "png": {
       "dpi": 500,
-      "width_px": 1574,
-      "height_px": 1633
+      "width_px": 1476,
+      "height_px": 1574
     },
     "plot_rows": 625,
-    "pdf_png_rms_600px": 15.87,
+    "pdf_png_rms_800px": 16.73,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -295,16 +295,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
-      "height": 88
+      "width": 180,
+      "height": 96
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
-      "height_px": 1732
+      "width_px": 3543,
+      "height_px": 1889
     },
     "plot_rows": 625,
-    "pdf_png_rms_600px": 18.11,
+    "pdf_png_rms_800px": 20.32,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -328,15 +328,15 @@
     ],
     "dimensions_mm": {
       "width": 100,
-      "height": 120
+      "height": 105
     },
     "png": {
       "dpi": 500,
       "width_px": 1968,
-      "height_px": 2362
+      "height_px": 2066
     },
     "plot_rows": 5000,
-    "pdf_png_rms_600px": 15.03,
+    "pdf_png_rms_800px": 14.47,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -359,16 +359,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 80,
-      "height": 120
+      "width": 75,
+      "height": 105
     },
     "png": {
       "dpi": 500,
-      "width_px": 1574,
-      "height_px": 2362
+      "width_px": 1476,
+      "height_px": 2066
     },
     "plot_rows": 1250,
-    "pdf_png_rms_600px": 15.66,
+    "pdf_png_rms_800px": 20.61,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -391,16 +391,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
-      "height": 85
+      "width": 180,
+      "height": 71
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
-      "height_px": 1673
+      "width_px": 3543,
+      "height_px": 1397
     },
     "plot_rows": 625,
-    "pdf_png_rms_600px": 20.8,
+    "pdf_png_rms_800px": 22.53,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -423,16 +423,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 90,
-      "height": 100
+      "width": 87.5,
+      "height": 90
     },
     "png": {
       "dpi": 500,
-      "width_px": 1771,
-      "height_px": 1968
+      "width_px": 1722,
+      "height_px": 1771
     },
     "plot_rows": 250,
-    "pdf_png_rms_600px": 15.89,
+    "pdf_png_rms_800px": 13.29,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -455,16 +455,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 90,
-      "height": 100
+      "width": 87.5,
+      "height": 90
     },
     "png": {
       "dpi": 500,
-      "width_px": 1771,
-      "height_px": 1968
+      "width_px": 1722,
+      "height_px": 1771
     },
     "plot_rows": 3070,
-    "pdf_png_rms_600px": 18.62,
+    "pdf_png_rms_800px": 11.17,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -487,16 +487,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
-      "height": 88
+      "width": 180,
+      "height": 86
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
-      "height_px": 1732
+      "width_px": 3543,
+      "height_px": 1692
     },
     "plot_rows": 25,
-    "pdf_png_rms_600px": 17.82,
+    "pdf_png_rms_800px": 20.01,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -519,16 +519,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
+      "width": 180,
       "height": 90
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
+      "width_px": 3543,
       "height_px": 1771
     },
     "plot_rows": 2500,
-    "pdf_png_rms_600px": 22.85,
+    "pdf_png_rms_800px": 17.66,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -551,16 +551,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
+      "width": 180,
       "height": 90
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
+      "width_px": 3543,
       "height_px": 1771
     },
     "plot_rows": 3750,
-    "pdf_png_rms_600px": 24.08,
+    "pdf_png_rms_800px": 18.35,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -583,16 +583,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
+      "width": 180,
       "height": 90
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
+      "width_px": 3543,
       "height_px": 1771
     },
     "plot_rows": 500,
-    "pdf_png_rms_600px": 24.67,
+    "pdf_png_rms_800px": 20.08,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -615,16 +615,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
+      "width": 180,
       "height": 85
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
+      "width_px": 3543,
       "height_px": 1673
     },
     "plot_rows": 713,
-    "pdf_png_rms_600px": 14.95,
+    "pdf_png_rms_800px": 12.57,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -647,16 +647,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
-      "height": 175
+      "width": 180,
+      "height": 180
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
-      "height_px": 3444
+      "width_px": 3543,
+      "height_px": 3543
     },
     "plot_rows": 500,
-    "pdf_png_rms_600px": 19.12,
+    "pdf_png_rms_800px": 15.7,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -679,16 +679,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
+      "width": 180,
       "height": 95
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
+      "width_px": 3543,
       "height_px": 1870
     },
     "plot_rows": 2000,
-    "pdf_png_rms_600px": 17.98,
+    "pdf_png_rms_800px": 23.21,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -711,16 +711,16 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 190,
+      "width": 180,
       "height": 85
     },
     "png": {
       "dpi": 500,
-      "width_px": 3740,
+      "width_px": 3543,
       "height_px": 1673
     },
     "plot_rows": 33425,
-    "pdf_png_rms_600px": 21.14,
+    "pdf_png_rms_800px": 19.32,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -737,62 +737,62 @@
   },
   "fig1": {
     "dimensions_mm": [
-      190,
-      158
+      180,
+      180
     ],
     "png_px": [
-      3740,
-      3110
+      3543,
+      3543
     ],
-    "pdf_png_rms_600px": 16.91,
+    "pdf_png_rms_800px": 16.37,
     "checks": "pass"
   },
   "fig2": {
     "dimensions_mm": [
-      190,
-      221
+      180,
+      180
     ],
     "png_px": [
-      3740,
-      4350
+      3543,
+      3543
     ],
-    "pdf_png_rms_600px": 23.14,
+    "pdf_png_rms_800px": 20.89,
     "checks": "pass"
   },
   "fig3": {
     "dimensions_mm": [
-      190,
-      176
+      180,
+      180
     ],
     "png_px": [
-      3740,
-      3464
+      3543,
+      3543
     ],
-    "pdf_png_rms_600px": 16.65,
+    "pdf_png_rms_800px": 14.45,
     "checks": "pass"
   },
   "fig4": {
     "dimensions_mm": [
-      190,
-      210
+      180,
+      180
     ],
     "png_px": [
-      3740,
-      4133
+      3543,
+      3543
     ],
-    "pdf_png_rms_600px": 19.66,
+    "pdf_png_rms_800px": 17.84,
     "checks": "pass"
   },
   "fig5": {
     "dimensions_mm": [
-      190,
-      193
+      180,
+      180
     ],
     "png_px": [
-      3740,
-      3799
+      3543,
+      3543
     ],
-    "pdf_png_rms_600px": 15.88,
+    "pdf_png_rms_800px": 15.39,
     "checks": "pass"
   }
 }

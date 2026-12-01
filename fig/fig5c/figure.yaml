@@ -15,8 +15,8 @@ data:
     marginal 95% interval uses the same 5000 hospital bootstrap draws, seed 20261130.
 layout:
   units: mm
-  width: 190
-  height: 88
+  width: 180
+  height: 86
   size_source: user_layout
   dpi: 500
 style:

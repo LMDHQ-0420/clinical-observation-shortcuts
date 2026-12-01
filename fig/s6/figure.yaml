@@ -15,7 +15,7 @@ data:
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm
-  width: 190
+  width: 180
   height: 95
   size_source: user_layout
   dpi: 500

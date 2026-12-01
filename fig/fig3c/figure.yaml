@@ -13,8 +13,8 @@ data:
     external-minus-internal gains; box is across 25 window-seed values per task-model.
 layout:
   units: mm
-  width: 190
-  height: 88
+  width: 180
+  height: 96
   size_source: user_layout
   dpi: 500
 style:

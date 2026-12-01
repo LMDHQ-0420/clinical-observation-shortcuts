@@ -15,8 +15,8 @@ data:
     equal mean on common eligible hospitals.
 layout:
   units: mm
-  width: 90
-  height: 100
+  width: 87.5
+  height: 90
   size_source: user_layout
   dpi: 500
 style:

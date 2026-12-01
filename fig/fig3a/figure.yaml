@@ -15,7 +15,7 @@ data:
 layout:
   units: mm
   width: 100
-  height: 83
+  height: 80
   size_source: user_layout
   dpi: 500
 style:

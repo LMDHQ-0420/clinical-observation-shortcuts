@@ -13,8 +13,8 @@ data:
     age-gap configurations.
 layout:
   units: mm
-  width: 80
-  height: 120
+  width: 75
+  height: 105
   size_source: user_layout
   dpi: 500
 style:

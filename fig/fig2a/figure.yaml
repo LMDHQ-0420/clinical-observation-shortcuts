@@ -14,8 +14,8 @@ data:
     evaluation groups; 107 pass and 18 fail.
 layout:
   units: mm
-  width: 90
-  height: 108
+  width: 87.5
+  height: 88
   size_source: user_layout
   dpi: 500
 style:

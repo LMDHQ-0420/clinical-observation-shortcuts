@@ -13,8 +13,8 @@ data:
   statistical_notes: 625 task-model-window-seed treatment gains per five-task panel.
 layout:
   units: mm
-  width: 80
-  height: 83
+  width: 75
+  height: 80
   size_source: user_layout
   dpi: 500
 style:

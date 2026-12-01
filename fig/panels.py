@@ -20,13 +20,14 @@ LABEL = dict(zip(TASKS, TASK_LABELS))
 M_LABEL = dict(zip(MODELS, MODEL_LABELS))
 AGES = ["<45", "45-64", "65-80", ">80"]
 SIZE = {
-    "fig1a": (80, 68), "fig1b": (100, 68), "fig1c": (190, 85),
-    "fig2a": (90, 108), "fig2b": (90, 108), "fig2c": (90, 108), "fig2d": (90, 108),
-    "fig3a": (100, 83), "fig3b": (80, 83), "fig3c": (190, 88),
-    "fig4a": (100, 120), "fig4b": (80, 120), "fig4c": (190, 85),
-    "fig5a": (90, 100), "fig5b": (90, 100), "fig5c": (190, 88),
-    "s1": (190, 90), "s2": (190, 90), "s3": (190, 90),
-    "s4": (190, 85), "s5": (190, 175), "s6": (190, 95), "s7": (190, 85),
+    "fig1a": (80, 74), "fig1b": (95, 74), "fig1c": (180, 102),
+    "fig2a": (87.5, 88), "fig2b": (87.5, 88),
+    "fig2c": (87.5, 88), "fig2d": (87.5, 88),
+    "fig3a": (100, 80), "fig3b": (75, 80), "fig3c": (180, 96),
+    "fig4a": (100, 105), "fig4b": (75, 105), "fig4c": (180, 71),
+    "fig5a": (87.5, 90), "fig5b": (87.5, 90), "fig5c": (180, 86),
+    "s1": (180, 90), "s2": (180, 90), "s3": (180, 90),
+    "s4": (180, 85), "s5": (180, 180), "s6": (180, 95), "s7": (180, 85),
 }
 COMPOSITION = {
     "fig1": [["fig1a", "fig1b"], ["fig1c"]],
@@ -35,9 +36,9 @@ COMPOSITION = {
     "fig4": [["fig4a", "fig4b"], ["fig4c"]],
     "fig5": [["fig5a", "fig5b"], ["fig5c"]],
 }
-GAP = 10
-VERTICAL_GAP = 5
-EXPLORATORY = {"aki", "deterioration", "escalation"}
+GAP = 5
+VERTICAL_GAP = 4
+CANVAS_MM = 180
 
 
 def read(panel):
@@ -45,7 +46,7 @@ def read(panel):
 
 
 def title(ax, task):
-    label = LABEL[task] + ("*" if task in EXPLORATORY else "")
+    label = LABEL[task]
     ax.set_title(label, loc="center", fontsize=FONT["category"], fontweight="normal", pad=2)
 
 
@@ -54,12 +55,12 @@ def tidy(ax):
     ax.tick_params(pad=1.4)
 
 
-def task_row(fig, rect, n=5, left=.12, bottom=.20, top=.94, wspace=.035):
+def task_row(fig, rect, n=5, left=.10, bottom=.18, top=.96, wspace=.025):
     return axes(fig, rect, cols=n, left=left, right=.99, bottom=bottom,
                 top=top, wspace=wspace)[0]
 
 
-def task_column(fig, rect, left=.17, bottom=.12, top=.97, hspace=.052):
+def task_column(fig, rect, left=.17, bottom=.10, top=.965, hspace=.070):
     return [row[0] for row in axes(fig, rect, rows=5, left=left, right=.98,
                                    bottom=bottom, top=top, hspace=hspace)]
 
@@ -67,7 +68,7 @@ def task_column(fig, rect, left=.17, bottom=.12, top=.97, hspace=.052):
 def fig1a(fig, rect):
     old_concept(fig, rect)
     x, y, w, h = rect
-    labels = ["ICU Death", "Hospital Death", "AKI", "Deterioration*", "Escalation*"]
+    labels = ["ICU Death", "Hospital Death", "AKI", "Deterioration", "Escalation"]
     for i, label in enumerate(labels):
         fig.text(x + w * (.13 + i * .175), y + h * .035, label, ha="center", va="center",
                  fontsize=FONT["compact"], color=COLORS["ink"])
@@ -75,7 +76,7 @@ def fig1a(fig, rect):
 
 def fig1b(fig, rect):
     d = read("fig1b")
-    ax = axes(fig, rect, left=.10, bottom=.24, top=.94)[0][0]
+    ax = axes(fig, rect, left=.10, bottom=.21, top=.96)[0][0]
     allv = []
     for i, task in enumerate(TASKS):
         for j, (group, (_, color)) in enumerate(SETS.items()):
@@ -85,14 +86,14 @@ def fig1b(fig, rect):
             allv.extend(v)
     ax.set_xlim(-.53, 4.53)
     ax.set_ylim(*bounds(allv, pad=.06))
-    ax.set_xticks(range(5), [LABEL[t] + ("*" if t in EXPLORATORY else "") for t in TASKS],
+    ax.set_xticks(range(5), [LABEL[t] for t in TASKS],
                   rotation=29, ha="right")
     finish(ax, xlabel="Outcome", ylabel="AUROC")
 
 
 def five_model_box(fig, rect, panel, value, ylabel, use_task_color=True):
     d = read(panel)
-    axs = task_row(fig, rect, left=.07, bottom=.24, top=.94, wspace=.040)
+    axs = task_row(fig, rect, left=.07, bottom=.19, top=.96, wspace=.032)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         color = TASK_COLOR[task] if use_task_color else COLORS["teal"]
@@ -118,7 +119,7 @@ def fig1c(fig, rect):
 
 def fig2a(fig, rect):
     d = read("fig2a")
-    ax = axes(fig, rect, left=.48, bottom=.12, top=.97)[0][0]
+    ax = axes(fig, rect, left=.43, bottom=.10, top=.965)[0][0]
     label = {"age": "Age", "gender": "Recorded Gender", "admission_source": "Admission Source",
              "hr_value": "Heart Rate", "rr_value": "Respiratory Rate",
              "sbp_value": "Systolic Blood Pressure", "dbp_value": "Diastolic Blood Pressure",
@@ -137,7 +138,8 @@ def fig2a(fig, rect):
             ax.barh(i + offset, q["median"], height=.27, color=light(color, .20),
                     edgecolor=color, linewidth=.45)
             ax.plot([q["min"], q["max"]], [i + offset] * 2, color=COLORS["ink"], lw=.5)
-            ax.plot(q["max"], i + offset, "|", color=COLORS["ink"], ms=3)
+            for end in (q["min"], q["max"]):
+                ax.plot(end, i + offset, "|", color=COLORS["ink"], ms=3)
     ax.axvline(.1, color=COLORS["gray_light"], lw=.7, ls=(0, (3, 2)))
     ax.set_xlim(0, d["max"].max() * 1.08)
     ax.set_yticks(range(len(names)), [label.get(c, c.replace("_", " ").title()
@@ -147,7 +149,7 @@ def fig2a(fig, rect):
 
 def fig2b(fig, rect):
     d = read("fig2b")
-    axs = task_column(fig, rect, left=.17, bottom=.12, top=.97)
+    axs = task_column(fig, rect, left=.17, bottom=.10, top=.965)
     for i, (ax, task) in enumerate(zip(axs, TASKS)):
         sub = d[d.task == task]
         for j, win in enumerate(WINDOWS):
@@ -160,6 +162,9 @@ def fig2b(fig, rect):
                     ax.bar(j + off, med, width=.29, color=light(color, .24),
                            edgecolor=color, linewidth=.5)
                     ax.plot([j + off] * 2, [lo, hi], color=COLORS["ink"], lw=.6)
+                    for end in (lo, hi):
+                        ax.plot([j + off - .065, j + off + .065], [end, end],
+                                color=COLORS["ink"], lw=.6)
         zero(ax)
         ax.set_xlim(-.5, 4.5)
         ax.set_ylim(*bounds(sub[["combined_gain", "observation_gain"]].to_numpy(), zero=True))
@@ -171,7 +176,7 @@ def fig2b(fig, rect):
 
 def fig2c(fig, rect):
     d = read("fig2c")
-    axs = task_column(fig, rect, left=.17, bottom=.12, top=.97)
+    axs = task_column(fig, rect, left=.17, bottom=.10, top=.965)
     for i, (ax, task) in enumerate(zip(axs, TASKS)):
         sub = d[d.task == task]
         for j, win in enumerate(WINDOWS):
@@ -189,7 +194,7 @@ def fig2c(fig, rect):
 
 def fig2d(fig, rect):
     d = read("fig2d")
-    axs = task_column(fig, rect, left=.28, bottom=.12, top=.97)
+    axs = task_column(fig, rect, left=.28, bottom=.10, top=.965)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for y, col, color in [(.26, "observation_gain_before", COLORS["teal"]),
@@ -210,7 +215,7 @@ def fig2d(fig, rect):
 
 def fig3a(fig, rect):
     d = read("fig3a")
-    ax = axes(fig, rect, left=.10, bottom=.23, top=.95)[0][0]
+    ax = axes(fig, rect, left=.10, bottom=.20, top=.96)[0][0]
     for i, task in enumerate(TASKS):
         sub = d[d.task == task]
         violin(ax, i, sub.combined_gain, COLORS["coral"], side="left", width=.31)
@@ -218,20 +223,20 @@ def fig3a(fig, rect):
     zero(ax)
     ax.set_xlim(-.5, 4.5)
     ax.set_ylim(*bounds(d[["combined_gain", "observation_gain"]].to_numpy(), zero=True))
-    ax.set_xticks(range(5), [LABEL[t] + ("*" if t in EXPLORATORY else "") for t in TASKS],
+    ax.set_xticks(range(5), [LABEL[t] for t in TASKS],
                   rotation=28, ha="right")
     finish(ax, xlabel="Outcome", ylabel="AUROC Gain")
 
 
 def fig3b(fig, rect):
     d = read("fig3b")
-    ax = axes(fig, rect, left=.33, bottom=.18, top=.95)[0][0]
+    ax = axes(fig, rect, left=.31, bottom=.16, top=.96)[0][0]
     for i, task in enumerate(TASKS):
         sina(ax, i, d[d.task == task].treatment_gain, TASK_COLOR[task], span=.16)
     zero(ax, "v")
     ax.set_xlim(*bounds(d.treatment_gain, zero=True))
     ax.set_ylim(-.52, 4.52)
-    ax.set_yticks(range(5), [LABEL[t] + ("*" if t in EXPLORATORY else "") for t in TASKS])
+    ax.set_yticks(range(5), [LABEL[t] for t in TASKS])
     finish(ax, xlabel="Treatment Gain")
 
 
@@ -242,7 +247,7 @@ def fig3c(fig, rect):
 
 def fig4a(fig, rect):
     d = read("fig4a")
-    axs = task_column(fig, rect, left=.19, bottom=.12, top=.97)
+    axs = task_column(fig, rect, left=.19, bottom=.10, top=.965, hspace=.060)
     for i, (ax, task) in enumerate(zip(axs, TASKS)):
         sub = d[d.task == task]
         for j, age in enumerate(AGES):
@@ -262,7 +267,7 @@ def fig4a(fig, rect):
 
 def fig4b(fig, rect):
     d = read("fig4b")
-    axs = task_column(fig, rect, left=.18, bottom=.12, top=.97)
+    axs = task_column(fig, rect, left=.18, bottom=.10, top=.965, hspace=.060)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         violin(ax, .5, sub[sub.environment == "internal"].age_gap_observation_gain,
@@ -283,7 +288,7 @@ def fig4c(fig, rect):
 
 def fig5a(fig, rect):
     d = read("fig5a")
-    ax = axes(fig, rect, left=.16, bottom=.26, top=.95)[0][0]
+    ax = axes(fig, rect, left=.14, bottom=.22, top=.96)[0][0]
     for i, task in enumerate(TASKS):
         sub = d[d.task == task]
         violin(ax, i, sub[sub.environment == "internal"].brier_difference,
@@ -293,7 +298,7 @@ def fig5a(fig, rect):
     zero(ax)
     ax.set_xlim(-.5, 4.5)
     ax.set_ylim(*bounds(d.brier_difference, zero=True))
-    ax.set_xticks(range(5), [LABEL[t] + ("*" if t in EXPLORATORY else "") for t in TASKS],
+    ax.set_xticks(range(5), [LABEL[t] for t in TASKS],
                   rotation=30, ha="right")
     finish(ax, xlabel="Outcome", ylabel="Brier Difference")
 
@@ -319,7 +324,7 @@ def ridge(ax, y, values, color, height=.55):
 
 def fig5b(fig, rect):
     d = read("fig5b")
-    ax = axes(fig, rect, left=.33, bottom=.17, top=.96)[0][0]
+    ax = axes(fig, rect, left=.31, bottom=.15, top=.96)[0][0]
     h = d.groupby(["task", "hospital_id"], as_index=False).brier_difference.mean()
     for i, task in enumerate(TASKS):
         ridge(ax, i, h[h.task == task].brier_difference, TASK_COLOR[task], height=.58)
@@ -330,13 +335,13 @@ def fig5b(fig, rect):
     zero(ax, "v")
     ax.set_xlim(*bounds(d.brier_difference, zero=True))
     ax.set_ylim(-.25, 4.75)
-    ax.set_yticks(range(5), [LABEL[t] + ("*" if t in EXPLORATORY else "") for t in TASKS])
+    ax.set_yticks(range(5), [LABEL[t] for t in TASKS])
     finish(ax, xlabel="Brier Difference")
 
 
 def fig5c(fig, rect):
     d = read("fig5c")
-    axs = task_row(fig, rect, left=.075, bottom=.20, top=.94, wspace=.04)
+    axs = task_row(fig, rect, left=.075, bottom=.17, top=.96, wspace=.032)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for _, q in sub.iterrows():
@@ -361,7 +366,7 @@ def fig5c(fig, rect):
 
 def context_or_diagnosis(fig, rect, panel, group, xlabel):
     d = read(panel)
-    axs = task_row(fig, rect, left=.13, bottom=.17, top=.95, wspace=.04)
+    axs = task_row(fig, rect, left=.13, bottom=.15, top=.96, wspace=.032)
     cats = sorted(d[group].dropna().unique(), key=str)
     category_labels = {0: "Other / Unclassified", 1: "Emergency",
                        2: "Transfer / Hospital", 3: "Elective / Procedure"}
@@ -390,7 +395,7 @@ def s2(fig, rect):
 
 def s3(fig, rect):
     d = read("s3")
-    axs = task_row(fig, rect, left=.08, bottom=.22, top=.94)
+    axs = task_row(fig, rect, left=.08, bottom=.19, top=.96)
     states = ["first_measurements", "first_plus_latest"]
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
@@ -419,14 +424,14 @@ def s4(fig, rect):
         ridge(ax, i, 100 * d[d.task == task].reversal_fraction, TASK_COLOR[task])
     ax.set_xlim(*bounds(100 * d.reversal_fraction, zero=True))
     ax.set_ylim(-.2, 4.75)
-    ax.set_yticks(range(5), [LABEL[t] + ("*" if t in EXPLORATORY else "") for t in TASKS])
+    ax.set_yticks(range(5), [LABEL[t] for t in TASKS])
     finish(ax, xlabel="Hospital-Level Reversal Rate (%)")
 
 
 def s5(fig, rect):
     d = read("s5")
-    grid = axes(fig, rect, cols=5, rows=5, left=.075, right=.99, bottom=.075,
-                top=.96, wspace=.025, hspace=.025)
+    grid = axes(fig, rect, cols=5, rows=5, left=.075, right=.99, bottom=.065,
+                top=.97, wspace=.025, hspace=.025)
     for i, task in enumerate(TASKS):
         for j, model in enumerate(MODELS):
             ax = grid[i][j]
@@ -442,7 +447,7 @@ def s5(fig, rect):
             if i == 0:
                 ax.set_title(M_LABEL[model], fontsize=FONT["category"], pad=2)
             if j == 0:
-                ax.set_ylabel(LABEL[task] + ("*" if task in EXPLORATORY else ""),
+                ax.set_ylabel(LABEL[task],
                               fontsize=FONT["category"])
             if i < 4:
                 ax.set_xticklabels([])
@@ -457,7 +462,7 @@ def s5(fig, rect):
 
 def s6(fig, rect):
     d = read("s6")
-    axs = task_row(fig, rect, left=.08, bottom=.23, top=.94)
+    axs = task_row(fig, rect, left=.08, bottom=.20, top=.96)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for j, model in enumerate(MODELS):
@@ -473,7 +478,7 @@ def s6(fig, rect):
 
 def s7(fig, rect):
     d = read("s7")
-    axs = task_row(fig, rect, left=.08, bottom=.23, top=.94)
+    axs = task_row(fig, rect, left=.08, bottom=.20, top=.96)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         per = sub.groupby(["model", "hospital_id"], as_index=False).age_gap_transfer_change.mean()
@@ -537,7 +542,7 @@ def render_panel(name):
 def render_composite(name):
     rows = COMPOSITION[name]
     heights = [SIZE[row[0]][1] for row in rows]
-    W = 190
+    W = CANVAS_MM
     H = sum(heights) + VERTICAL_GAP * (len(rows) - 1)
     canvas = figure(W, H)
     y = H

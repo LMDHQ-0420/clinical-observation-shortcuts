@@ -6,16 +6,16 @@
     "png"
   ],
   "dimensions_mm": {
-    "width": 190,
-    "height": 175
+    "width": 180,
+    "height": 180
   },
   "png": {
     "dpi": 500,
-    "width_px": 3740,
-    "height_px": 3444
+    "width_px": 3543,
+    "height_px": 3543
   },
   "plot_rows": 500,
-  "pdf_png_rms_600px": 19.12,
+  "pdf_png_rms_800px": 15.7,
   "checks": {
     "files": "pass",
     "dimensions": "pass",

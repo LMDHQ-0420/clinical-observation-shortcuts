@@ -55,9 +55,13 @@ def box(ax,pos,values,color,vertical=True,width=.26):
  if not len(v):return
  p10,q1,med,q3,p90=np.quantile(v,[.1,.25,.5,.75,.9]);
  if vertical:
-  ax.plot([pos,pos],[p10,p90],color=INK,lw=.7);ax.add_patch(Rectangle((pos-width/2,q1),width,max(q3-q1,1e-7),fc=light(color,.36),ec=GRAY,lw=.6,zorder=3));ax.plot([pos-width/2,pos+width/2],[med,med],color=INK,lw=1.1,zorder=4)
+  ax.plot([pos,pos],[p10,p90],color=INK,lw=.7,zorder=3)
+  for end in (p10,p90):ax.plot([pos-width*.23,pos+width*.23],[end,end],color=INK,lw=.7,zorder=4)
+  ax.add_patch(Rectangle((pos-width/2,q1),width,max(q3-q1,1e-7),fc=light(color,.36),ec=GRAY,lw=.6,zorder=3));ax.plot([pos-width/2,pos+width/2],[med,med],color=INK,lw=1.1,zorder=4)
  else:
-  ax.plot([p10,p90],[pos,pos],color=INK,lw=.7);ax.add_patch(Rectangle((q1,pos-width/2),max(q3-q1,1e-7),width,fc=light(color,.36),ec=GRAY,lw=.6,zorder=3));ax.plot([med,med],[pos-width/2,pos+width/2],color=INK,lw=1.1,zorder=4)
+  ax.plot([p10,p90],[pos,pos],color=INK,lw=.7,zorder=3)
+  for end in (p10,p90):ax.plot([end,end],[pos-width*.23,pos+width*.23],color=INK,lw=.7,zorder=4)
+  ax.add_patch(Rectangle((q1,pos-width/2),max(q3-q1,1e-7),width,fc=light(color,.36),ec=GRAY,lw=.6,zorder=3));ax.plot([med,med],[pos-width/2,pos+width/2],color=INK,lw=1.1,zorder=4)
 
 def sina(ax,y,values,color,span=.23):
  v=np.asarray(values,float);v=v[np.isfinite(v)]
