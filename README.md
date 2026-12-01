@@ -22,18 +22,38 @@ python scripts/build_poe_times.py
 python scripts/build_cohort.py --config configs/default.yaml --dataset mimic --output-dir data/processed/landmark_v2_staging
 python scripts/build_cohort.py --config configs/default.yaml --dataset eicu --output-dir data/processed/landmark_v2_staging
 python scripts/audit_prescription_poe_linkage.py
-python scripts/run_formal.py --stage run --workers 8
 ```
 
-长任务可按 `prepare`、`plan`、`train`、`infer`、`evaluate`、`collect`、`validate`、`promote` 分段运行。`train` 按每个具体输入组的 `fit_id` 与模型、预处理器 SHA 续跑；`infer` 只读取已完成权重；`evaluate/collect/validate` 不隐式训练或推理。正式总流程在 staging 内完成校验后再替换正式产物。
+原主网格历史流程的源码保留；当前扩展专项请使用下方独立阶段入口。旧单任务 `run_formal.py --stage run` 已加保护，避免覆盖扩展后的专项表。`train` 按每个具体输入组的 `fit_id` 与模型、预处理器 SHA 续跑；`infer` 只读取已完成权重；`evaluate/collect/validate` 不隐式训练或推理。正式总流程在 staging 内完成校验后再替换正式产物。
+
+## 24 h 五任务五算法专项扩展
+
+当前专项范围由 `configs/analysis_protocol.json` 的 `specialty_expansion` 唯一管理。状态增强只在 24 h 的 Clinical State + Treatment 和 Full Model 中增加六项最新生命体征；校准仅作用于冻结主网格的原状态模型。旧协议的 `probability_analysis` 和 `calibration_analysis` 字段保留为历史基线记录，不能用旧单任务入口覆盖扩展结果。
+
+```bash
+python scripts/specialty_expand.py --stage plan
+python scripts/specialty_expand.py --stage train --workers 8
+python scripts/specialty_expand.py --stage infer --workers 8
+python scripts/specialty_expand.py --stage state --workers 8
+python scripts/specialty_expand.py --stage calibrate
+python scripts/specialty_expand.py --stage audit-maps
+python scripts/specialty_expand.py --stage evaluate --workers 8
+python scripts/specialty_expand.py --stage probability --workers 8
+python scripts/specialty_expand.py --stage audit-probabilities
+python scripts/specialty_expand.py --stage validate
+python scripts/specialty_expand.py --stage report
+python scripts/specialty_expand.py --stage promote
+```
+
+计划、拟合和校准在 `outputs/.specialty_expansion_staging/` 中落盘；验证通过后才覆盖正式专项表。训练、推理、统计各阶段独立，失败后已完成配置按 SHA 和身份续跑。扩展实验仍只使用 24 h，其余主网格窗口保持 3/6/12/18/24 h。正式结果见 `outputs/specialty_expansion_report.md`。
 
 ## 结果
 
 - `outputs/exp1/model_metrics.csv.gz`、`gain_metrics.csv.gz`：逐配置×输入组指标和配对增益。
-- `outputs/exp2/`：固定测试集匹配、平衡、入院情境、诊断录入扩展及独立状态增强结果。24 h Hospital Death 的最新生命体征对照额外拟合 20 个模型；主模型网格为 2,500 个组拟合。
+- `outputs/exp2/`：固定测试集匹配、平衡、入院情境、诊断录入扩展及独立状态增强结果。24 h 五任务×五算法的最新生命体征对照共 250 个增强模型，其中 20 个沿用经过核验的原拟合；主模型网格仍为 2,500 个组拟合。
 - `outputs/exp3/`：内部来源分解与跨医院转移变化。
 - `outputs/exp4/`：年龄分组及年龄差转移。
-- `outputs/exp5/`：逐医院表现、反转比例与住院死亡 24 h 概率误差。
+- `outputs/exp5/`：逐医院表现、反转比例，以及五任务×五算法 24 h 专项概率误差与源验证集校准。
 - `outputs/models/`：本地模型、预处理器、完整内部和外部患者概率与来源 manifest；不推送原始数据或患者级产物。
 
 所有结果保留完整计算精度，单类别 AUROC 记为不可评估，Brier 可独立计算。五个种子是重复拟合，不是五倍独立患者。`fig/` 和论文在本轮保持原样。

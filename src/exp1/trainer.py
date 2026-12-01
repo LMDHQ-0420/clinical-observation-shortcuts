@@ -50,8 +50,8 @@ def prepare_frame(data_root: Path, task: str, window_h: int,
                   state_representation: str) -> pd.DataFrame:
     frame = pd.read_parquet(data_root / f"mimic_iv_{window_h}h.parquet")
     if state_representation == "first_plus_latest":
-        if window_h != 24 or task != "inhosp_mortality":
-            raise ValueError("状态增强仅用于 24 h Hospital Death")
+        if window_h != 24 or task not in TASKS:
+            raise ValueError("状态增强仅用于五任务的 24 h 风险集")
         side = pd.read_parquet(data_root / "mimic_iv_clinical_state.parquet")
         side = side.loc[side.window_h.eq(window_h)].copy()
         if side.duplicated(["stay_id", "window_h"]).any():

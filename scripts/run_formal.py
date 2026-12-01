@@ -683,6 +683,9 @@ def main():
         output_root.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/'configs/analysis_protocol.json',protocol_path)
     protocol=json.loads(protocol_path.read_text())
+    if 'specialty_expansion' in json.loads((ROOT/'configs/analysis_protocol.json').read_text()):
+        if a.stage in ('run','calibrate','validate','promote') or (a.stage=='evaluate' and a.evaluate_to=='state'):
+            raise RuntimeError('当前五任务专项请使用 scripts/specialty_expand.py；旧单任务入口会覆盖新专项表')
     registry=data_root/'split_registry.parquet'
     code_files=[path for folder in ('src','scripts','configs') for path in (ROOT/folder).rglob('*')
                 if path.is_file() and path.suffix in ('.py','.yaml','.json')]

@@ -57,10 +57,12 @@
 | `exp2/matched_task_balance_covariates.csv.gz` | 任务×窗口×种子×阶段×协变量 | 最终匹配人口每一项协变量的 SMD 和缺失覆盖。 |
 | `exp2/matched_metrics.csv.gz` | 任务×算法×窗口×种子×输入组 | 最终标签可评价匹配对指标、模型来源及平衡是否合格。 |
 | `exp2/matched_contrasts.csv.gz` | 任务×算法×窗口×种子 | 三增益与按匹配对同步抽样区间。 |
-| `exp2/state_control_metrics.csv.gz` | 两算法×五种子×两状态×两输入组 | 40 个模型的 AUROC 与 Brier；含 20 个主网格基线。 |
-| `exp2/state_control_contrasts.csv.gz` | 两算法×五种子 | 两状态 Observation Gain、前后变化与四模型同步区间。 |
-| `exp2/state_control_summary.csv.gz` | 两算法 | 先跨五种子求均值及配置完整性。 |
-| `exp2/state_control_coverage.csv` | 窗口×生命体征 | 最新可用值的覆盖人数与比例。 |
+| `exp2/state_control_metrics.csv.gz` | 五任务×五算法×24 h×五种子×两状态×两输入组 | 500 条 AUROC/Brier 指标；250 条原状态来自冻结主网格，250 条为增强状态。 |
+| `exp2/state_control_contrasts.csv.gz` | 五任务×五算法×24 h×五种子 | 125 条四预测严格配对对照；2000 次同步患者重采样及有效/无效次数。 |
+| `exp2/state_control_summary.csv.gz` | 五任务×五算法×24 h | 25 条五种子描述性均值、标准差与配置完整性。 |
+| `exp2/state_control_coverage.csv` | 窗口×生命体征 | 原风险集最新可用值覆盖人数与比例。 |
+| `exp2/state_control_task_coverage.csv.gz` | 任务×24 h×生命体征 | 任务已知标签人数、未知数、事件数和六项最新生命体征覆盖。 |
+| `exp2/state_control_model_refs.csv.gz` | 状态模型指标键 | 原主模型与增强模型的拟合、预测和评价身份。 |
 | `exp2/context_metrics.csv.gz`, `exp2/diagnosis_metrics.csv.gz` | 入院情境或截点前录入诊断分层 | 扩展分析增益；诊断未录入不等于疾病缺失。 |
 | `exp3/gain_components.csv.gz` | 内部配置×种子 | 来源分解的内部三增益。 |
 | `exp3/transfer_components.csv.gz` | 医院×配置×种子 | 同行外部减内部三来源变化。 |
@@ -74,16 +76,20 @@
 | `exp5/hospital_reversal.csv.gz` | 医院×任务 | 内部正增益且外部可评估配置中，外部负增益的分子、分母与比例。 |
 | `exp5/hospital_summary.csv.gz` | 任务×医院资格版本 | 完整配置先跨种子均值、医院内配置等权、医院间等权及5,000 次医院抽样区间。 |
 | `exp5/hospital_eligibility.csv` | 医院×任务×窗口 | 主资格 `n≥100、阳性≥5、阴性≥5` 与各类至少 50 的敏感性资格。 |
-| `exp5/probability_metrics.csv.gz` | 住院死亡 24h×LR/LightGBM×五种子×医院×两输入组 | AUROC、Brier 与来源。 |
-| `exp5/probability_contrasts.csv.gz` | 同配置×医院×种子 | Observation Gain、Brier 改善；合格医院附五种子同步患者抽样区间。 |
-| `exp5/probability_summary.csv.gz` | 模型×医院或医院等权总体 | 五种子均值、可评估医院数与患者/医院区间。 |
-| `exp5/calibration_maps.csv.gz` | 两算法×五种子×两输入组 | 20 个仅用源验证集拟合的带截距逻辑校准映射、来源身份与文件 SHA。 |
+| `exp5/probability_metrics.csv.gz` | 五任务×五算法×24 h×五种子×内部/外部范围×两输入组×概率版本 | AUROC、Brier、有效状态及冻结拟合与校准身份。 |
+| `exp5/probability_contrasts.csv.gz` | 同任务/算法/种子/范围/概率版本配对两输入组 | Observation Gain、Brier 改善与相反方向差值；合格医院附五种子同步患者抽样区间。 |
+| `exp5/probability_summary.csv.gz` | 任务×算法×医院或医院等权总体×概率版本 | 五种子均值、合格医院数；总体区间为 5000 次医院等权重采样。 |
+| `exp5/calibration_maps.csv.gz` | 五任务×五算法×24 h×五种子×两输入组 | 250 个源验证集拟合或核验复用的映射、来源身份、收敛审计与文件 SHA。 |
+| `exp5/calibration_convergence_audit.csv.gz` | 每个校准映射 | 独立复算系数、迭代次数和收敛警告。 |
+| `exp5/calibration_probability_audit.csv.gz` | 任务×算法×种子×输入组×数据集 | 校准前后非有限值、裁剪和新增并列概率审计。 |
 | `exp5/calibration_metrics.csv.gz` | 内部测试或外部医院×校准前/后/源验证集常数×配置 | AUROC、Brier、校准截距/斜率诊断及不可估计原因。 |
 | `exp5/calibration_bins.csv.gz` | 同配置×概率分箱 | 可靠性曲线需要的样本数、平均概率、观察事件率。 |
-| `exp5/calibration_summary.csv.gz` | 数据集×模型×输入组×范围×概率版本 | 医院等权或患者汇集点估计；医院等权仅用既定资格医院。 |
+| `exp5/calibration_summary.csv.gz` | 数据集×任务×算法×输入组×范围×概率版本 | 患者汇集或合格医院指标均值；医院等权正式差值见 `probability_summary.csv.gz`。 |
 
 外部两项死亡结局为主分析；AKI、Deterioration、Escalation 是完整保留的探索性结果，定义差异见协议与不确定性审计。
 
 本轮 `calibrate` 是显式独立阶段：映射只读取源医院验证集概率与标签；`evaluate` 只读取已冻结映射。状态增强 20 个拟合仍单独计数，映射不计入主模型拟合。内部五个种子测试患者不同，不能套用外部共享患者的同步矩阵抽样。
 
 公开轻量包保存在 `outputs/landmark_v3_public_evidence.zip`。该包仅收代码、合成测试、协议、官方非患者字典摘录和汇总证据；患者级概率、真实患者键、完整匹配对与权重仅保存在本地。
+
+专项差值统一为 `observation_gain = AUROC_full − AUROC_reference`、`brier_improvement = Brier_reference − Brier_full`、`brier_difference = Brier_full − Brier_reference`。原始与源校准概率由 `variant` 分开，`task/model/window_h/seed/predictor_set/state_representation` 是模型与映射的完整配置键；评价记录另含 `dataset/scope/hospital_id/variant`。外部 AKI、Deterioration 与 Escalation 维持探索性终点标记。

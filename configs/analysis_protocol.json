@@ -91,13 +91,29 @@
   "calibration_analysis": {
     "task": "inhosp_mortality",
     "window_h": 24,
-    "models": ["lr", "lgbm"],
-    "predictor_sets": ["clinical_state_treatment", "full_model"],
-    "seeds": [42, 43, 44, 45, 46],
+    "models": [
+      "lr",
+      "lgbm"
+    ],
+    "predictor_sets": [
+      "clinical_state_treatment",
+      "full_model"
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
     "mapping_count": 20,
     "method": "logit-logistic-intercept-v1",
-    "probability_clip": 0.000001,
-    "logistic_regression": {"C": 1000000, "solver": "lbfgs", "max_iter": 1000},
+    "probability_clip": 1e-06,
+    "logistic_regression": {
+      "C": 1000000,
+      "solver": "lbfgs",
+      "max_iter": 1000
+    },
     "mapping_fit_population": "source validation only; LightGBM validation also used for early stopping",
     "evaluation_population": "source test and external hospitals; frozen maps only",
     "constant_baseline": "source validation event rate"
@@ -131,5 +147,52 @@
   },
   "exploratory_grid_bootstrap": 0,
   "vasopressor_definition": "MIMIC inputevents positive amount; eICU infusionDrug positive drugrate or infusionrate; source recording coverage differs",
-  "escalation_episode_gap": "merge same-support MIMIC intervals when overlapping or separated by no more than 60 minutes; new class if merged episode begins strictly after cutoff"
+  "escalation_episode_gap": "merge same-support MIMIC intervals when overlapping or separated by no more than 60 minutes; new class if merged episode begins strictly after cutoff",
+  "specialty_expansion": {
+    "analysis_id": "specialty-five-task-five-model-24h-v1",
+    "task_scope": [
+      "icu_mortality",
+      "inhosp_mortality",
+      "aki",
+      "deterioration",
+      "escalation"
+    ],
+    "model_scope": [
+      "lr",
+      "rf",
+      "xgb",
+      "lgbm",
+      "mlp"
+    ],
+    "window_h": 24,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "predictor_sets": [
+      "clinical_state_treatment",
+      "full_model"
+    ],
+    "state_representations": [
+      "first_measurements",
+      "first_plus_latest"
+    ],
+    "enhanced_external_inference": false,
+    "calibration_target_state": "first_measurements",
+    "state_patient_bootstrap": 2000,
+    "hospital_patient_bootstrap": 200,
+    "hospital_bootstrap": 5000,
+    "external_primary_tasks": [
+      "icu_mortality",
+      "inhosp_mortality"
+    ],
+    "external_exploratory_tasks": [
+      "aki",
+      "deterioration",
+      "escalation"
+    ]
+  }
 }

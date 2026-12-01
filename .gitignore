@@ -33,6 +33,13 @@ __pycache__/
 !/outputs/model_registry.csv.gz
 !/outputs/run_log.jsonl
 !/outputs/validation_report.json
+!/outputs/specialty_plan.csv.gz
+!/outputs/specialty_run_log.jsonl
+!/outputs/specialty_validation_report.json
+!/outputs/specialty_result_sha256.json
+!/outputs/specialty_evidence_manifest.json
+!/outputs/specialty_expansion_report.md
+!/outputs/specialty_public_evidence.zip
 !/outputs/landmark_v3_final_report.md
 !/outputs/landmark_v3_public_evidence.zip
 !/outputs/baseline_exp1_config_summary.csv.gz
@@ -56,6 +63,8 @@ __pycache__/
 !/outputs/exp2/state_control_metrics.csv.gz
 !/outputs/exp2/state_control_contrasts.csv.gz
 !/outputs/exp2/state_control_summary.csv.gz
+!/outputs/exp2/state_control_model_refs.csv.gz
+!/outputs/exp2/state_control_task_coverage.csv.gz
 !/outputs/exp2/state_control_coverage.csv
 !/outputs/exp2/matching_protocol.json
 !/outputs/exp3/gain_components.csv.gz
@@ -75,6 +84,8 @@ __pycache__/
 !/outputs/exp5/probability_contrasts.csv.gz
 !/outputs/exp5/probability_summary.csv.gz
 !/outputs/exp5/calibration_maps.csv.gz
+!/outputs/exp5/calibration_convergence_audit.csv.gz
+!/outputs/exp5/calibration_probability_audit.csv.gz
 !/outputs/exp5/calibration_metrics.csv.gz
 !/outputs/exp5/calibration_bins.csv.gz
 !/outputs/exp5/calibration_summary.csv.gz
