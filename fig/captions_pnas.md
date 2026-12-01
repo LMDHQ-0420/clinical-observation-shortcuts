@@ -40,7 +40,7 @@ All main figures use five outcomes (ICU Death, Hospital Death, AKI, Deterioratio
 
 **S2 / 补图 S2 — Recorded Diagnosis / 记录诊断。** Horizontal boxes show Observation Gain by recorded diagnosis stratum and outcome, with the same box statistics as S1. 横向箱体展示各记录诊断分层和结局的观察增益，箱体统计与 S1 一致。
 
-**S3 / 补图 S3 — Absolute AUROC Before And After State Enhancement / 状态增强前后的绝对 AUROC。** Four boxes per algorithm compare Clinical State + Treatment and Full Model under First Measurements and First + Latest Measurements at 24 h. Each box contains five seed values; the colored point is the five-seed mean for that algorithm, with black median, quartiles, and 10th–90th percentile whiskers. 每算法四个箱体对比 24 h 时两种输入组在初次测量及初次加最新测量条件下的绝对 AUROC；每箱体为五种子值，彩点为对应算法五种子均值；黑线、箱体和须分别为中位数、四分位距和第 10–90 百分位。
+**S3 / 补图 S3 — Absolute AUROC Before And After State Enhancement / 状态增强前后的绝对 AUROC。** Four colored boxes per algorithm compare Clinical State + Treatment and Full Model under First Measurements (blue and teal) and First + Latest Measurements (orange and purple) at 24 h. Each box contains five seed values; the black line, box, and whiskers show the median, interquartile range, and 10th–90th percentiles. 每算法四个彩色箱体对比 24 h 时两种输入组在初次测量（蓝、青绿）及初次加最新测量（橙、紫）条件下的绝对 AUROC；每箱体为五种子值，黑线、箱体和须分别表示中位数、四分位距和第 10–90 百分位。
 
 **S4 / 补图 S4 — Hospital-Level Reversal Rate / 医院层面反转比例。** Each colored ridge is the hospital distribution of the percentage of eligible configurations whose five-seed mean Observation Gain is negative among configurations with positive internal five-seed mean; black and gray marks show median and quartiles. 每条彩色山脊是医院中内部五种子平均观察增益为正、外部五种子平均为负的配置比例分布，黑/灰标记为中位数/四分位数。
 

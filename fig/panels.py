@@ -19,6 +19,12 @@ ROOT = Path(__file__).resolve().parent
 LABEL = dict(zip(TASKS, TASK_LABELS))
 M_LABEL = dict(zip(MODELS, MODEL_LABELS))
 AGES = ["<45", "45-64", "65-80", ">80"]
+S3_GROUPS = (
+    ("first_measurements", "clinical_state_treatment", "First: State + Treatment", COLORS["blue"]),
+    ("first_measurements", "full_model", "First: Full Model", COLORS["teal"]),
+    ("first_plus_latest", "clinical_state_treatment", "First + Latest: State + Treatment", COLORS["orange"]),
+    ("first_plus_latest", "full_model", "First + Latest: Full Model", COLORS["purple"]),
+)
 SIZE = {
     "fig1a": (80, 74), "fig1b": (95, 74), "fig1c": (180, 72),
     "fig2a": (87.5, 88), "fig2b": (87.5, 88),
@@ -397,20 +403,15 @@ def s2(fig, rect):
 def s3(fig, rect):
     d = read("s3")
     axs = task_row(fig, rect, left=.08, bottom=.11, top=.96, wspace=.05)
-    states = ["first_measurements", "first_plus_latest"]
+    offsets = (-.29, -.11, .11, .29)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for j, model in enumerate(MODELS):
-            for k, state in enumerate(states):
-                for l, predictor in enumerate(["clinical_state_treatment", "full_model"]):
-                    v = sub[(sub.model == model) & (sub.state_representation == state)
-                            & (sub.predictor_set == predictor)].auroc
-                    if len(v):
-                        color = COLORS["slate"] if l == 0 else COLORS["teal"]
-                        position = j + (k - .5) * .40 + (l - .5) * .18
-                        box(ax, position, v, color, width=.15)
-                        ax.plot(position, v.mean(), "o", ms=2.3,
-                                mfc=MODEL_COLOR[model], mec="white", mew=.2, zorder=5)
+            for offset, (state, predictor, _, color) in zip(offsets, S3_GROUPS):
+                v = sub[(sub.model == model) & (sub.state_representation == state)
+                        & (sub.predictor_set == predictor)].auroc
+                if len(v):
+                    box(ax, j + offset, v, color, width=.15)
         ax.set_xlim(-.55, 4.55)
         ax.set_ylim(*bounds(sub.auroc))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
@@ -518,10 +519,7 @@ LEGENDS = {
     "fig5a": [("MIMIC-IV Internal", COLORS["blue"]), ("eICU External", COLORS["coral"])],
     "fig5b": [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
     "fig5c": [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
-    "s3": [("Clinical State + Treatment", COLORS["slate"]),
-           ("Full Model", COLORS["teal"]),
-           ("First Measurements (Left Pair)", COLORS["gray"]),
-           ("First + Latest Measurements (Right Pair)", COLORS["ink"])],
+    "s3": [(label, color) for _, _, label, color in S3_GROUPS],
     "s5": [("Clinical State + Treatment", COLORS["slate"]), ("Full Model", COLORS["teal"])],
 }
 
@@ -533,8 +531,13 @@ def render_panel(name):
     export(canvas, ROOT / name, name)
     if name in LEGENDS:
         entries = LEGENDS[name]
-        handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
-                          label=label) for label, color in entries]
-        legend_canvas = legend_figure(handles, min(175, max(45, len(entries) * 25)),
-                                      8 if len(entries) <= 5 else 13, min(len(entries), 5))
+        if name == "s3":
+            handles = [Patch(facecolor=light(color, .36), edgecolor=COLORS["gray"],
+                             linewidth=.6, label=label) for label, color in entries]
+            legend_canvas = legend_figure(handles, 145, 14, 2)
+        else:
+            handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
+                              label=label) for label, color in entries]
+            legend_canvas = legend_figure(handles, min(175, max(45, len(entries) * 25)),
+                                          8 if len(entries) <= 5 else 13, min(len(entries), 5))
         export(legend_canvas, ROOT / name, name + "-legend")
