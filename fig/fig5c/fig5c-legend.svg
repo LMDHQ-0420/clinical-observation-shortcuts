@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-01T23:04:30.520507</dc:date>
+    <dc:date>2026-12-01T23:30:46.846479</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ z
   <g id="legend_1">
    <g id="line2d_1">
     <defs>
-     <path id="m60b9afb17d" d="M 0 1.5
+     <path id="m8803d4bd65" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -45,7 +45,7 @@ z
 " style="stroke: #3264b0"/>
     </defs>
     <g>
-     <use xlink:href="#m60b9afb17d" x="93.455948" y="10.809333" style="fill: #3264b0; stroke: #3264b0"/>
+     <use xlink:href="#m8803d4bd65" x="93.455948" y="10.809333" style="fill: #3264b0; stroke: #3264b0"/>
     </g>
    </g>
    <g id="text_1">
@@ -53,7 +53,7 @@ z
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="m0fa3196bd5" d="M 0 1.5
+     <path id="m56390c616e" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -66,7 +66,7 @@ z
 " style="stroke: #d9574f"/>
     </defs>
     <g>
-     <use xlink:href="#m0fa3196bd5" x="122.909979" y="10.809333" style="fill: #d9574f; stroke: #d9574f"/>
+     <use xlink:href="#m56390c616e" x="122.909979" y="10.809333" style="fill: #d9574f; stroke: #d9574f"/>
     </g>
    </g>
    <g id="text_2">
@@ -74,7 +74,7 @@ z
    </g>
    <g id="line2d_3">
     <defs>
-     <path id="me8754282fc" d="M 0 1.5
+     <path id="m94ade0fc99" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -87,7 +87,7 @@ z
 " style="stroke: #178c8c"/>
     </defs>
     <g>
-     <use xlink:href="#me8754282fc" x="152.681198" y="10.809333" style="fill: #178c8c; stroke: #178c8c"/>
+     <use xlink:href="#m94ade0fc99" x="152.681198" y="10.809333" style="fill: #178c8c; stroke: #178c8c"/>
     </g>
    </g>
    <g id="text_3">
@@ -95,7 +95,7 @@ z
    </g>
    <g id="line2d_4">
     <defs>
-     <path id="m0a433d3fe4" d="M 0 1.5
+     <path id="m474f65dc39" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -108,7 +108,7 @@ z
 " style="stroke: #e08b2c"/>
     </defs>
     <g>
-     <use xlink:href="#m0a433d3fe4" x="197.932073" y="10.809333" style="fill: #e08b2c; stroke: #e08b2c"/>
+     <use xlink:href="#m474f65dc39" x="197.932073" y="10.809333" style="fill: #e08b2c; stroke: #e08b2c"/>
     </g>
    </g>
    <g id="text_4">
@@ -116,7 +116,7 @@ z
    </g>
    <g id="line2d_5">
     <defs>
-     <path id="m22a113acc3" d="M 0 1.5
+     <path id="mdba882d196" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -129,7 +129,7 @@ z
 " style="stroke: #7651b5"/>
     </defs>
     <g>
-     <use xlink:href="#m22a113acc3" x="245.759417" y="10.809333" style="fill: #7651b5; stroke: #7651b5"/>
+     <use xlink:href="#mdba882d196" x="245.759417" y="10.809333" style="fill: #7651b5; stroke: #7651b5"/>
     </g>
    </g>
    <g id="text_5">

@@ -1,7 +1,7 @@
 version: 2
 units: mm
 publication_override: null
-size_source: user_180mm_square_canvas
+size_source: user_180mm_manual_panel_plan
 vertical_gap: 4
 rows:
 - id: fig1-row-1
@@ -9,21 +9,21 @@ rows:
   target_height: 74
   horizontal_gaps:
   - 5
-  figures: &id001
+  figures:
   - fig1a
   - fig1b
 - id: fig1-row-2
   target_width: 180
   target_height: 102
   horizontal_gaps: []
-  figures: &id002
+  figures:
   - fig1c
 - id: fig2-row-1
   target_width: 180
   target_height: 88
   horizontal_gaps:
   - 5
-  figures: &id003
+  figures:
   - fig2a
   - fig2b
 - id: fig2-row-2
@@ -31,7 +31,7 @@ rows:
   target_height: 88
   horizontal_gaps:
   - 5
-  figures: &id004
+  figures:
   - fig2c
   - fig2d
 - id: fig3-row-1
@@ -39,74 +39,43 @@ rows:
   target_height: 80
   horizontal_gaps:
   - 5
-  figures: &id005
+  figures:
   - fig3a
   - fig3b
 - id: fig3-row-2
   target_width: 180
   target_height: 96
   horizontal_gaps: []
-  figures: &id006
+  figures:
   - fig3c
 - id: fig4-row-1
   target_width: 180
   target_height: 105
   horizontal_gaps:
   - 5
-  figures: &id007
+  figures:
   - fig4a
   - fig4b
 - id: fig4-row-2
   target_width: 180
   target_height: 71
   horizontal_gaps: []
-  figures: &id008
+  figures:
   - fig4c
 - id: fig5-row-1
   target_width: 180
   target_height: 90
   horizontal_gaps:
   - 5
-  figures: &id009
+  figures:
   - fig5a
   - fig5b
 - id: fig5-row-2
   target_width: 180
   target_height: 86
   horizontal_gaps: []
-  figures: &id010
+  figures:
   - fig5c
-composites:
-  fig1:
-    width: 180
-    height: 180
-    rows:
-    - *id001
-    - *id002
-  fig2:
-    width: 180
-    height: 180
-    rows:
-    - *id003
-    - *id004
-  fig3:
-    width: 180
-    height: 180
-    rows:
-    - *id005
-    - *id006
-  fig4:
-    width: 180
-    height: 180
-    rows:
-    - *id007
-    - *id008
-  fig5:
-    width: 180
-    height: 180
-    rows:
-    - *id009
-    - *id010
 figures:
 - id: fig1a
   directory: code/fig/fig1a

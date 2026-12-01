@@ -30,6 +30,7 @@ def raster_consistency(pdf_path, png_path):
     assert rms<26, (pdf_path,rms)
     return round(rms,2)
 import pandas as pd
+import numpy as np
 from panels import SIZE, COMPOSITION, GAP, VERTICAL_GAP, CANVAS_MM
 
 ROOT=Path(__file__).resolve().parent
@@ -54,6 +55,17 @@ for name, (w,h) in SIZE.items():
     expected=(round(w/25.4*500),round(h/25.4*500))
     assert all(abs(a-b)<=1 for a,b in zip(png.size,expected)), (name,png.size,expected)
     assert abs(png.info['dpi'][0]-500)<1 and abs(png.info['dpi'][1]-500)<1, name
+    ink=np.asarray(png.convert('RGB')).min(axis=2)<238
+    ys,xs=np.where(ink)
+    assert len(xs)>0, name
+    mm_per_px=25.4/500
+    outer_margin_mm={
+        'left':round(xs.min()*mm_per_px,2),
+        'right':round((png.width-1-xs.max())*mm_per_px,2),
+        'top':round(ys.min()*mm_per_px,2),
+        'bottom':round((png.height-1-ys.max())*mm_per_px,2),
+    }
+    assert max(outer_margin_mm.values())<=4, (name,outer_margin_mm)
     prohibited=['Disease Only','Disease + Observation','Observation Only','Raw ODI',
                 'Residual ODI','Reference Gain','ODI Contraction','Sepsis','Provisional']
     assert not any(x in text for x in prohibited), name
@@ -70,29 +82,16 @@ for name, (w,h) in SIZE.items():
       'dimensions_mm':{'width':w,'height':h},
       'png':{'dpi':500,'width_px':png.width,'height_px':png.height},
       'plot_rows':None if data is None else len(data),
+      'outer_margin_mm':outer_margin_mm,
       'pdf_png_rms_800px':rms,
       'checks':{'files':'pass','dimensions':'pass','font':'pass','color':'manual-pass',
                 'data_scope':'pass','pdf_png_consistency':'pass',
-                'visual_preview':'manual-pass','write_boundary':'pass'},
+                'visual_preview':'manual-pass','outer_margin':'pass',
+                'write_boundary':'pass'},
       'exceptions':['User-specified original palette overrides skill default palette.'],
     }
     (folder/'qa-report.json').write_text(json.dumps(report,indent=2))
     REPORT[name]=report
-for big, rows in COMPOSITION.items():
-    h=sum(SIZE[row[0]][1] for row in rows)+VERTICAL_GAP*(len(rows)-1)
-    assert h == CANVAS_MM, big
-    folder=ROOT/'assembled'
-    paths={e:folder/f'{big}.{e}' for e in ('pdf','svg','png')}
-    assert all(p.is_file() for p in paths.values()),big
-    pages,pw,ph,fonts,text=pdf_info(paths['pdf'])
-    assert pages==1
-    assert abs(pw-CANVAS_MM*72/25.4)<.03
-    assert abs(ph-h*72/25.4)<.03
-    png=Image.open(paths['png'])
-    assert all(abs(a-b)<=1 for a,b in zip(png.size,
-               (round(CANVAS_MM/25.4*500),round(h/25.4*500))))
-    rms=raster_consistency(paths['pdf'],paths['png'])
-    REPORT[big]={'dimensions_mm':[CANVAS_MM,h],'png_px':list(png.size),
-                 'pdf_png_rms_800px':rms,'checks':'pass'}
+assert not (ROOT/'assembled').exists(), 'automatic composites are no longer delivered'
 (ROOT/'qa_pnas_summary.json').write_text(json.dumps(REPORT,indent=2))
-print(f'PASS: {len(SIZE)} panels; {len(COMPOSITION)} composites; 500 dpi; Arial; exact rows')
+print(f'PASS: {len(SIZE)} individual panels; 500 dpi; Arial; manual row sizes')

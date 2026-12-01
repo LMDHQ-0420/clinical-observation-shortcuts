@@ -77,7 +77,7 @@ def finish(ax,xlabel=None,ylabel=None):
  if ylabel:ax.set_ylabel(ylabel,fontweight='bold')
 
 def draw_fig1a(fig,r):
- x,y,w,h=r; ax=fig.add_axes([x+w*.02,y+h*.08,w*.96,h*.88]);ax.set_axis_off();ax.set_xlim(0,10);ax.set_ylim(0,10)
+ x,y,w,h=r; ax=fig.add_axes([x+w*.02,y+h*.08,w*.96,h*.91]);ax.set_axis_off();ax.set_xlim(0,10);ax.set_ylim(0,8.95)
  def node(px,py,txt,color,width=2.5):ax.add_patch(Rectangle((px-width/2,py-.5),width,1,facecolor=light(color,.6),edgecolor=color,lw=.8));ax.text(px,py,txt,ha='center',va='center',fontsize=FONT['tick'],color=INK)
  for px,txt,col in [(1.7,'Patient State',COLORS['blue']),(5,'Clinician Observation',COLORS['orange']),(8.3,'Recorded Treatment',COLORS['slate'])]:node(px,8.2,txt,col,2.9)
  ax.annotate('',(5,6.55),(1.7,7.65),arrowprops=dict(arrowstyle='->',lw=.7,color=GRAY));ax.annotate('',(5,6.55),(5,7.65),arrowprops=dict(arrowstyle='->',lw=.7,color=GRAY));ax.annotate('',(5,6.55),(8.3,7.65),arrowprops=dict(arrowstyle='->',lw=.7,color=GRAY));node(5,6,'Clinical Record',COLORS['teal'],3)

@@ -15,7 +15,13 @@
     "height_px": 1574
   },
   "plot_rows": 625,
-  "pdf_png_rms_800px": 18.51,
+  "outer_margin_mm": {
+    "left": 1.98,
+    "right": 1.78,
+    "top": 3.0,
+    "bottom": 3.2
+  },
+  "pdf_png_rms_800px": 18.11,
   "checks": {
     "files": "pass",
     "dimensions": "pass",
@@ -24,6 +30,7 @@
     "data_scope": "pass",
     "pdf_png_consistency": "pass",
     "visual_preview": "manual-pass",
+    "outer_margin": "pass",
     "write_boundary": "pass"
   },
   "exceptions": [

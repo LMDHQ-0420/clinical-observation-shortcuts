@@ -84,11 +84,8 @@ for big, rows in COMPOSITION.items():
                      "figures": row})
 plan = {
     "version": 2, "units": "mm", "publication_override": None,
-    "size_source": "user_180mm_square_canvas",
+    "size_source": "user_180mm_manual_panel_plan",
     "vertical_gap": VERTICAL_GAP, "rows": ROWS,
-    "composites": {k: {"width": CANVAS_MM, "height": sum(SIZE[r[0]][1] for r in rows)
-                    + VERTICAL_GAP*(len(rows)-1), "rows": rows}
-                   for k, rows in COMPOSITION.items()},
     "figures": [{"id": k, "directory": f"code/fig/{k}", "width": v[0],
                  "height": v[1], "size_source": "user_layout"} for k, v in SIZE.items()],
 }

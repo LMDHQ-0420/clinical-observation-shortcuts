@@ -16,7 +16,13 @@
       "height_px": 1456
     },
     "plot_rows": null,
-    "pdf_png_rms_800px": 20.47,
+    "outer_margin_mm": {
+      "left": 3.35,
+      "right": 3.3,
+      "top": 2.44,
+      "bottom": 1.63
+    },
+    "pdf_png_rms_800px": 19.49,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -25,6 +31,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -48,7 +55,13 @@
       "height_px": 1456
     },
     "plot_rows": 2500,
-    "pdf_png_rms_800px": 18.4,
+    "outer_margin_mm": {
+      "left": 1.42,
+      "right": 1.68,
+      "top": 2.79,
+      "bottom": 2.54
+    },
+    "pdf_png_rms_800px": 18.56,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -57,6 +70,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -80,7 +94,13 @@
       "height_px": 2007
     },
     "plot_rows": 625,
-    "pdf_png_rms_800px": 21.94,
+    "outer_margin_mm": {
+      "left": 0.76,
+      "right": 1.57,
+      "top": 1.52,
+      "bottom": 2.49
+    },
+    "pdf_png_rms_800px": 22.68,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -89,6 +109,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -112,7 +133,13 @@
       "height_px": 1732
     },
     "plot_rows": 30,
-    "pdf_png_rms_800px": 22.15,
+    "outer_margin_mm": {
+      "left": 1.37,
+      "right": 1.52,
+      "top": 2.9,
+      "bottom": 2.13
+    },
+    "pdf_png_rms_800px": 22.32,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -121,6 +148,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -144,7 +172,13 @@
       "height_px": 1732
     },
     "plot_rows": 535,
-    "pdf_png_rms_800px": 20.45,
+    "outer_margin_mm": {
+      "left": 3.61,
+      "right": 1.52,
+      "top": 0.51,
+      "bottom": 1.47
+    },
+    "pdf_png_rms_800px": 19.98,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -153,6 +187,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -176,7 +211,13 @@
       "height_px": 1732
     },
     "plot_rows": 535,
-    "pdf_png_rms_800px": 19.15,
+    "outer_margin_mm": {
+      "left": 2.44,
+      "right": 1.52,
+      "top": 0.51,
+      "bottom": 1.47
+    },
+    "pdf_png_rms_800px": 18.98,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -185,6 +226,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -208,7 +250,13 @@
       "height_px": 1732
     },
     "plot_rows": 125,
-    "pdf_png_rms_800px": 22.62,
+    "outer_margin_mm": {
+      "left": 1.98,
+      "right": 1.52,
+      "top": 0.51,
+      "bottom": 2.13
+    },
+    "pdf_png_rms_800px": 22.88,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -217,6 +265,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -240,7 +289,13 @@
       "height_px": 1574
     },
     "plot_rows": 625,
-    "pdf_png_rms_800px": 18.51,
+    "outer_margin_mm": {
+      "left": 1.98,
+      "right": 1.78,
+      "top": 3.0,
+      "bottom": 3.2
+    },
+    "pdf_png_rms_800px": 18.11,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -249,6 +304,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -272,7 +328,13 @@
       "height_px": 1574
     },
     "plot_rows": 625,
-    "pdf_png_rms_800px": 16.73,
+    "outer_margin_mm": {
+      "left": 2.69,
+      "right": 1.27,
+      "top": 3.0,
+      "bottom": 2.9
+    },
+    "pdf_png_rms_800px": 17.43,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -281,6 +343,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -304,7 +367,13 @@
       "height_px": 1889
     },
     "plot_rows": 625,
-    "pdf_png_rms_800px": 20.32,
+    "outer_margin_mm": {
+      "left": 1.88,
+      "right": 1.57,
+      "top": 1.27,
+      "bottom": 2.49
+    },
+    "pdf_png_rms_800px": 20.97,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -313,6 +382,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -336,7 +406,13 @@
       "height_px": 2066
     },
     "plot_rows": 5000,
-    "pdf_png_rms_800px": 14.47,
+    "outer_margin_mm": {
+      "left": 3.4,
+      "right": 1.78,
+      "top": 1.12,
+      "bottom": 3.15
+    },
+    "pdf_png_rms_800px": 14.51,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -345,6 +421,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -368,7 +445,13 @@
       "height_px": 2066
     },
     "plot_rows": 1250,
-    "pdf_png_rms_800px": 20.61,
+    "outer_margin_mm": {
+      "left": 2.84,
+      "right": 1.27,
+      "top": 1.12,
+      "bottom": 3.15
+    },
+    "pdf_png_rms_800px": 20.54,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -377,6 +460,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -400,7 +484,13 @@
       "height_px": 1397
     },
     "plot_rows": 625,
-    "pdf_png_rms_800px": 22.53,
+    "outer_margin_mm": {
+      "left": 3.0,
+      "right": 1.57,
+      "top": 0.3,
+      "bottom": 2.54
+    },
+    "pdf_png_rms_800px": 24.03,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -409,6 +499,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -432,7 +523,13 @@
       "height_px": 1771
     },
     "plot_rows": 250,
-    "pdf_png_rms_800px": 13.29,
+    "outer_margin_mm": {
+      "left": 2.74,
+      "right": 1.52,
+      "top": 3.4,
+      "bottom": 2.59
+    },
+    "pdf_png_rms_800px": 13.56,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -441,6 +538,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -464,7 +562,13 @@
       "height_px": 1771
     },
     "plot_rows": 3070,
-    "pdf_png_rms_800px": 11.17,
+    "outer_margin_mm": {
+      "left": 3.86,
+      "right": 1.52,
+      "top": 3.4,
+      "bottom": 3.2
+    },
+    "pdf_png_rms_800px": 11.26,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -473,6 +577,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -496,7 +601,13 @@
       "height_px": 1692
     },
     "plot_rows": 25,
-    "pdf_png_rms_800px": 20.01,
+    "outer_margin_mm": {
+      "left": 1.63,
+      "right": 1.57,
+      "top": 0.86,
+      "bottom": 1.88
+    },
+    "pdf_png_rms_800px": 24.69,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -505,6 +616,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -528,7 +640,13 @@
       "height_px": 1771
     },
     "plot_rows": 2500,
-    "pdf_png_rms_800px": 17.66,
+    "outer_margin_mm": {
+      "left": 3.96,
+      "right": 1.57,
+      "top": 1.02,
+      "bottom": 2.29
+    },
+    "pdf_png_rms_800px": 18.0,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -537,6 +655,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -560,7 +679,13 @@
       "height_px": 1771
     },
     "plot_rows": 3750,
-    "pdf_png_rms_800px": 18.35,
+    "outer_margin_mm": {
+      "left": 1.37,
+      "right": 1.57,
+      "top": 1.02,
+      "bottom": 2.29
+    },
+    "pdf_png_rms_800px": 18.44,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -569,6 +694,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -592,7 +718,13 @@
       "height_px": 1771
     },
     "plot_rows": 500,
-    "pdf_png_rms_800px": 20.08,
+    "outer_margin_mm": {
+      "left": 3.76,
+      "right": 1.57,
+      "top": 1.02,
+      "bottom": 2.29
+    },
+    "pdf_png_rms_800px": 20.72,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -601,6 +733,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -624,7 +757,13 @@
       "height_px": 1673
     },
     "plot_rows": 713,
-    "pdf_png_rms_800px": 12.57,
+    "outer_margin_mm": {
+      "left": 1.68,
+      "right": 3.4,
+      "top": 3.25,
+      "bottom": 2.03
+    },
+    "pdf_png_rms_800px": 10.35,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -633,6 +772,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -656,7 +796,13 @@
       "height_px": 3543
     },
     "plot_rows": 500,
-    "pdf_png_rms_800px": 15.7,
+    "outer_margin_mm": {
+      "left": 2.59,
+      "right": 1.68,
+      "top": 2.84,
+      "bottom": 2.59
+    },
+    "pdf_png_rms_800px": 15.71,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -665,6 +811,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -688,7 +835,13 @@
       "height_px": 1870
     },
     "plot_rows": 2000,
-    "pdf_png_rms_800px": 23.21,
+    "outer_margin_mm": {
+      "left": 2.54,
+      "right": 1.57,
+      "top": 1.22,
+      "bottom": 2.44
+    },
+    "pdf_png_rms_800px": 23.28,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -697,6 +850,7 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
@@ -720,7 +874,13 @@
       "height_px": 1673
     },
     "plot_rows": 33425,
-    "pdf_png_rms_800px": 19.32,
+    "outer_margin_mm": {
+      "left": 2.08,
+      "right": 1.57,
+      "top": 0.86,
+      "bottom": 2.44
+    },
+    "pdf_png_rms_800px": 19.57,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -729,70 +889,11 @@
       "data_scope": "pass",
       "pdf_png_consistency": "pass",
       "visual_preview": "manual-pass",
+      "outer_margin": "pass",
       "write_boundary": "pass"
     },
     "exceptions": [
       "User-specified original palette overrides skill default palette."
     ]
-  },
-  "fig1": {
-    "dimensions_mm": [
-      180,
-      180
-    ],
-    "png_px": [
-      3543,
-      3543
-    ],
-    "pdf_png_rms_800px": 16.37,
-    "checks": "pass"
-  },
-  "fig2": {
-    "dimensions_mm": [
-      180,
-      180
-    ],
-    "png_px": [
-      3543,
-      3543
-    ],
-    "pdf_png_rms_800px": 20.89,
-    "checks": "pass"
-  },
-  "fig3": {
-    "dimensions_mm": [
-      180,
-      180
-    ],
-    "png_px": [
-      3543,
-      3543
-    ],
-    "pdf_png_rms_800px": 14.45,
-    "checks": "pass"
-  },
-  "fig4": {
-    "dimensions_mm": [
-      180,
-      180
-    ],
-    "png_px": [
-      3543,
-      3543
-    ],
-    "pdf_png_rms_800px": 17.84,
-    "checks": "pass"
-  },
-  "fig5": {
-    "dimensions_mm": [
-      180,
-      180
-    ],
-    "png_px": [
-      3543,
-      3543
-    ],
-    "pdf_png_rms_800px": 15.39,
-    "checks": "pass"
   }
 }
