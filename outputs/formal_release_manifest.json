@@ -1,7 +1,10 @@
 {
   "protocol_id": "landmark-v3-20261129",
   "status": "complete",
-  "models_complete": 2520,
+  "models_complete": 2750,
   "external_complete": 2500,
-  "source_validation_report": "outputs/validation_report.json"
+  "source_validation_report": "outputs/validation_report.json",
+  "specialty_analysis_id": "specialty-five-task-five-model-24h-v1",
+  "specialty_validation_report": "outputs/specialty_validation_report.json",
+  "specialty_evidence": "outputs/specialty_public_evidence.zip"
 }

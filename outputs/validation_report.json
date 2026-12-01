@@ -1,9 +1,9 @@
 {
   "protocol_id": "landmark-v3-20261129",
-  "models_complete": 2520,
-  "models_expected": 2520,
+  "models_complete": 2750,
+  "models_expected": 2750,
   "fit_sources": {
-    "new_fit": 2520
+    "new_fit": 2750
   },
   "external_complete": 2500,
   "external_expected": 2500,
@@ -11,5 +11,21 @@
     "frozen_model_inference": 2500
   },
   "failures": [],
-  "status": "complete"
+  "status": "complete",
+  "specialty_expansion": {
+    "status": "complete",
+    "analysis_id": "specialty-five-task-five-model-24h-v1",
+    "plan_configs": 250,
+    "enhanced_new_planned": 230,
+    "enhanced_reused_planned": 20,
+    "calibration_new_planned": 230,
+    "calibration_reused_planned": 20,
+    "main_model_count": 2500,
+    "external_main_prediction_count": 2500,
+    "enhanced_total": 250,
+    "risk_model_total": 2750,
+    "calibration_map_total": 250,
+    "fig_changed": false,
+    "errors": []
+  }
 }

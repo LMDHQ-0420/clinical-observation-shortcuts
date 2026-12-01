@@ -1,0 +1,13 @@
+{
+  "analysis_id": "specialty-five-task-five-model-24h-v1",
+  "status": "passed",
+  "command": "/home/ft/anaconda3/envs/zw@PNAS/bin/python -m pytest -q",
+  "tests_passed": 54,
+  "tests_failed": 0,
+  "elapsed_seconds": 295.41,
+  "summary": "54 passed in 295.41s (0:04:55)",
+  "targeted_specialty_tests": 5,
+  "test_log_local": "logs/specialty_final_tests.log",
+  "python": "/home/ft/anaconda3/envs/zw@PNAS/bin/python",
+  "recorded_utc": "2026-12-01T06:03:00.918195+00:00"
+}
