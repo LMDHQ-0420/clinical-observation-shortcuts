@@ -1,96 +1,225 @@
-version: landmark-v3-20261129
+version: 2
 units: mm
 publication_override: null
-canvas_width_mm: 190
+size_source: user_190mm_canvas_and_original_style
+vertical_gap: 5
 rows:
-- id: fig1_row1
+- id: fig1-row-1
   target_width: 190
-  target_height: 64
+  target_height: 68
   horizontal_gaps:
-  - 0
+  - 10
   figures: &id001
   - fig1a
   - fig1b
-- id: fig1_row2
+- id: fig1-row-2
   target_width: 190
-  target_height: 80
+  target_height: 85
   horizontal_gaps: []
   figures: &id002
   - fig1c
-- id: fig2_row1
+- id: fig2-row-1
   target_width: 190
-  target_height: 86
+  target_height: 108
   horizontal_gaps:
-  - 0
+  - 10
   figures: &id003
   - fig2a
   - fig2b
-- id: fig2_row2
+- id: fig2-row-2
   target_width: 190
-  target_height: 86
+  target_height: 108
   horizontal_gaps:
-  - 0
+  - 10
   figures: &id004
   - fig2c
   - fig2d
-- id: fig3_row1
+- id: fig3-row-1
   target_width: 190
-  target_height: 58
+  target_height: 83
   horizontal_gaps:
-  - 0
+  - 10
   figures: &id005
   - fig3a
   - fig3b
-- id: fig3_row2
+- id: fig3-row-2
   target_width: 190
-  target_height: 80
+  target_height: 88
   horizontal_gaps: []
   figures: &id006
   - fig3c
-- id: fig4_row1
+- id: fig4-row-1
   target_width: 190
-  target_height: 82
+  target_height: 120
   horizontal_gaps:
-  - 0
+  - 10
   figures: &id007
   - fig4a
   - fig4b
-- id: fig4_row2
+- id: fig4-row-2
   target_width: 190
-  target_height: 72
+  target_height: 85
   horizontal_gaps: []
   figures: &id008
   - fig4c
-- id: fig5_row1
+- id: fig5-row-1
   target_width: 190
-  target_height: 84
+  target_height: 100
   horizontal_gaps:
-  - 0
+  - 10
   figures: &id009
   - fig5a
   - fig5b
-- id: fig5_row2
+- id: fig5-row-2
   target_width: 190
-  target_height: 84
-  horizontal_gaps:
-  - 0
+  target_height: 88
+  horizontal_gaps: []
   figures: &id010
   - fig5c
-  - fig5d
-composition:
+composites:
   fig1:
-  - *id001
-  - *id002
+    width: 190
+    height: 158
+    rows:
+    - *id001
+    - *id002
   fig2:
-  - *id003
-  - *id004
+    width: 190
+    height: 221
+    rows:
+    - *id003
+    - *id004
   fig3:
-  - *id005
-  - *id006
+    width: 190
+    height: 176
+    rows:
+    - *id005
+    - *id006
   fig4:
-  - *id007
-  - *id008
+    width: 190
+    height: 210
+    rows:
+    - *id007
+    - *id008
   fig5:
-  - *id009
-  - *id010
-note: 190 mm is the project working canvas, not a journal-mandated size
+    width: 190
+    height: 193
+    rows:
+    - *id009
+    - *id010
+figures:
+- id: fig1a
+  directory: code/fig/fig1a
+  width: 80
+  height: 68
+  size_source: user_layout
+- id: fig1b
+  directory: code/fig/fig1b
+  width: 100
+  height: 68
+  size_source: user_layout
+- id: fig1c
+  directory: code/fig/fig1c
+  width: 190
+  height: 85
+  size_source: user_layout
+- id: fig2a
+  directory: code/fig/fig2a
+  width: 90
+  height: 108
+  size_source: user_layout
+- id: fig2b
+  directory: code/fig/fig2b
+  width: 90
+  height: 108
+  size_source: user_layout
+- id: fig2c
+  directory: code/fig/fig2c
+  width: 90
+  height: 108
+  size_source: user_layout
+- id: fig2d
+  directory: code/fig/fig2d
+  width: 90
+  height: 108
+  size_source: user_layout
+- id: fig3a
+  directory: code/fig/fig3a
+  width: 100
+  height: 83
+  size_source: user_layout
+- id: fig3b
+  directory: code/fig/fig3b
+  width: 80
+  height: 83
+  size_source: user_layout
+- id: fig3c
+  directory: code/fig/fig3c
+  width: 190
+  height: 88
+  size_source: user_layout
+- id: fig4a
+  directory: code/fig/fig4a
+  width: 100
+  height: 120
+  size_source: user_layout
+- id: fig4b
+  directory: code/fig/fig4b
+  width: 80
+  height: 120
+  size_source: user_layout
+- id: fig4c
+  directory: code/fig/fig4c
+  width: 190
+  height: 85
+  size_source: user_layout
+- id: fig5a
+  directory: code/fig/fig5a
+  width: 90
+  height: 100
+  size_source: user_layout
+- id: fig5b
+  directory: code/fig/fig5b
+  width: 90
+  height: 100
+  size_source: user_layout
+- id: fig5c
+  directory: code/fig/fig5c
+  width: 190
+  height: 88
+  size_source: user_layout
+- id: s1
+  directory: code/fig/s1
+  width: 190
+  height: 90
+  size_source: user_layout
+- id: s2
+  directory: code/fig/s2
+  width: 190
+  height: 90
+  size_source: user_layout
+- id: s3
+  directory: code/fig/s3
+  width: 190
+  height: 90
+  size_source: user_layout
+- id: s4
+  directory: code/fig/s4
+  width: 190
+  height: 85
+  size_source: user_layout
+- id: s5
+  directory: code/fig/s5
+  width: 190
+  height: 175
+  size_source: user_layout
+- id: s6
+  directory: code/fig/s6
+  width: 190
+  height: 95
+  size_source: user_layout
+- id: s7
+  directory: code/fig/s7
+  width: 190
+  height: 85
+  size_source: user_layout

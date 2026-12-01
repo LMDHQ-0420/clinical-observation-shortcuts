@@ -1,30 +1,26 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig4a
-purpose: Observation Gain
-expression: old fig4a split violin
-arrangement: top left
+purpose: Age-stratum observation gain
+expression: Split violin
+arrangement: fig4 1
 data:
-  sources:
-  - outputs/figure_data/fig4a.csv.gz
-  filters: internal and external_pooled with common eligible configurations; primary
-    mortality tasks
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  - environment
-  aggregation: paired eligible configuration split violins by age and environment
-  statistical_unit: common eligible configuration by age
+  plot_data: code/fig/fig4a/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp4/age_metrics.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Eligible internal/external pooled age-stratum configuration pairs;
+    external pooled patient population.
 layout:
   units: mm
-  width: 102
-  height: 82
-  size_source: user-approved 190 mm working canvas
+  width: 100
+  height: 120
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig4a/plot_fig4a.py

@@ -1,29 +1,28 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig5c
-purpose: Predicted Risk versus Observed Risk
-expression: new reliability line with existing style
-arrangement: bottom left
+purpose: Observation gain versus Brier difference
+expression: Model points with marginal 95% hospital bootstrap intervals
+arrangement: fig5 2
 data:
-  sources:
-  - outputs/figure_data/fig5c.csv.gz
-  - outputs/figure_statistics/calibration_curve_summary.csv.gz
-  filters: same scope as Fig.5A, fixed decile bins
-  join_keys:
-  - model
-  - seed
-  - predictor_set
-  aggregation: hospital-equal weighted decile bin rates per seed; descriptive five-seed
-    center
-  statistical_unit: equal-hospital seed-bin curve
+  plot_data: code/fig/fig5c/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp5/probability_contrasts.csv.gz
+  - code/outputs/exp5/calibration_maps.csv.gz
+  - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Per model, five-seed mean per common eligible hospital; each
+    marginal 95% interval uses the same 5000 hospital bootstrap draws, seed 20261130.
 layout:
   units: mm
-  width: 92
-  height: 84
-  size_source: user-approved 190 mm working canvas
+  width: 190
+  height: 88
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig5c/plot_fig5c.py

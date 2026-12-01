@@ -1,0 +1,127 @@
+{
+  "sources": {
+    "exp1/model_metrics.csv.gz": {
+      "rows": 2500,
+      "sha256": "5ff4a6689389e430ec50819fe9fbba3d1b25509ecc81b3e8f45ae7b5a51c9d81"
+    },
+    "exp1/gain_metrics.csv.gz": {
+      "rows": 625,
+      "sha256": "07fb117429d7a94311a0dd19068cfd8fdb0fed77d6d50897ecb736d775d33ed4"
+    },
+    "exp2/matched_task_balance.csv.gz": {
+      "rows": 125,
+      "sha256": "df9392414141878a5ae90fdc295949ab907e651e2779ce959685748647e15762"
+    },
+    "exp2/matched_task_balance_covariates.csv.gz": {
+      "rows": 5625,
+      "sha256": "d38ff6df6cd039345d592b8498ad2636908b9de1b08ee9378feaf367f1d0ad7c"
+    },
+    "exp2/matched_contrasts.csv.gz": {
+      "rows": 625,
+      "sha256": "bedce9d8cf61b975ec9d2e4c0ae22074753eedfdd790d4f4e5d7312388a27342"
+    },
+    "exp2/matched_metrics.csv.gz": {
+      "rows": 2500,
+      "sha256": "474a6fc0845bf8cf37a53a7b4e51ff6435c46ce7afcb53b505cf5f9b0b1523e4"
+    },
+    "exp2/state_control_contrasts.csv.gz": {
+      "rows": 125,
+      "sha256": "97e8289cb32015763e37826343441c62021bd8f888fd64c4fb69cf1adbd4f32e"
+    },
+    "exp2/state_control_metrics.csv.gz": {
+      "rows": 500,
+      "sha256": "1b44e956c279dabe2b22426fc6c33c569a07d7f822329e6da74f8331b5b9b0fe"
+    },
+    "exp2/context_metrics.csv.gz": {
+      "rows": 2500,
+      "sha256": "67f4215c34e17ae48dd25c449a2c454f666f845dd77020426af93aa15a37b60f"
+    },
+    "exp2/diagnosis_metrics.csv.gz": {
+      "rows": 3750,
+      "sha256": "e9298f0353bb2efa16a70049d077a78084834279cabfbc85e51d4833b10dfbe7"
+    },
+    "exp3/gain_components.csv.gz": {
+      "rows": 625,
+      "sha256": "4cdd20b5037ab595fb44861815c12e646c41f7e470ce300e21c942841d0a20c9"
+    },
+    "exp3/transfer_components.csv.gz": {
+      "rows": 128150,
+      "sha256": "67cbfbbd756b6a20ea9b4b73407a0461819d7a935076befe7a75c698e09cfec4"
+    },
+    "exp4/age_metrics.csv.gz": {
+      "rows": 498400,
+      "sha256": "06c635105e405851564617ec3a5a61f5fbb9e14ced13fe86e41299822dbeeb45"
+    },
+    "exp4/age_contrasts.csv.gz": {
+      "rows": 34675,
+      "sha256": "44c5546c4051e8837c4fce19d622dbf5adb5ebb850498c1e98395cc0d8473581"
+    },
+    "exp4/age_transfer_contrasts.csv.gz": {
+      "rows": 34050,
+      "sha256": "c58b42578f70dfa4f2c5a687a0833b958be14253b4f130149e1e4fc0d171878d"
+    },
+    "exp5/calibration_maps.csv.gz": {
+      "rows": 250,
+      "sha256": "1655bdd208ecbc04012d6ba3fc94a8d1ade07dffc11bea17d83ae37378742088"
+    },
+    "exp5/hospital_eligibility.csv": {
+      "rows": 5126,
+      "sha256": "d8787d418f1e53610083bb541c78d48361badd1d456a96f22a6252269157fd28"
+    },
+    "exp5/probability_contrasts.csv.gz": {
+      "rows": 77475,
+      "sha256": "f950ea755dd550ea6385560126f81211b1541c790f544565d4b196a9da7f838d"
+    },
+    "exp5/hospital_reversal.csv.gz": {
+      "rows": 713,
+      "sha256": "05c733e9ab17166fafaa443f119ac53b3d827e883174731349a221f0b6c69506"
+    }
+  },
+  "panel_rows": {
+    "fig1b": 2500,
+    "fig1c": 625,
+    "fig2a": 30,
+    "fig2b": 535,
+    "fig2c": 535,
+    "fig2d": 125,
+    "s3": 500,
+    "s1": 2500,
+    "s2": 3750,
+    "fig3a": 625,
+    "fig3b": 625,
+    "fig3c": 625,
+    "fig4a": 5000,
+    "fig4b": 1250,
+    "fig4c": 625,
+    "s7": 33425,
+    "fig5a": 250,
+    "fig5b": 3070,
+    "fig5c": 25,
+    "s4": 713,
+    "s5": 500,
+    "s6": 2000
+  },
+  "scope": "Frozen formal Exp1\u2013Exp5 and restricted frozen predictions; no patient-level data exported",
+  "restricted_prediction_pattern": "outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "tasks": [
+    "icu_mortality",
+    "inhosp_mortality",
+    "aki",
+    "deterioration",
+    "escalation"
+  ],
+  "models": [
+    "lr",
+    "rf",
+    "xgb",
+    "lgbm",
+    "mlp"
+  ]
+}

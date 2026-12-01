@@ -1,30 +1,26 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig4b
-purpose: Age Gap = Observation Gain(>80) − Observation Gain(<45)
-expression: old fig4b horizontal sina
-arrangement: top right
+purpose: Oldest minus youngest age gain
+expression: Horizontal split violin
+arrangement: fig4 1
 data:
-  sources:
-  - outputs/figure_data/fig4b.csv.gz
-  filters: both young and old groups; same configurations across environments
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  - hospital_id
-  - environment
-  aggregation: paired configuration sina with median and IQR
-  statistical_unit: paired age-gap configuration
+  plot_data: code/fig/fig4b/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp4/age_contrasts.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Both environments use common eligible task-model-window-seed
+    age-gap configurations.
 layout:
   units: mm
-  width: 88
-  height: 82
-  size_source: user-approved 190 mm working canvas
+  width: 80
+  height: 120
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig4b/plot_fig4b.py

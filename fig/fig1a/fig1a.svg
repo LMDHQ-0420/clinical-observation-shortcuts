@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="226.771654pt" height="181.417323pt" viewBox="0 0 226.771654 181.417323" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="226.771654pt" height="192.755906pt" viewBox="0 0 226.771654 192.755906" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-30T14:55:00.322074</dc:date>
+    <dc:date>2026-12-01T22:31:38.499560</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,8 +21,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 181.417323
-L 226.771654 181.417323
+   <path d="M 0 192.755906
+L 226.771654 192.755906
 L 226.771654 0
 L 0 0
 z
@@ -30,183 +30,198 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 9.977953 43.975559
-L 73.111181 43.975559
-L 73.111181 28.010835
-L 9.977953 28.010835
+    <path d="M 9.977953 46.724031
+L 73.111181 46.724031
+L 73.111181 29.761512
+L 9.977953 29.761512
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #adc1df; stroke: #3264b0; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #adc1df; stroke: #3264b0; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
-    <path d="M 81.819213 43.975559
-L 144.952441 43.975559
-L 144.952441 28.010835
-L 81.819213 28.010835
+    <path d="M 81.819213 46.724031
+L 144.952441 46.724031
+L 144.952441 29.761512
+L 81.819213 29.761512
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #f3d1ab; stroke: #e08b2c; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #f3d1ab; stroke: #e08b2c; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
-    <path d="M 153.660472 43.975559
-L 216.793701 43.975559
-L 216.793701 28.010835
-L 153.660472 28.010835
+    <path d="M 153.660472 46.724031
+L 216.793701 46.724031
+L 216.793701 29.761512
+L 153.660472 29.761512
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #c1c8d1; stroke: #65758b; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #c1c8d1; stroke: #65758b; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
-    <path d="M 80.730709 79.097953
-L 146.040945 79.097953
-L 146.040945 63.133228
-L 80.730709 63.133228
+    <path d="M 80.730709 84.041575
+L 146.040945 84.041575
+L 146.040945 67.079055
+L 80.730709 67.079055
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #a2d1d1; stroke: #178c8c; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #a2d1d1; stroke: #178c8c; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 13.243465 107.834457
-L 104.677795 107.834457
-L 104.677795 91.869732
-L 13.243465 91.869732
+    <path d="M 13.243465 114.57411
+L 104.677795 114.57411
+L 104.677795 97.611591
+L 13.243465 97.611591
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #adc1df; stroke: #3264b0; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #adc1df; stroke: #3264b0; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
-    <path d="M 122.093858 107.834457
-L 213.528189 107.834457
-L 213.528189 91.869732
-L 122.093858 91.869732
+    <path d="M 122.093858 114.57411
+L 213.528189 114.57411
+L 213.528189 97.611591
+L 122.093858 97.611591
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #f3d1ab; stroke: #e08b2c; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #f3d1ab; stroke: #e08b2c; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
-    <path d="M 13.243465 133.378016
-L 104.677795 133.378016
-L 104.677795 117.413291
-L 13.243465 117.413291
+    <path d="M 13.243465 141.714142
+L 104.677795 141.714142
+L 104.677795 124.751622
+L 13.243465 124.751622
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #c1c8d1; stroke: #65758b; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #c1c8d1; stroke: #65758b; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
-    <path d="M 122.093858 133.378016
-L 213.528189 133.378016
-L 213.528189 117.413291
-L 122.093858 117.413291
+    <path d="M 122.093858 141.714142
+L 213.528189 141.714142
+L 213.528189 124.751622
+L 122.093858 124.751622
 z
-" clip-path="url(#pcc7de1b65e)" style="fill: #a2d1d1; stroke: #178c8c; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pcb15204935)" style="fill: #a2d1d1; stroke: #178c8c; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="41.544567" y="37.492587" transform="rotate(-0 41.544567 37.492587)">Patient State</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="41.544567" y="39.742162" transform="rotate(-0 41.544567 39.742162)">Patient State</text>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="113.385827" y="37.492587" transform="rotate(-0 113.385827 37.492587)">Observation Process</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="113.385827" y="39.742162" transform="rotate(-0 113.385827 39.742162)">Clinician Observation</text>
    </g>
    <g id="text_3">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="185.227087" y="37.492587" transform="rotate(-0 185.227087 37.492587)">Recorded Treatment</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="185.227087" y="39.742162" transform="rotate(-0 185.227087 39.742162)">Recorded Treatment</text>
    </g>
    <g id="patch_10">
-    <path d="M 43.487052 45.248625
-Q 77.46586 53.554556 110.684428 61.67465
+    <path d="M 43.478282 48.074386
+Q 77.46562 56.901653 110.695466 65.532183
 " style="fill: none; stroke: #7b818a; stroke-width: 0.7; stroke-linecap: round"/>
-    <path d="M 108.706228 59.996936
-L 110.684428 61.67465
-L 108.155337 62.250582
+    <path d="M 108.741569 63.826226
+L 110.695466 65.532183
+L 108.158363 66.071726
 " style="fill: none; stroke: #7b818a; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="patch_11">
-    <path d="M 113.385827 46.776012
-Q 113.385827 53.554576 113.385827 59.550517
+    <path d="M 113.385827 49.571962
+Q 113.385827 56.902965 113.385827 63.451344
 " style="fill: none; stroke: #7b818a; stroke-width: 0.7; stroke-linecap: round"/>
-    <path d="M 114.545827 57.230517
-L 113.385827 59.550517
-L 112.225827 57.230517
+    <path d="M 114.545827 61.131344
+L 113.385827 63.451344
+L 112.225827 61.131344
 " style="fill: none; stroke: #7b818a; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="patch_12">
-    <path d="M 183.284601 45.248625
-Q 149.305793 53.554556 116.087225 61.67465
+    <path d="M 183.293371 48.074386
+Q 149.306033 56.901653 116.076187 65.532183
 " style="fill: none; stroke: #7b818a; stroke-width: 0.7; stroke-linecap: round"/>
-    <path d="M 118.616317 62.250582
-L 116.087225 61.67465
-L 118.065425 59.996936
+    <path d="M 118.613291 66.071726
+L 116.076187 65.532183
+L 118.030084 63.826226
 " style="fill: none; stroke: #7b818a; stroke-width: 0.7; stroke-linecap: round"/>
    </g>
    <g id="text_4">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="113.385827" y="72.614981" transform="rotate(-0 113.385827 72.614981)">Clinical Record</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="113.385827" y="77.059706" transform="rotate(-0 113.385827 77.059706)">Clinical Record</text>
    </g>
    <g id="text_5">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="58.96063" y="101.351485" transform="rotate(-0 58.96063 101.351485)">Clinical State</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="58.96063" y="107.592241" transform="rotate(-0 58.96063 107.592241)">Clinical State</text>
    </g>
    <g id="text_6">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="167.811024" y="101.351485" transform="rotate(-0 167.811024 101.351485)">Observation</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="167.811024" y="107.592241" transform="rotate(-0 167.811024 107.592241)">Observation</text>
    </g>
    <g id="text_7">
-    <text style="fill: #111111; font: 5.8px 'Arial'" transform="translate(42.036864 123.82775)">Clinical State</text>
-    <text style="fill: #111111; font: 5.8px 'Arial'" transform="translate(43.406208 129.962338)">+ Treatment</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'" transform="translate(42.036864 131.664979)">Clinical State</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'" transform="translate(43.406208 137.799566)">+ Treatment</text>
    </g>
    <g id="text_8">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="167.811024" y="126.895044" transform="rotate(-0 167.811024 126.895044)">Full Model</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: middle" x="167.811024" y="134.732273" transform="rotate(-0 167.811024 134.732273)">Full Model</text>
    </g>
    <g id="patch_13">
-    <path d="M 111.429257 80.326634
-Q 86.170084 85.883652 61.511467 91.308548
+    <path d="M 111.435901 85.345496
+Q 86.173529 91.250575 61.509935 97.01569
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
-    <path d="M 64.026522 91.942976
-L 61.511467 91.308548
-L 63.528043 89.677161
+    <path d="M 64.033071 97.617177
+L 61.509935 97.01569
+L 63.505006 95.358074
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
    </g>
    <g id="patch_14">
-    <path d="M 115.342397 80.326634
-Q 140.60157 85.883652 165.260186 91.308548
+    <path d="M 115.335753 85.345496
+Q 140.598125 91.250575 165.261718 97.01569
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
-    <path d="M 163.243611 89.677161
-L 165.260186 91.308548
-L 162.745131 91.942976
+    <path d="M 163.266648 95.358074
+L 165.261718 97.01569
+L 162.738583 97.617177
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
    </g>
    <g id="patch_15">
-    <path d="M 111.741511 81.029671
-Q 86.174161 98.654097 61.113096 115.929525
+    <path d="M 111.774729 86.069695
+Q 86.175171 104.819239 61.071702 123.205438
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
-    <path d="M 63.681599 115.567871
-L 61.113096 115.929525
-L 62.364875 113.65773
+    <path d="M 63.628803 122.770429
+L 61.071702 123.205438
+L 62.257956 120.898751
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
    </g>
    <g id="patch_16">
-    <path d="M 115.030143 81.029671
-Q 140.597493 98.654097 165.658558 115.929525
+    <path d="M 114.996924 86.069695
+Q 140.596483 104.819239 165.699951 123.205438
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
-    <path d="M 164.406778 113.65773
-L 165.658558 115.929525
-L 163.090055 115.567871
+    <path d="M 164.513698 120.898751
+L 165.699951 123.205438
+L 163.14285 122.770429
 " style="fill: none; stroke: #7b818a; stroke-width: 0.55; stroke-linecap: round"/>
    </g>
    <g id="text_9">
-    <text style="fill: #111111; font: 7px 'Arial'; text-anchor: middle" x="113.385827" y="153.547058" transform="rotate(-0 113.385827 153.547058)">Internal and External Evaluation</text>
+    <text style="fill: #111111; font: 7px 'Arial'; text-anchor: middle" x="113.385827" y="163.030649" transform="rotate(-0 113.385827 163.030649)">Internal And External Evaluation</text>
    </g>
    <g id="patch_17">
-    <path d="M 60.9172 133.808461
-Q 86.176373 139.365479 110.780393 144.778364
+    <path d="M 60.910556 142.169937
+Q 86.172928 148.075016 110.782087 153.827407
 " style="fill: none; stroke: #7b818a; stroke-width: 0.6; stroke-linecap: round"/>
-    <path d="M 108.763818 143.146977
-L 110.780393 144.778364
-L 108.265339 145.412792
+    <path d="M 108.787017 152.16979
+L 110.782087 153.827407
+L 108.258951 154.428894
 " style="fill: none; stroke: #7b818a; stroke-width: 0.6; stroke-linecap: round"/>
    </g>
    <g id="patch_18">
-    <path d="M 165.854454 133.808461
-Q 140.59528 139.365479 115.99126 144.778364
+    <path d="M 165.861097 142.169937
+Q 140.598726 148.075016 115.989566 153.827407
 " style="fill: none; stroke: #7b818a; stroke-width: 0.6; stroke-linecap: round"/>
-    <path d="M 118.506315 145.412792
-L 115.99126 144.778364
-L 118.007836 143.146977
+    <path d="M 118.512702 154.428894
+L 115.989566 153.827407
+L 117.984637 152.16979
 " style="fill: none; stroke: #7b818a; stroke-width: 0.6; stroke-linecap: round"/>
    </g>
   </g>
+  <g id="text_10">
+   <text style="fill: #111111; font: 5.65px 'Arial'; text-anchor: middle" x="29.480315" y="187.470062" transform="rotate(-0 29.480315 187.470062)">ICU Death</text>
+  </g>
+  <g id="text_11">
+   <text style="fill: #111111; font: 5.65px 'Arial'; text-anchor: middle" x="69.165354" y="187.470062" transform="rotate(-0 69.165354 187.470062)">Hospital Death</text>
+  </g>
+  <g id="text_12">
+   <text style="fill: #111111; font: 5.65px 'Arial'; text-anchor: middle" x="108.850394" y="187.470062" transform="rotate(-0 108.850394 187.470062)">AKI</text>
+  </g>
+  <g id="text_13">
+   <text style="fill: #111111; font: 5.65px 'Arial'; text-anchor: middle" x="148.535433" y="187.470062" transform="rotate(-0 148.535433 187.470062)">Deterioration*</text>
+  </g>
+  <g id="text_14">
+   <text style="fill: #111111; font: 5.65px 'Arial'; text-anchor: middle" x="188.220472" y="187.470062" transform="rotate(-0 188.220472 187.470062)">Escalation*</text>
+  </g>
  </g>
  <defs>
-  <clipPath id="pcc7de1b65e">
-   <rect x="4.535433" y="7.256693" width="217.700787" height="159.647244"/>
+  <clipPath id="pcb15204935">
+   <rect x="4.535433" y="7.710236" width="217.700787" height="169.625197"/>
   </clipPath>
  </defs>
 </svg>

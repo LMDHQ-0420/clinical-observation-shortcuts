@@ -1,0 +1,25 @@
+version: 2
+figure_id: s2
+purpose: Recorded diagnosis
+expression: Horizontal boxes
+arrangement: supplementary
+data:
+  plot_data: code/fig/s2/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp2/diagnosis_metrics.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Directly plotted eligible formal configurations.
+layout:
+  units: mm
+  width: 190
+  height: 90
+  size_source: user_layout
+  dpi: 500
+style:
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
+exceptions:
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/s2/plot_s2.py

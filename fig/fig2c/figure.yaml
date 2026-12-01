@@ -1,28 +1,28 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig2c
-purpose: Observation Gain
-expression: old fig2c split violin
-arrangement: bottom left
+purpose: Original versus matched observation gain
+expression: Split violin
+arrangement: fig2 2
 data:
-  sources:
-  - outputs/figure_data/fig2c.csv.gz
-  filters: shared eligible matched configurations
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  aggregation: shared eligible configuration split violins, median and quartiles
-  statistical_unit: common eligible configuration
+  plot_data: code/fig/fig2c/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp1/model_metrics.csv.gz
+  - code/outputs/exp2/matched_metrics.csv.gz
+  - code/outputs/exp2/matched_contrasts.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Original and matched values are paired on the same 535 eligible
+    configurations.
 layout:
   units: mm
-  width: 100
-  height: 86
-  size_source: user-approved 190 mm working canvas
+  width: 90
+  height: 108
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig2c/plot_fig2c.py

@@ -1,0 +1,798 @@
+{
+  "fig1a": {
+    "figure_id": "fig1a",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 80,
+      "height": 68
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1574,
+      "height_px": 1338
+    },
+    "plot_rows": null,
+    "pdf_png_rms_600px": 17.24,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig1b": {
+    "figure_id": "fig1b",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 100,
+      "height": 68
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1968,
+      "height_px": 1338
+    },
+    "plot_rows": 2500,
+    "pdf_png_rms_600px": 21.06,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig1c": {
+    "figure_id": "fig1c",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 85
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1673
+    },
+    "plot_rows": 625,
+    "pdf_png_rms_600px": 20.22,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig2a": {
+    "figure_id": "fig2a",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 90,
+      "height": 108
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1771,
+      "height_px": 2125
+    },
+    "plot_rows": 30,
+    "pdf_png_rms_600px": 19.99,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig2b": {
+    "figure_id": "fig2b",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 90,
+      "height": 108
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1771,
+      "height_px": 2125
+    },
+    "plot_rows": 535,
+    "pdf_png_rms_600px": 17.18,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig2c": {
+    "figure_id": "fig2c",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 90,
+      "height": 108
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1771,
+      "height_px": 2125
+    },
+    "plot_rows": 535,
+    "pdf_png_rms_600px": 16.15,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig2d": {
+    "figure_id": "fig2d",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 90,
+      "height": 108
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1771,
+      "height_px": 2125
+    },
+    "plot_rows": 125,
+    "pdf_png_rms_600px": 19.64,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig3a": {
+    "figure_id": "fig3a",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 100,
+      "height": 83
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1968,
+      "height_px": 1633
+    },
+    "plot_rows": 625,
+    "pdf_png_rms_600px": 18.22,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig3b": {
+    "figure_id": "fig3b",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 80,
+      "height": 83
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1574,
+      "height_px": 1633
+    },
+    "plot_rows": 625,
+    "pdf_png_rms_600px": 15.87,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig3c": {
+    "figure_id": "fig3c",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 88
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1732
+    },
+    "plot_rows": 625,
+    "pdf_png_rms_600px": 18.11,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig4a": {
+    "figure_id": "fig4a",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 100,
+      "height": 120
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1968,
+      "height_px": 2362
+    },
+    "plot_rows": 5000,
+    "pdf_png_rms_600px": 15.03,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig4b": {
+    "figure_id": "fig4b",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 80,
+      "height": 120
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1574,
+      "height_px": 2362
+    },
+    "plot_rows": 1250,
+    "pdf_png_rms_600px": 15.66,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig4c": {
+    "figure_id": "fig4c",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 85
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1673
+    },
+    "plot_rows": 625,
+    "pdf_png_rms_600px": 20.8,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig5a": {
+    "figure_id": "fig5a",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 90,
+      "height": 100
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1771,
+      "height_px": 1968
+    },
+    "plot_rows": 250,
+    "pdf_png_rms_600px": 15.89,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig5b": {
+    "figure_id": "fig5b",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 90,
+      "height": 100
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 1771,
+      "height_px": 1968
+    },
+    "plot_rows": 3070,
+    "pdf_png_rms_600px": 18.62,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig5c": {
+    "figure_id": "fig5c",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 88
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1732
+    },
+    "plot_rows": 25,
+    "pdf_png_rms_600px": 17.82,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s1": {
+    "figure_id": "s1",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 90
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1771
+    },
+    "plot_rows": 2500,
+    "pdf_png_rms_600px": 22.85,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s2": {
+    "figure_id": "s2",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 90
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1771
+    },
+    "plot_rows": 3750,
+    "pdf_png_rms_600px": 24.08,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s3": {
+    "figure_id": "s3",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 90
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1771
+    },
+    "plot_rows": 500,
+    "pdf_png_rms_600px": 24.67,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s4": {
+    "figure_id": "s4",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 85
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1673
+    },
+    "plot_rows": 713,
+    "pdf_png_rms_600px": 14.95,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s5": {
+    "figure_id": "s5",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 175
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 3444
+    },
+    "plot_rows": 500,
+    "pdf_png_rms_600px": 19.12,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s6": {
+    "figure_id": "s6",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 95
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1870
+    },
+    "plot_rows": 2000,
+    "pdf_png_rms_600px": 17.98,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "s7": {
+    "figure_id": "s7",
+    "generated_formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "dimensions_mm": {
+      "width": 190,
+      "height": 85
+    },
+    "png": {
+      "dpi": 500,
+      "width_px": 3740,
+      "height_px": 1673
+    },
+    "plot_rows": 33425,
+    "pdf_png_rms_600px": 21.14,
+    "checks": {
+      "files": "pass",
+      "dimensions": "pass",
+      "font": "pass",
+      "color": "manual-pass",
+      "data_scope": "pass",
+      "pdf_png_consistency": "pass",
+      "visual_preview": "manual-pass",
+      "write_boundary": "pass"
+    },
+    "exceptions": [
+      "User-specified original palette overrides skill default palette."
+    ]
+  },
+  "fig1": {
+    "dimensions_mm": [
+      190,
+      158
+    ],
+    "png_px": [
+      3740,
+      3110
+    ],
+    "pdf_png_rms_600px": 16.91,
+    "checks": "pass"
+  },
+  "fig2": {
+    "dimensions_mm": [
+      190,
+      221
+    ],
+    "png_px": [
+      3740,
+      4350
+    ],
+    "pdf_png_rms_600px": 23.14,
+    "checks": "pass"
+  },
+  "fig3": {
+    "dimensions_mm": [
+      190,
+      176
+    ],
+    "png_px": [
+      3740,
+      3464
+    ],
+    "pdf_png_rms_600px": 16.65,
+    "checks": "pass"
+  },
+  "fig4": {
+    "dimensions_mm": [
+      190,
+      210
+    ],
+    "png_px": [
+      3740,
+      4133
+    ],
+    "pdf_png_rms_600px": 19.66,
+    "checks": "pass"
+  },
+  "fig5": {
+    "dimensions_mm": [
+      190,
+      193
+    ],
+    "png_px": [
+      3740,
+      3799
+    ],
+    "pdf_png_rms_600px": 15.88,
+    "checks": "pass"
+  }
+}

@@ -1,26 +1,28 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig5b
-purpose: Brier Error Increase
-expression: old fig5c ridge
-arrangement: top right
+purpose: Hospital distribution of calibrated Brier difference
+expression: Ridge and model points
+arrangement: fig5 1
 data:
-  sources:
-  - outputs/figure_data/fig5b.csv.gz
-  filters: same scope as Fig.5A
-  join_keys:
-  - model
-  - hospital_id
-  aggregation: 148 hospital five-seed means, ridge median and quartiles
-  statistical_unit: hospital five-seed mean
+  plot_data: code/fig/fig5b/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp5/probability_contrasts.csv.gz
+  - code/outputs/exp5/calibration_maps.csv.gz
+  - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Per hospital, five-seed mean within each model; ridge is five-model
+    equal mean on common eligible hospitals.
 layout:
   units: mm
-  width: 98
-  height: 84
-  size_source: user-approved 190 mm working canvas
+  width: 90
+  height: 100
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig5b/plot_fig5b.py

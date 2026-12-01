@@ -1,0 +1,16 @@
+# PNAS Figure Delivery
+
+The current figure release is generated from frozen `outputs/exp1`–`outputs/exp5` formal result tables and restricted `outputs/calibration` predictions. Fig. 5 reapplies the 250 frozen source-validation mappings in memory and recalculates AUROC/Brier without fitting. It does not train models or fit calibration maps. The only final, shareable panel data are `fig/<panel>/plot_data.csv.gz`; these tables contain no patient identifiers or patient-level probabilities.
+
+From the repository root (`code/`):
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python fig/prepare_data.py
+PYTHONDONTWRITEBYTECODE=1 python fig/write_metadata_pnas.py
+PYTHONDONTWRITEBYTECODE=1 python fig/build_figures.py
+PYTHONDONTWRITEBYTECODE=1 python fig/qa_pnas.py
+```
+
+An individual panel can be regenerated with `python fig/fig5c/plot_fig5c.py` after preparing its direct plot data. The five main composites are in `fig/assembled/`. Each panel has PDF, SVG, 500 dpi PNG, a `figure.yaml`, and a `qa-report.json`. Separate legends are exported where used. See `captions_pnas.md` for bilingual captions and `source_manifest.json` for formal source file hashes and row counts.
+
+The older v3 files and `outputs/figure_data` / `outputs/figure_statistics` are historical artifacts. The current PNAS entrypoints do not read them.

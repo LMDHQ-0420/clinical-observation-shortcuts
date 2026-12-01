@@ -1,29 +1,25 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig1b
-purpose: AUROC
-expression: old fig1b full violin
-arrangement: top right
+purpose: Four-input internal discrimination
+expression: Grouped violin
+arrangement: fig1 1
 data:
-  sources:
-  - outputs/figure_data/fig1b.csv.gz
-  filters: all formal eligible configurations
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  - predictor_set
-  aggregation: raw model-by-window-by-seed AUROC configuration distribution
-  statistical_unit: algorithm-window-seed configuration
+  plot_data: code/fig/fig1b/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp1/model_metrics.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: 125 algorithm-window-seed AUROCs per task and input group.
 layout:
   units: mm
-  width: 110
-  height: 64
-  size_source: user-approved 190 mm working canvas
+  width: 100
+  height: 68
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig1b/plot_fig1b.py

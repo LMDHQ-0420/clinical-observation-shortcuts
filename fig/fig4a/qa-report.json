@@ -6,22 +6,27 @@
     "png"
   ],
   "dimensions_mm": {
-    "width": 102,
-    "height": 82
+    "width": 100,
+    "height": 120
   },
   "png": {
     "dpi": 500,
-    "width_px": 2007,
-    "height_px": 1614
+    "width_px": 1968,
+    "height_px": 2362
   },
+  "plot_rows": 5000,
+  "pdf_png_rms_600px": 15.03,
   "checks": {
     "files": "pass",
     "dimensions": "pass",
     "font": "pass",
     "color": "manual-pass",
     "data_scope": "pass",
+    "pdf_png_consistency": "pass",
     "visual_preview": "manual-pass",
     "write_boundary": "pass"
   },
-  "problems": []
+  "exceptions": [
+    "User-specified original palette overrides skill default palette."
+  ]
 }

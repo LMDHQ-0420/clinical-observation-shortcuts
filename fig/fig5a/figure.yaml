@@ -1,27 +1,28 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig5a
-purpose: Brier Error Increase = Brier(Full Model) − Brier(Clinical State + Treatment)
-expression: old fig5a horizontal point and interval
-arrangement: top left
+purpose: Calibrated Brier difference by environment
+expression: Split violin
+arrangement: fig5 1
 data:
-  sources:
-  - outputs/figure_data/fig5a_internal.csv.gz
-  - outputs/figure_data/fig5a_external.csv.gz
-  - outputs/figure_statistics/calibration_contrast_summary.csv.gz
-  filters: Hospital Death, 24 h, LR/LightGBM, source_calibrated; 148 eligible hospitals
-  join_keys: []
-  aggregation: internal five seeds and mean; external equal-hospital mean and 5000
-    hospital-bootstrap 95% CI
-  statistical_unit: source test seed
+  plot_data: code/fig/fig5a/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp5/probability_contrasts.csv.gz
+  - code/outputs/exp5/calibration_maps.csv.gz
+  - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: At 24 h, 25 model-seed configurations per task-environment; external
+    configuration is an equal-hospital mean.
 layout:
   units: mm
-  width: 92
-  height: 84
-  size_source: user-approved 190 mm working canvas
+  width: 90
+  height: 100
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig5a/plot_fig5a.py

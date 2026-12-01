@@ -1,23 +1,24 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig1a
-purpose: concept only
-expression: new editable concept in existing palette
-arrangement: top left
+purpose: Study concept
+expression: Clinical concept schematic
+arrangement: fig1 1
 data:
-  sources: []
-  filters: schematic
-  join_keys: []
-  aggregation: same template as main analysis
-  statistical_unit: schematic
+  plot_data: null
+  frozen_sources: []
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm
   width: 80
-  height: 64
-  size_source: user-approved 190 mm working canvas
+  height: 68
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: false
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig1a/plot_fig1a.py

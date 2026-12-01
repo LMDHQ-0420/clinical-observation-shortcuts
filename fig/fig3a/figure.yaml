@@ -1,28 +1,27 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig3a
-purpose: Combined Gain and Observation Gain
-expression: old fig3a split violin
-arrangement: top left
+purpose: Combined and observation gain
+expression: Split violin
+arrangement: fig3 1
 data:
-  sources:
-  - outputs/figure_data/fig3a.csv.gz
-  filters: all formal eligible configurations
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  aggregation: same configuration split violins, median and quartiles
-  statistical_unit: algorithm-window-seed configuration
+  plot_data: code/fig/fig3a/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp1/model_metrics.csv.gz
+  - code/outputs/exp3/gain_components.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: 625 model-window-seed configurations per metric; combined = treatment
+    + observation.
 layout:
   units: mm
-  width: 106
-  height: 58
-  size_source: user-approved 190 mm working canvas
+  width: 100
+  height: 83
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig3a/plot_fig3a.py

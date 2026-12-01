@@ -1,0 +1,32 @@
+{
+  "figure_id": "s5",
+  "generated_formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "dimensions_mm": {
+    "width": 190,
+    "height": 175
+  },
+  "png": {
+    "dpi": 500,
+    "width_px": 3740,
+    "height_px": 3444
+  },
+  "plot_rows": 500,
+  "pdf_png_rms_600px": 19.12,
+  "checks": {
+    "files": "pass",
+    "dimensions": "pass",
+    "font": "pass",
+    "color": "manual-pass",
+    "data_scope": "pass",
+    "pdf_png_consistency": "pass",
+    "visual_preview": "manual-pass",
+    "write_boundary": "pass"
+  },
+  "exceptions": [
+    "User-specified original palette overrides skill default palette."
+  ]
+}

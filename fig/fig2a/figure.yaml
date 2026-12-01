@@ -1,26 +1,27 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig2a
-purpose: absolute standardized mean difference
-expression: old fig2a horizontal paired bars
-arrangement: top left
+purpose: Matching balance
+expression: Horizontal paired bars and ranges
+arrangement: fig2 1
 data:
-  sources:
-  - outputs/figure_data/fig2a.csv.gz
-  - outputs/figure_statistics/fig2a_groups.csv.gz
-  filters: all formal eligible configurations
-  join_keys: []
-  aggregation: median and observed minimum–maximum absolute SMD per covariate and
-    stage across 125 groups
-  statistical_unit: task-window-seed matching group
+  plot_data: code/fig/fig2a/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp2/matched_task_balance.csv.gz
+  - code/outputs/exp2/matched_task_balance_covariates.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Median absolute SMD and actual range across 125 final task-window-seed
+    evaluation groups; 107 pass and 18 fail.
 layout:
   units: mm
   width: 90
-  height: 86
-  size_source: user-approved 190 mm working canvas
+  height: 108
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig2a/plot_fig2a.py

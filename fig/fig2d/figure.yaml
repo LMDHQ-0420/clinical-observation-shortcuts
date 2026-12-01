@@ -1,29 +1,27 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig2d
-purpose: Observation Gain before and after state enhancement
-expression: old fig2d horizontal points, now paired seeds
-arrangement: bottom right
+purpose: State enhancement at 24 h
+expression: Horizontal dual box and model points
+arrangement: fig2 2
 data:
-  sources:
-  - outputs/figure_data/fig2d.csv.gz
-  - outputs/figure_statistics/fig2d_formal_summary.csv.gz
-  filters: Hospital Death, 24 h, LR/LightGBM, seeds 42–46
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  aggregation: five real seed pairs and descriptive medians
-  statistical_unit: paired seed
+  plot_data: code/fig/fig2d/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp2/state_control_metrics.csv.gz
+  - code/outputs/exp2/state_control_contrasts.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: Five models × five seeds per condition and task at 24 h; model
+    points are five-seed means.
 layout:
   units: mm
   width: 90
-  height: 86
-  size_source: user-approved 190 mm working canvas
+  height: 108
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig2d/plot_fig2d.py

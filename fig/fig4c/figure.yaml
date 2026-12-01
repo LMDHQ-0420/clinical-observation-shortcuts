@@ -1,32 +1,25 @@
-version: landmark-v3-20261129
+version: 2
 figure_id: fig4c
-purpose: Age Gap Change = External Age Gap − Internal Age Gap
-expression: old fig4c window box and model dots
-arrangement: bottom full
+purpose: External minus internal age gap
+expression: Box and window points
+arrangement: fig4 2
 data:
-  sources:
-  - outputs/figure_data/fig4c.csv.gz
-  - outputs/figure_statistics/fig4c_formal_summary.csv.gz
-  filters: external_pooled, primary mortality tasks
-  join_keys:
-  - task
-  - model
-  - window_h
-  - seed
-  - hospital_id
-  - environment
-  aggregation: algorithm-by-seed change box median/IQR/10–90%, algorithm dots five-seed
-    medians
-  statistical_unit: algorithm-window-seed change
+  plot_data: code/fig/fig4c/plot_data.csv.gz
+  frozen_sources:
+  - code/outputs/exp4/age_transfer_contrasts.csv.gz
+  filters: Five tasks; five models; five windows and five seeds unless explicitly
+    24 h
+  statistical_notes: 625 eligible paired external-pooled minus internal age-gap configurations.
 layout:
   units: mm
   width: 190
-  height: 72
-  size_source: user-approved 190 mm working canvas
+  height: 85
+  size_source: user_layout
   dpi: 500
 style:
-  font: Arial
-  palette: fig/color_registry.json
-  separate_legend: true
+  font_library: skill:references/font-library.yaml
+  color_library: code/fig/style.py
+  visual_template: Original Fig. 1–5 / code/fig/style.py
 exceptions:
-- Existing project palette and visual language explicitly requested by user
+- User-specified original PNAS palette overrides skill default color library.
+reproduce: PYTHONDONTWRITEBYTECODE=1 python fig/fig4c/plot_fig4c.py
