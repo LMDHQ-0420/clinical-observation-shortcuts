@@ -21,7 +21,7 @@
     "top": 0.51,
     "bottom": 1.47
   },
-  "pdf_png_rms_1600px": 17.06,
+  "pdf_png_rms_2400px": 17.43,
   "checks": {
     "files": "pass",
     "dimensions": "pass",

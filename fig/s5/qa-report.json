@@ -18,10 +18,10 @@
   "outer_margin_mm": {
     "left": 2.59,
     "right": 1.68,
-    "top": 2.84,
+    "top": 1.73,
     "bottom": 2.59
   },
-  "pdf_png_rms_1600px": 14.87,
+  "pdf_png_rms_2400px": 19.57,
   "checks": {
     "files": "pass",
     "dimensions": "pass",

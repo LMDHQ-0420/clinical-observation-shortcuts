@@ -11,6 +11,6 @@ PYTHONDONTWRITEBYTECODE=1 python fig/build_figures.py
 PYTHONDONTWRITEBYTECODE=1 python fig/qa_pnas.py
 ```
 
-An individual panel can be regenerated with `python fig/fig5c/plot_fig5c.py` after preparing its direct plot data. The 23 panels are delivered individually for manual assembly; the build command does not create composites. Each panel has PDF, SVG, 500 dpi PNG, a `figure.yaml`, and a `qa-report.json`. Separate legends are exported where used. See `captions_pnas.md` for bilingual captions and `source_manifest.json` for formal source file hashes and row counts.
+An individual panel can be regenerated with `python fig/fig5c/plot_fig5c.py` after preparing its direct plot data. The 23 panels are delivered individually for manual assembly; the build command does not create composites. Each panel has PDF, SVG, 500 dpi PNG, a `figure.yaml`, and a `qa-report.json`. Main-panel legends are exported separately where used; supplementary-figure legends are integrated into their panels. See `captions_pnas.md` for bilingual captions and `source_manifest.json` for formal source file hashes and row counts.
 
 The older v3 files and `outputs/figure_data` / `outputs/figure_statistics` are historical artifacts. The current PNAS entrypoints do not read them.

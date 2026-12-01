@@ -19,11 +19,11 @@ ROOT = Path(__file__).resolve().parent
 LABEL = dict(zip(TASKS, TASK_LABELS))
 M_LABEL = dict(zip(MODELS, MODEL_LABELS))
 AGES = ["<45", "45-64", "65-80", ">80"]
-S3_GROUPS = (
-    ("first_measurements", "clinical_state_treatment", "First: State + Treatment", COLORS["blue"]),
-    ("first_measurements", "full_model", "First: Full Model", COLORS["teal"]),
-    ("first_plus_latest", "clinical_state_treatment", "First + Latest: State + Treatment", COLORS["orange"]),
-    ("first_plus_latest", "full_model", "First + Latest: Full Model", COLORS["purple"]),
+S3_CONDITIONS = (
+    ("first_measurements", "clinical_state_treatment"),
+    ("first_measurements", "full_model"),
+    ("first_plus_latest", "clinical_state_treatment"),
+    ("first_plus_latest", "full_model"),
 )
 SIZE = {
     "fig1a": (80, 74), "fig1b": (95, 74), "fig1c": (180, 72),
@@ -54,6 +54,22 @@ def read(panel):
 def title(ax, task):
     label = LABEL[task]
     ax.set_title(label, loc="center", fontsize=FONT["category"], fontweight="normal", pad=2)
+
+
+def supplementary_legend(fig, entries, glyph="box"):
+    if glyph == "line":
+        handles = [Line2D([], [], marker="o", color=color, lw=.8, markersize=2.4,
+                          label=label) for label, color in entries]
+    elif glyph == "point":
+        handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
+                          label=label) for label, color in entries]
+    else:
+        handles = [Patch(facecolor=light(color, .36), edgecolor=COLORS["gray"],
+                         linewidth=.6, label=label) for label, color in entries]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .995),
+               ncol=len(entries), frameon=False, borderaxespad=0,
+               handletextpad=.35, columnspacing=1.1, handlelength=1.2,
+               fontsize=FONT["legend"])
 
 
 def tidy(ax):
@@ -373,7 +389,8 @@ def fig5c(fig, rect):
 def context_or_diagnosis(fig, rect, panel, group, xlabel):
     d = read(panel)
     axs = task_row(fig, rect, left=.095 if panel == "s2" else .13,
-                   bottom=.10, top=.96, wspace=.032)
+                   bottom=.10, top=.86, wspace=.032)
+    supplementary_legend(fig, [(LABEL[t], TASK_COLOR[t]) for t in TASKS])
     cats = sorted(d[group].dropna().unique(), key=str)
     category_labels = {0: "Other / Unclassified", 1: "Emergency",
                        2: "Transfer / Hospital", 3: "Elective / Procedure"}
@@ -402,16 +419,21 @@ def s2(fig, rect):
 
 def s3(fig, rect):
     d = read("s3")
-    axs = task_row(fig, rect, left=.08, bottom=.11, top=.96, wspace=.05)
+    axs = task_row(fig, rect, left=.08, bottom=.11, top=.78, wspace=.05)
+    supplementary_legend(fig, [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])
+    fig.text(.5, .885,
+             "Left to right in each model: 1 First S+T  |  2 First Full  |  "
+             "3 First+Latest S+T  |  4 First+Latest Full",
+             ha="center", va="center", fontsize=FONT["tick"], color=COLORS["ink"])
     offsets = (-.29, -.11, .11, .29)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for j, model in enumerate(MODELS):
-            for offset, (state, predictor, _, color) in zip(offsets, S3_GROUPS):
+            for offset, (state, predictor) in zip(offsets, S3_CONDITIONS):
                 v = sub[(sub.model == model) & (sub.state_representation == state)
                         & (sub.predictor_set == predictor)].auroc
                 if len(v):
-                    box(ax, j + offset, v, color, width=.15)
+                    box(ax, j + offset, v, MODEL_COLOR[model], width=.15)
         ax.set_xlim(-.55, 4.55)
         ax.set_ylim(*bounds(sub.auroc))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
@@ -421,7 +443,8 @@ def s3(fig, rect):
 
 def s4(fig, rect):
     d = read("s4")
-    ax = axes(fig, rect, left=.09, bottom=.11, top=.96)[0][0]
+    ax = axes(fig, rect, left=.09, bottom=.11, top=.86)[0][0]
+    supplementary_legend(fig, [(LABEL[t], TASK_COLOR[t]) for t in TASKS])
     for i, task in enumerate(TASKS):
         ridge(ax, i, 100 * d[d.task == task].reversal_fraction, TASK_COLOR[task])
     ax.set_xlim(*bounds(100 * d.reversal_fraction, zero=True))
@@ -433,7 +456,9 @@ def s4(fig, rect):
 def s5(fig, rect):
     d = read("s5")
     grid = axes(fig, rect, cols=5, rows=5, left=.075, right=.98, bottom=.065,
-                top=.97, wspace=.025, hspace=.025)
+                top=.91, wspace=.025, hspace=.025)
+    supplementary_legend(fig, [("Clinical State + Treatment", COLORS["slate"]),
+                               ("Full Model", COLORS["teal"])], glyph="line")
     for i, task in enumerate(TASKS):
         for j, model in enumerate(MODELS):
             ax = grid[i][j]
@@ -464,7 +489,8 @@ def s5(fig, rect):
 
 def s6(fig, rect):
     d = read("s6")
-    axs = task_row(fig, rect, left=.08, bottom=10 / SIZE["s6"][1], top=.96, wspace=.05)
+    axs = task_row(fig, rect, left=.08, bottom=10 / SIZE["s6"][1], top=.86, wspace=.05)
+    supplementary_legend(fig, [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for j, model in enumerate(MODELS):
@@ -480,7 +506,9 @@ def s6(fig, rect):
 
 def s7(fig, rect):
     d = read("s7")
-    axs = task_row(fig, rect, left=.065, bottom=10 / SIZE["s7"][1], top=.96, wspace=.05)
+    axs = task_row(fig, rect, left=.065, bottom=10 / SIZE["s7"][1], top=.86, wspace=.05)
+    supplementary_legend(fig, [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
+                         glyph="point")
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         per = sub.groupby(["model", "hospital_id"], as_index=False).age_gap_transfer_change.mean()
@@ -519,8 +547,6 @@ LEGENDS = {
     "fig5a": [("MIMIC-IV Internal", COLORS["blue"]), ("eICU External", COLORS["coral"])],
     "fig5b": [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
     "fig5c": [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
-    "s3": [(label, color) for _, _, label, color in S3_GROUPS],
-    "s5": [("Clinical State + Treatment", COLORS["slate"]), ("Full Model", COLORS["teal"])],
 }
 
 
@@ -531,13 +557,8 @@ def render_panel(name):
     export(canvas, ROOT / name, name)
     if name in LEGENDS:
         entries = LEGENDS[name]
-        if name == "s3":
-            handles = [Patch(facecolor=light(color, .36), edgecolor=COLORS["gray"],
-                             linewidth=.6, label=label) for label, color in entries]
-            legend_canvas = legend_figure(handles, 145, 14, 2)
-        else:
-            handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
-                              label=label) for label, color in entries]
-            legend_canvas = legend_figure(handles, min(175, max(45, len(entries) * 25)),
-                                          8 if len(entries) <= 5 else 13, min(len(entries), 5))
+        handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
+                          label=label) for label, color in entries]
+        legend_canvas = legend_figure(handles, min(175, max(45, len(entries) * 25)),
+                                      8 if len(entries) <= 5 else 13, min(len(entries), 5))
         export(legend_canvas, ROOT / name, name + "-legend")

@@ -21,7 +21,7 @@ def pdf_info(path):
 def raster_consistency(pdf_path, png_path):
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:
         out=Path(temp)/"page"
-        subprocess.run(["pdftoppm","-f","1","-l","1","-scale-to","1600",
+        subprocess.run(["pdftoppm","-f","1","-l","1","-scale-to","2400",
                         "-singlefile","-png",str(pdf_path),str(out)],
                        capture_output=True,check=True)
         pdf_image=Image.open(str(out)+".png").convert("RGB")
@@ -84,7 +84,7 @@ for name, (w,h) in SIZE.items():
       'png':{'dpi':500,'width_px':png.width,'height_px':png.height},
       'plot_rows':None if data is None else len(data),
       'outer_margin_mm':outer_margin_mm,
-      'pdf_png_rms_1600px':rms,
+      'pdf_png_rms_2400px':rms,
       'checks':{'files':'pass','dimensions':'pass','font':'pass','color':'manual-pass',
                 'data_scope':'pass','pdf_png_consistency':'pass',
                 'visual_preview':'manual-pass','outer_margin':'pass',
@@ -93,6 +93,7 @@ for name, (w,h) in SIZE.items():
     }
     (folder/'qa-report.json').write_text(json.dumps(report,indent=2))
     REPORT[name]=report
+assert not list(ROOT.glob('s[1-7]/s*-legend.*')), 'supplementary legends must be embedded'
 assert not (ROOT/'assembled').exists(), 'automatic composites are no longer delivered'
 (ROOT/'qa_pnas_summary.json').write_text(json.dumps(REPORT,indent=2))
 print(f'PASS: {len(SIZE)} individual panels; 500 dpi; Arial; manual row sizes')
