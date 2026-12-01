@@ -772,12 +772,12 @@ def report_and_package(workers):
     archive=STAGE/'specialty_public_evidence.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for source in files:
-            arc=str(source.relative_to(ROOT)) if source.is_relative_to(ROOT) else source.name
+            arc=str(Path('outputs')/source.relative_to(STAGE)) if source.is_relative_to(STAGE) else str(source.relative_to(ROOT))
             z.write(source,arc)
             index['files'][arc]={'sha256':file_hash(source),'bytes':source.stat().st_size}
         z.writestr('EVIDENCE_INDEX.json',json.dumps(index,ensure_ascii=False,indent=2)+'\n')
     if archive.stat().st_size>25*1024*1024:raise ValueError('证据 ZIP 超过 25 MiB')
-    atomic_json(STAGE/'specialty_evidence_manifest.json',{'file':str(archive.relative_to(ROOT)),'bytes':archive.stat().st_size,'sha256':file_hash(archive),'code_commit_at_packaging':code_commit})
+    atomic_json(STAGE/'specialty_evidence_manifest.json',{'file':'outputs/specialty_public_evidence.zip','bytes':archive.stat().st_size,'sha256':file_hash(archive),'code_commit_at_packaging':code_commit})
     print('report and evidence',path,archive.stat().st_size,file_hash(archive),flush=True)
 
 def audit_maps(workers):
