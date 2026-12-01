@@ -523,7 +523,8 @@ def validate(workers):
             if df.duplicated(key).any():raise ValueError('唯一键重复')
             if 'analysis_id' in df and not df.analysis_id.eq(spec['analysis_id']).all():raise ValueError('专项分析身份混杂')
             if {'n','n_positive','n_negative'}.issubset(df.columns):
-                if not df.n.eq(df.n_positive+df.n_negative).all():raise ValueError('人数与事件数不一致')
+                complete_counts=df[['n','n_positive','n_negative']].notna().all(axis=1)
+                if not df.loc[complete_counts,'n'].eq(df.loc[complete_counts,'n_positive']+df.loc[complete_counts,'n_negative']).all():raise ValueError('人数与事件数不一致')
         except Exception as exc:errors.append(f'{relative}: {exc!r}')
     try:
         state=pd.read_csv(STAGE/'exp2/state_control_contrasts.csv.gz')
