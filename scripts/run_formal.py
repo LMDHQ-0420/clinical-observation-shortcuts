@@ -98,6 +98,8 @@ def _audit_frozen_splits(previous_root:Path,data_root:Path,registry:pd.DataFrame
 
 
 def prepare(data_root:Path, output_root:Path):
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧数据准备', published_only=True)
     from src.exp2.clinical_state import build as build_state
     from src.exp2.diagnosis_timing import build as build_diagnosis
     from src.formal.splits import split_frame
@@ -272,6 +274,8 @@ def prepare(data_root:Path, output_root:Path):
 
 
 def plan(config_path,data_root,output_root,protocol_path,registry_path):
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧训练计划', published_only=True)
     from src.data.feature_groups import features_for
     init_worker(config_path,data_root,output_root,protocol_path,registry_path)
     counts={}
@@ -317,6 +321,8 @@ def plan(config_path,data_root,output_root,protocol_path,registry_path):
 
 
 def parallel_stage(action, config_path,data_root,output_root,protocol_path,registry_path,workers):
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧训练或推理阶段', published_only=True)
     initargs=(str(config_path),str(data_root),str(output_root),str(protocol_path),str(registry_path))
     def execute(label,items,function):
         done=0
@@ -364,6 +370,10 @@ def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8,
     end=steps.index(to_step)
     if end < start:
         raise ValueError(f'评价终点早于起点: {from_step}..{to_step}')
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, f'评价 {from_step}→{to_step} 写入正式目录', published_only=True)
+    if start <= 3 <= end or start <= 6 <= end:
+        check_legacy_write(output_root, f'评价 {from_step}→{to_step}', protocol)
     requirements={
         'matching':('exp1/model_metrics.csv.gz','exp1/gain_metrics.csv.gz'),
         'matched':('exp2/matched_pairs.csv.gz','exp2/balance.csv'),
@@ -396,11 +406,15 @@ def evaluate(output_root:Path,data_root:Path,protocol:dict,workers:int=8,
 
 
 def collect(output_root:Path,protocol:dict):
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧分组统计', published_only=True)
     from src.exp3.grouping import collect as exp3
     print('exp3',exp3(output_root,protocol),flush=True)
 
 
 def validate(data_root:Path,output_root:Path,protocol:dict):
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧验收与登记表重建', protocol)
     from src.exp1.trainer import group_dir, atomic_csv
     failures=[]
     count=0
@@ -602,6 +616,8 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
 
 def promote(data_root: Path, output_root: Path):
     """完整核验后以同盘重命名替换正式产物；异常时回滚已移动的旧版本。"""
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(ROOT/'outputs', '旧发布覆盖', published_only=True)
     report = json.loads((output_root / 'validation_report.json').read_text())
     if report.get('status') != 'complete':
         raise ValueError('仅允许已核验的 staging 结果正式替换')
@@ -678,17 +694,24 @@ def main():
     p.add_argument('--evaluate-to',choices=('exp1','matching','matched','hospital','diagnosis','age','state'),default='state')
     a=p.parse_args()
     data_root=a.data_root.resolve();output_root=a.output_root.resolve()
+    from src.formal.release_guard import check_legacy_write
     protocol_path=output_root/'analysis_protocol.json'
+    current=json.loads((ROOT/'configs/analysis_protocol.json').read_text())
+    protocol=json.loads(protocol_path.read_text()) if protocol_path.exists() else current
+    if protocol_path.exists() and (protocol.get('analysis_id')!=current.get('analysis_id') or
+                                   protocol.get('specialty_expansion')!=current.get('specialty_expansion')):
+        raise RuntimeError('目标冻结协议与当前配置冲突，旧入口在写入前拒绝执行')
+    steps=('exp1','matching','matched','hospital','diagnosis','age','state')
+    legacy_specialty=(a.stage in ('run','calibrate','validate','promote') or
+        a.stage=='evaluate' and (steps.index(a.evaluate_from)<=3<=steps.index(a.evaluate_to) or
+                                  steps.index(a.evaluate_from)<=6<=steps.index(a.evaluate_to)))
+    if legacy_specialty:
+        check_legacy_write(output_root, f'{a.stage} 旧专项', protocol)
+    else:
+        check_legacy_write(output_root, f'{a.stage} 写入正式目录', protocol, published_only=True)
     if not protocol_path.exists():
         output_root.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/'configs/analysis_protocol.json',protocol_path)
-    protocol=json.loads(protocol_path.read_text())
-    if 'specialty_expansion' in json.loads((ROOT/'configs/analysis_protocol.json').read_text()):
-        steps=('exp1','matching','matched','hospital','diagnosis','age','state')
-        overwrites_probability=(a.stage=='evaluate' and
-                                steps.index(a.evaluate_from)<=steps.index('hospital')<=steps.index(a.evaluate_to))
-        if a.stage in ('run','calibrate','validate','promote') or overwrites_probability:
-            raise RuntimeError('当前五任务专项请使用 scripts/specialty_expand.py；旧单任务入口会覆盖新专项表')
     registry=data_root/'split_registry.parquet'
     code_files=[path for folder in ('src','scripts','configs') for path in (ROOT/folder).rglob('*')
                 if path.is_file() and path.suffix in ('.py','.yaml','.json')]

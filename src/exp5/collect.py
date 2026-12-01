@@ -66,6 +66,8 @@ def _hospital_config(args):
 
 
 def collect(root: Path, protocol: dict, workers: int = 8):
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(root, '旧逐院概率统计', protocol)
     internal = pd.read_csv(root / "exp1/gain_metrics.csv.gz")
     key_cols = ["task", "model", "window_h", "seed"]
     if internal.duplicated(key_cols).any() or len(internal) != len(TASKS)*len(MODELS)*len(WINDOWS)*len(SEEDS):

@@ -46,6 +46,8 @@ def map_path(root,model,seed,predictor_set):
 
 def fit_maps(data_root:Path,root:Path,registry:pd.DataFrame,protocol:dict|None=None):
     """Fit only 20 calibration maps; no main model refitting or test-label access."""
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(root, '旧源验证集校准拟合', protocol)
     if protocol is not None:
         rule=protocol['calibration_analysis']
         if (rule['task']!=TASK or rule['window_h']!=WINDOW or
@@ -105,6 +107,8 @@ def _bins(y,p,meta,variant):
 
 def evaluate_maps(root:Path):
     """Read 20 frozen maps and predictions, compute source/external diagnostics."""
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(root, '旧校准评价与概率写入')
     rows,bins=[],[]
     index=pd.read_csv(root/'exp5/calibration_maps.csv.gz')
     by_key={(row.model,int(row.seed),row.predictor_set):row.to_dict() for _,row in index.iterrows()}

@@ -41,6 +41,8 @@ def prepare_side_table(legacy_side: Path, new_24h: Path, destination: Path) -> p
 
 def train_enhanced(config: dict, data_root: Path, output_root: Path,
                    protocol: dict, registry: pd.DataFrame) -> None:
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧状态增强训练', protocol)
     for model, seed, predictor_set in itertools.product(MODELS, SEEDS, SETS):
         manifest = fit_group(config, data_root, output_root, protocol,
                              "inhosp_mortality", model, 24, seed,
@@ -50,6 +52,8 @@ def train_enhanced(config: dict, data_root: Path, output_root: Path,
 
 
 def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
+    from src.formal.release_guard import check_legacy_write
+    check_legacy_write(output_root, '旧状态增强统计', protocol)
     metric_rows, contrast_rows = [], []
     count = protocol["primary_patient_bootstrap"]
     for model, seed in itertools.product(MODELS, SEEDS):

@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "analysis_id": "specialty-five-task-five-model-24h-v1",
+  "published_root": "outputs",
+  "release_commit": "7b77e89d0689791cbfe94e8076e3601f1b346653",
+  "historical_commit": "f00feff3801f1a14e46fcb87fd238392848d5a51",
+  "historical_state_verified": 10,
+  "historical_maps_verified": 20,
+  "main_models_verified": 2500,
+  "external_main_predictions_verified": 2500,
+  "enhanced_models_reusable": 250,
+  "calibration_maps_reusable": 250,
+  "artifact_sha_entries_verified": 1687,
+  "aggregate_sha_entries_verified": 17,
+  "current_config_matches_frozen": true,
+  "formal_risk_fit_count_this_run": 0,
+  "formal_calibration_fit_count_this_run": 0,
+  "formal_inference_count_this_run": 0,
+  "formal_statistics_recompute_count_this_run": 0,
+  "reviewed_utc": "2026-12-01T08:38:56.048102+00:00",
+  "stage": "validate-published"
+}

@@ -67,6 +67,21 @@ def _verify_main(task,model,window,seed,predictor_set):
     assert ext['fit_id']==manifest['fit_id'] and file_hash(cell/'external_predictions.csv.gz')==ext['prediction_sha256']
     return manifest
 
+def reusable_mapping(index:pd.DataFrame,root:Path,task:str,model:str,window:int,
+                     seed:int,predictor_set:str,baseline:dict)->bool:
+    row=index.loc[(index.task==task)&(index.model==model)&(index.window_h==window)&
+                  (index.seed==seed)&(index.predictor_set==predictor_set)]
+    if len(row)!=1:return False
+    path=(root/row.iloc[0].mapping_path) if 'mapping_path' in row else root/'calibration'/model/f'seed{seed}'/f'{predictor_set}.json'
+    if not path.is_file() or file_hash(path)!=row.iloc[0].mapping_file_sha256:return False
+    if 'state_representation' in row and row.iloc[0].state_representation!='first_measurements':return False
+    mapping=json.loads(path.read_text())
+    expected={'task':task,'model':model,'window_h':window,'seed':seed,'predictor_set':predictor_set,
+              'fit_id':baseline['fit_id'],'model_sha256':baseline['model_sha256'],
+              'transformer_sha256':baseline['transformer_sha256'],
+              'source_identity':row.iloc[0].source_identity,'method':METHOD}
+    return all(mapping.get(field)==value for field,value in expected.items())
+
 def freeze_plan(workers):
     protocol,spec=load_protocol()
     STAGE.mkdir(parents=True,exist_ok=True)
@@ -82,9 +97,7 @@ def freeze_plan(workers):
         if plan['fit_action']=='reuse_prior_verified':
             old=json.loads((prior/'manifest.json').read_text())
             assert old['prediction_id']==plan['prediction_id'] and file_hash(prior/'internal_predictions.csv.gz')==old['prediction_sha256']
-        old_path=BASE/'calibration'/model/f'seed{seed}'/f'{predictor_set}.json'
-        old_row=old_maps.loc[(old_maps.task==task)&(old_maps.model==model)&(old_maps.window_h==window)&(old_maps.seed==seed)&(old_maps.predictor_set==predictor_set)]
-        map_reuse=(len(old_row)==1 and old_path.is_file() and file_hash(old_path)==old_row.iloc[0].mapping_file_sha256 and json.loads(old_path.read_text())['fit_id']==baseline['fit_id'])
+        map_reuse=reusable_mapping(old_maps,BASE,task,model,window,seed,predictor_set,baseline)
         rows.append({'task':task,'model':model,'window_h':window,'seed':seed,'predictor_set':predictor_set,
                      'state_representation':'first_plus_latest','base_fit_id':baseline['fit_id'],
                      'base_prediction_id':baseline['prediction_id'],'base_evaluation_id':baseline['evaluation_id'],
@@ -244,9 +257,18 @@ def calibrate(workers):
         original=_verify_main(task,model,window,seed,ps)
         path=mapping_path(STAGE,task,model,window,seed,ps)
         if r.calibration_action=='reuse_verified':
-            legacy=BASE/'calibration'/model/f'seed{seed}'/f'{ps}.json'
+            index=pd.read_csv(BASE/'exp5/calibration_maps.csv.gz')
+            record=index.loc[(index.task==task)&(index.model==model)&(index.window_h==window)&(index.seed==seed)&(index.predictor_set==ps)]
+            if len(record)!=1:raise ValueError('复用映射索引缺项或重复')
+            legacy=BASE/record.iloc[0].mapping_path if 'mapping_path' in record else BASE/'calibration'/model/f'seed{seed}'/f'{ps}.json'
+            if file_hash(legacy)!=record.iloc[0].mapping_file_sha256:raise ValueError('复用映射 SHA 不一致')
             mapping=json.loads(legacy.read_text())
-            assert mapping['fit_id']==original['fit_id'] and mapping['task']==task and mapping['window_h']==window
+            expected={'fit_id':original['fit_id'],'task':task,'model':model,'window_h':window,'seed':seed,
+                      'predictor_set':ps,'model_sha256':original['model_sha256'],
+                      'transformer_sha256':original['transformer_sha256'],
+                      'source_identity':record.iloc[0].source_identity,'method':METHOD}
+            if any(mapping.get(field)!=value for field,value in expected.items()):
+                raise ValueError('复用映射的完整身份与来源不一致')
             path.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(legacy,path)
             source='verified_prior_mapping'
@@ -538,16 +560,18 @@ def validate(workers):
         for (task,model),part in overview.groupby(['task','model']):
             if part.bootstrap_seed.nunique()!=1 or part.n_hospitals.nunique()!=1:
                 raise ValueError(f'原始与校准医院抽样或分母不一致: {task}/{model}')
-        prior_state=pd.read_csv(BASE/'exp2/state_control_contrasts.csv.gz')
+        import gzip,io,subprocess
+        historical_commit='f00feff3801f1a14e46fcb87fd238392848d5a51'
+        prior_state=pd.read_csv(io.BytesIO(gzip.decompress(subprocess.check_output(['git','show',f'{historical_commit}:outputs/exp2/state_control_contrasts.csv.gz'],cwd=ROOT))))
         old_join=prior_state.merge(state,on=['task','model','window_h','seed'],suffixes=('_prior','_new'),validate='one_to_one')
-        if len(old_join)!=10:raise ValueError('历史状态对照缺失')
+        if len(old_join)!=len(prior_state):raise ValueError('历史状态对照缺失')
         for name in ('baseline_reference_auroc_change','baseline_full_auroc_change','observation_gain_before','observation_gain_after','observation_gain_change'):
             if not np.array_equal(old_join[name+'_prior'].to_numpy(),old_join[name+'_new'].to_numpy()):
                 raise ValueError(f'历史状态点估计改变: {name}')
-        prior_maps=pd.read_csv(BASE/'exp5/calibration_maps.csv.gz')
+        prior_maps=pd.read_csv(io.BytesIO(gzip.decompress(subprocess.check_output(['git','show',f'{historical_commit}:outputs/exp5/calibration_maps.csv.gz'],cwd=ROOT))))
         maps=pd.read_csv(STAGE/'exp5/calibration_maps.csv.gz')
         overlap=prior_maps.merge(maps,on=['task','model','window_h','seed','predictor_set'],suffixes=('_prior','_new'),validate='one_to_one')
-        if len(overlap)!=20 or not overlap.mapping_file_sha256_prior.eq(overlap.mapping_file_sha256_new).all():
+        if len(overlap)!=len(prior_maps) or not overlap.mapping_file_sha256_prior.eq(overlap.mapping_file_sha256_new).all():
             raise ValueError('历史校准映射变更或缺失')
         audit=pd.read_csv(STAGE/'exp5/calibration_convergence_audit.csv.gz')
         if len(audit)!=250 or not audit.coefficient_reproduced.all():raise ValueError('校准系数或收敛审计不完整')
@@ -616,7 +640,24 @@ def validate(workers):
     if errors:raise ValueError(f'专项验证失败 {len(errors)} 项: {errors[:5]}')
     print('validation complete',json.dumps(report,ensure_ascii=False),flush=True)
 
+def published_no_op():
+    release_path=BASE/'formal_release_manifest.json'
+    if not release_path.is_file():return False
+    release=json.loads(release_path.read_text())
+    if not release.get('specialty_analysis_id'):return False
+    frozen=json.loads((BASE/'analysis_protocol.json').read_text())
+    staged_protocol=STAGE/'analysis_protocol.json'
+    if staged_protocol.is_file() and json.loads(staged_protocol.read_text())!=frozen:
+        raise ValueError('待发布 staging 协议与当前正式发布身份冲突')
+    from scripts.repair_closeout import inspect_published
+    report=inspect_published(BASE)
+    if report['analysis_id']!=release['specialty_analysis_id']:
+        raise ValueError('当前发布身份校验失败')
+    print('already_published',report['analysis_id'],flush=True)
+    return True
+
 def promote(workers):
+    if published_no_op():return
     report=json.loads((STAGE/'specialty_validation_report.json').read_text())
     if report['status']!='complete':raise ValueError('验证报告未通过')
     plan=pd.read_csv(STAGE/'specialty_plan.csv.gz')
@@ -636,6 +677,11 @@ def promote(workers):
     for name in ('analysis_protocol.json','specialty_plan.csv.gz','model_registry.csv.gz','specialty_validation_report.json','specialty_test_report.json','specialty_result_sha256.json','specialty_all_artifact_sha256.json','specialty_run_log.jsonl','specialty_expansion_report.md','specialty_public_evidence.zip','specialty_evidence_manifest.json'):
         moves.append((STAGE/name,BASE/name))
     backup=STAGE/'backup_before_promote';backup.mkdir(parents=True,exist_ok=True)
+    metadata=(BASE/'validation_report.json',BASE/'formal_release_manifest.json')
+    for dest in metadata:
+        old=backup/dest.relative_to(BASE)
+        old.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(dest,old)
     complete=[]
     try:
         for source,dest in moves:
@@ -649,28 +695,30 @@ def promote(workers):
                 if existed:os.replace(old,dest)
                 raise
             complete.append((source,dest,old,existed))
-    except Exception:
+        old_validation=json.loads((BASE/'validation_report.json').read_text())
+        old_validation['models_complete']=2750
+        old_validation['models_expected']=2750
+        old_validation['fit_sources']={'new_fit':2750}
+        old_validation['external_complete']=2500
+        old_validation['external_expected']=2500
+        old_validation['specialty_expansion']=json.loads((BASE/'specialty_validation_report.json').read_text())
+        old_validation['status']='complete'
+        atomic_json(BASE/'validation_report.json',old_validation)
+        release=json.loads((BASE/'formal_release_manifest.json').read_text())
+        release['models_complete']=2750
+        release['external_complete']=2500
+        release['specialty_analysis_id']=report['analysis_id']
+        release['specialty_validation_report']='outputs/specialty_validation_report.json'
+        release['specialty_evidence']='outputs/specialty_public_evidence.zip'
+        atomic_json(BASE/'formal_release_manifest.json',release)
+    except BaseException:
         for source,dest,old,existed in reversed(complete):
             os.replace(dest,source)
             if existed:os.replace(old,dest)
+        for dest in metadata:
+            os.replace(backup/dest.relative_to(BASE),dest)
         raise
     shutil.rmtree(backup)
-    old_validation=json.loads((BASE/'validation_report.json').read_text())
-    old_validation['models_complete']=2750
-    old_validation['models_expected']=2750
-    old_validation['fit_sources']={'new_fit':2750}
-    old_validation['external_complete']=2500
-    old_validation['external_expected']=2500
-    old_validation['specialty_expansion']=json.loads((BASE/'specialty_validation_report.json').read_text())
-    old_validation['status']='complete'
-    atomic_json(BASE/'validation_report.json',old_validation)
-    release=json.loads((BASE/'formal_release_manifest.json').read_text())
-    release['models_complete']=2750
-    release['external_complete']=2500
-    release['specialty_analysis_id']=report['analysis_id']
-    release['specialty_validation_report']='outputs/specialty_validation_report.json'
-    release['specialty_evidence']='outputs/specialty_public_evidence.zip'
-    atomic_json(BASE/'formal_release_manifest.json',release)
     print('promoted',len(moves),'specialty files/directories',flush=True)
 
 def report_and_package(workers):
@@ -854,6 +902,7 @@ def main():
     parser.add_argument('--stage',required=True,choices=['plan','train','infer','state','calibrate','audit-maps','evaluate','probability','audit-probabilities','validate','report','promote'])
     parser.add_argument('--workers',type=int,default=8)
     args=parser.parse_args()
+    if args.stage=='promote' and published_no_op():return
     log_event(args.stage,'started')
     try:
         globals()[{'plan':'freeze_plan','train':'train','infer':'infer','state':'state_evaluate','calibrate':'calibrate','audit-maps':'audit_maps','evaluate':'calibration_evaluate','probability':'probability_stage','audit-probabilities':'audit_probabilities','validate':'validate','report':'report_and_package','promote':'promote'}[args.stage]](args.workers)

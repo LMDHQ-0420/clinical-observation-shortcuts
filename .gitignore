@@ -91,3 +91,6 @@ __pycache__/
 !/outputs/exp5/calibration_metrics.csv.gz
 !/outputs/exp5/calibration_bins.csv.gz
 !/outputs/exp5/calibration_summary.csv.gz
+
+# 本机修复审计明细含模型路径和 SHA，不公开。
+/repair_audit/local/

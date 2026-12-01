@@ -1,0 +1,7 @@
+{"event": "pre_repair_inventory", "status": "complete", "files": 17139, "source_commit": "7b77e89d0689791cbfe94e8076e3601f1b346653"}
+{"event": "final_full_tests", "status": "passed", "passed": 72, "failed": 0}
+{"event": "read_only_acceptance_1", "status": "complete", "report": "local/validate-published_20261201T083856061225Z.json"}
+{"event": "read_only_acceptance_2", "status": "complete", "report": "local/validate-published_20261201T084112873591Z.json"}
+{"event": "read_only_resume", "status": "complete", "enhanced_reusable": 250, "maps_reusable": 250, "formal_fits": 0, "calibration_fits": 0}
+{"event": "repeat_promote", "status": "already_published", "formal_outputs_modified": false}
+{"event": "post_repair_inventory", "status": "identical", "files": 17139, "added": 0, "removed": 0, "changed": 0}

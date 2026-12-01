@@ -1,0 +1,16 @@
+{
+  "pre_repair_head": "7b77e89d0689791cbfe94e8076e3601f1b346653",
+  "pre_repair_worktree": "clean",
+  "frozen_analysis_id": "specialty-five-task-five-model-24h-v1",
+  "frozen_protocol_sha256": "3f3e99e985eae5205e4fd1efaef90ff40018f45461d1ca57f607ad65e0821a03",
+  "release_manifest_sha256": "85106ee4b28937681f46ee4a0d2be07c2f177fcc9eaf26d8ced5fbb9f51550a8",
+  "baseline_manifest_sha256": "ba93add11993e145d178e371cb4c874261ec1a52e5adc5eca5b43a6de7db61eb",
+  "protected_files": 17139,
+  "protected_categories": {
+    "fig": 216,
+    "other_published": 113,
+    "calibration": 810,
+    "models": 16000
+  },
+  "recorded_utc": "2026-12-01T08:42:10.073195+00:00"
+}

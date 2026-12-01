@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "release_commit_checked": "7b77e89d0689791cbfe94e8076e3601f1b346653",
+  "command": "python -m pytest -q",
+  "passed": 72,
+  "failed": 0,
+  "seconds": 265.33,
+  "closeout_specific_passed": 18,
+  "log_local": "repair_audit/local/final_code_full_tests.log",
+  "source_sha256": {
+    ".gitignore": "40f66048a8220f2aae6661f739a20f946d01fdda0af37060232d1bbb79424e1b",
+    "scripts/run_formal.py": "d3b9126f346ee2c3c12f6986af3b1286732bc55fb92f926f34095aea2d215db0",
+    "scripts/specialty_expand.py": "942c6e449f5a07e2d94bf0f471d418c7935348e88233b4c337120ed2959f18a2",
+    "scripts/repair_closeout.py": "42166b643428ac6a11ed644b5bac097f52a65ed20e5b2db373c0ecd1a46b86db",
+    "scripts/repair_snapshot.py": "d884682dcb83bbbd40da04dc8077917fa7383818c66f638125378a19a1db7d98",
+    "src/formal/release_guard.py": "9dd0bd088d6c5f520e6f6f19c660fb41c5ede70865f8bc01f8779570f423174e",
+    "src/exp2/state_control.py": "ba15ab8fd5a181814ba97f513bc3089c535c4d06d34d601a810d65e7b171efd3",
+    "src/exp5/calibration.py": "eb76f282568e9faf047756f9b06293888f255e17af5dd3a3f3df9f7d1dffaec8",
+    "src/exp5/collect.py": "e03892bbc618cd8f3a7e651fd4530cbb44e27f2ff98c154118fbd2b9115bdc68",
+    "tests/test_repair_closeout.py": "e79ec3e34ca6a67b5b7c119c8286e9013b9d41a14ce28421f6e9b2e6d562791e",
+    "tests/test_figure_v3.py": "30224501ca4bcfe20f7ffd69c31d27b588c9a651cd691c63a2f4dbd3123eefd6"
+  },
+  "recorded_utc": "2026-12-01T08:39:43.031675+00:00"
+}
