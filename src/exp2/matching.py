@@ -187,7 +187,7 @@ def run(run_dir: Path, data_root: Path, registry: pd.DataFrame,
                                "max_abs_smd_after": max_smd, "n_unassessable_smd":n_unassessable,
                                "balance_pass": bool(max_smd <= 0.1 and n_unassessable == 0),
                                "training_quantile_clip_1_99": clipping,
-                               "selection_rule": "highest retained pairs among candidates with max |SMD|<=0.1; otherwise smallest max |SMD|; no outcomes or ODI used"})
+                               "selection_rule": "highest retained pairs among candidates with max |SMD|<=0.1; otherwise smallest max |SMD|; no outcome-based metric used"})
             print("matched", window, seed, n_pairs, "max SMD", round(max_smd, 3), flush=True)
     out = run_dir / "exp2"
     out.mkdir(parents=True, exist_ok=True)

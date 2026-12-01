@@ -11,7 +11,7 @@ from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.collect import read_group
 from src.exp1.trainer import MODELS,TASKS,WINDOWS,SEEDS,atomic_csv
 from src.exp5.external_validation import read_external
-from src.formal.statistics import assess,gains
+from src.formal.statistics import assess,crgd_metrics,compute_crgd
 
 AGE_GROUPS = ("<45", "45-64", "65-80", ">80")
 
@@ -35,8 +35,8 @@ def _age_gap_draws(reference, frames, young_ix, old_ix, count, identity):
         old=rng.choice(old_ix,len(old_ix),replace=True)
         if len(np.unique(y[young]))<2 or len(np.unique(y[old]))<2:
             continue
-        values[i]=(_bootstrap_auc(y[old],b[old])-_bootstrap_auc(y[old],a[old])
-                   -_bootstrap_auc(y[young],b[young])+_bootstrap_auc(y[young],a[young]))
+        values[i]=(compute_crgd(np.nan, _bootstrap_auc(y[old],a[old]), _bootstrap_auc(y[old],b[old]))["opg"]
+                   - compute_crgd(np.nan, _bootstrap_auc(y[young],a[young]), _bootstrap_auc(y[young],b[young]))["opg"])
     return values
 
 
@@ -73,7 +73,7 @@ def _one_config(args):
                                     "environment":environment,"hospital_id":hospital_id,
                                     "age_group":str(age_group),**status})
                 met={name:assess(y,score[ix]) for name,score in probabilities.items()}
-                g=gains(met)
+                g=crgd_metrics(met)
                 row={"analysis_id":protocol["analysis_id"],"task":task,"model":model,
                      "window_h":window_h,"seed":seed,"environment":environment,
                      "hospital_id":hospital_id,"age_group":str(age_group),
@@ -96,8 +96,8 @@ def _one_config(args):
                 interval={'bootstrap_unit':'patient_within_age_stratum',
                           'bootstrap_requested':protocol['n_bootstrap'],
                           'bootstrap_valid':len(finite),
-                          'age_gap_observation_gain_ci_low':float(np.quantile(finite,.025)) if len(finite) else np.nan,
-                          'age_gap_observation_gain_ci_high':float(np.quantile(finite,.975)) if len(finite) else np.nan}
+                          'opg_age_gap_ci_low':float(np.quantile(finite,.025)) if len(finite) else np.nan,
+                          'opg_age_gap_ci_high':float(np.quantile(finite,.975)) if len(finite) else np.nan}
                 contrasts.append({"analysis_id":protocol["analysis_id"],"task":task,"model":model,
                                   "window_h":window_h,"seed":seed,"environment":environment,
                                   "hospital_id":hospital_id,
@@ -105,7 +105,7 @@ def _one_config(args):
                                   "cohort_id":manifests["full_model"]["cohort_id"],
                                   "fit_id_full_model":manifests["full_model"]["fit_id"],
                                   "fit_id_clinical_state_treatment":manifests["clinical_state_treatment"]["fit_id"],
-                                  "age_gap_observation_gain":strata[">80"]["observation_gain"]-strata["<45"]["observation_gain"],
+                                  "opg_age_gap":strata[">80"]["opg"]-strata["<45"]["opg"],
                                   "n_young":strata["<45"]["n"],"n_old":strata[">80"]["n"],
                                   "positive_young":strata["<45"]["n_positive"],
                                   "positive_old":strata[">80"]["n_positive"],**interval})
@@ -138,9 +138,9 @@ def collect(root: Path, protocol: dict, workers: int = 8):
     atomic_csv(out/"age_metrics.csv.gz",metric_table)
     atomic_csv(out/"age_contrasts.csv.gz",contrast_table)
     pd.DataFrame(eligibility).to_csv(out/"age_eligibility.csv",index=False)
-    internal=contrast_table.loc[contrast_table.environment.eq("internal"),["task","model","window_h","seed","age_gap_observation_gain"]].rename(columns={"age_gap_observation_gain":"internal_age_gap"})
+    internal=contrast_table.loc[contrast_table.environment.eq("internal"),["task","model","window_h","seed","opg_age_gap"]].rename(columns={"opg_age_gap":"internal_opg_age_gap"})
     external=contrast_table.loc[contrast_table.environment.ne("internal")].merge(internal,on=["task","model","window_h","seed"],validate="many_to_one")
-    external["age_gap_transfer_change"]=external.age_gap_observation_gain-external.internal_age_gap
+    external["opg_age_gap_change"]=external.opg_age_gap-external.internal_opg_age_gap
     transfer_intervals=[]
     for row in external.itertuples(index=False):
         common=(row.task,row.model,row.window_h,row.seed)
@@ -152,18 +152,18 @@ def collect(root: Path, protocol: dict, workers: int = 8):
             float(np.quantile(finite,.025)) if len(finite) else np.nan,
             float(np.quantile(finite,.975)) if len(finite) else np.nan))
     external['bootstrap_valid']=[row[0] for row in transfer_intervals]
-    external['age_gap_transfer_change_ci_low']=[row[1] for row in transfer_intervals]
-    external['age_gap_transfer_change_ci_high']=[row[2] for row in transfer_intervals]
+    external['opg_age_gap_change_ci_low']=[row[1] for row in transfer_intervals]
+    external['opg_age_gap_change_ci_high']=[row[2] for row in transfer_intervals]
     atomic_csv(out/"age_transfer_contrasts.csv.gz",external)
     age_summary=contrast_table.groupby(['task','model','window_h','environment','hospital_id'],
                                        dropna=False,as_index=False).agg(
-        n_seeds=('seed','nunique'),age_gap_observation_gain=('age_gap_observation_gain','mean'))
+        n_seeds=('seed','nunique'),opg_age_gap=('opg_age_gap','mean'))
     age_summary.insert(0,'analysis_id',protocol['analysis_id'])
     age_summary['complete_config']=age_summary.n_seeds.eq(len(SEEDS))
     atomic_csv(out/'age_gap_summary.csv.gz',age_summary)
     transfer_summary=external.groupby(['task','model','window_h','environment','hospital_id'],
                                       dropna=False,as_index=False).agg(
-        n_seeds=('seed','nunique'),age_gap_transfer_change=('age_gap_transfer_change','mean'))
+        n_seeds=('seed','nunique'),opg_age_gap_change=('opg_age_gap_change','mean'))
     transfer_summary.insert(0,'analysis_id',protocol['analysis_id'])
     transfer_summary['complete_config']=transfer_summary.n_seeds.eq(len(SEEDS))
     atomic_csv(out/'age_transfer_summary.csv.gz',transfer_summary)

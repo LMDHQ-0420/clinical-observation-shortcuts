@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig3c
-purpose: External minus internal observation gain
+purpose: Transfer OPG Change
 expression: Box and window points
 arrangement: fig3 2
 data:
@@ -10,7 +10,7 @@ data:
   filters: Five tasks; five models; five windows and five seeds unless explicitly
     24 h
   statistical_notes: Each of 625 configurations is an equal-hospital mean of eligible
-    external-minus-internal gains; box is across 25 window-seed values per task-model.
+    external-minus-internal OPG values; box is across 25 window-seed values per task-model.
 layout:
   units: mm
   width: 180

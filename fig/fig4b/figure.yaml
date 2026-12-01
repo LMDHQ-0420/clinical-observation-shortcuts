@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig4b
-purpose: Oldest minus youngest age gain
+purpose: OPG Age Gap
 expression: Horizontal split violin
 arrangement: fig4 1
 data:

@@ -53,4 +53,4 @@ def test_bootstrap_resamples_matched_pairs():
           'full_model':np.array([.9,.1,.8,.2,.7,.3])}
     out=paired_interval(y,prob,30,'test-pairs',np.array([0,0,1,1,2,2]))
     assert out['bootstrap_unit']=='matched_pair'
-    assert out['observation_gain_ci_low']<=out['observation_gain_ci_high']
+    assert out['opg_ci_low']<=out['opg_ci_high']

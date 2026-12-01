@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig2c
-purpose: Original versus matched observation gain
+purpose: Original versus matched OPG
 expression: Split violin
 arrangement: fig2 2
 data:

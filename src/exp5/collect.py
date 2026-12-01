@@ -9,7 +9,7 @@ import pandas as pd
 from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.trainer import MODELS, TASKS, WINDOWS, SEEDS, atomic_csv
 from src.exp5.external_validation import read_external
-from src.formal.statistics import assess, gains, seed_synchronous_probability_interval
+from src.formal.statistics import assess, crgd_metrics, seed_synchronous_probability_interval
 
 BASE_N, BASE_POS, BASE_NEG = 100, 5, 5
 SENS_POS, SENS_NEG = 50, 50
@@ -31,7 +31,7 @@ def _hospital_config(args):
         y = group.y_true.to_numpy(dtype=int)
         metrics = {name: assess(y, frame.loc[ix, "probability"].to_numpy())
                    for name, frame in frames.items()}
-        contrast = gains(metrics)
+        contrast = crgd_metrics(metrics)
         n_pos, n_neg = int(y.sum()), int(len(y) - y.sum())
         eligible = len(y) >= BASE_N and n_pos >= BASE_POS and n_neg >= BASE_NEG
         sensitivity_eligible = n_pos >= SENS_POS and n_neg >= SENS_NEG
@@ -50,12 +50,12 @@ def _hospital_config(args):
                      **{f"brier_{name}": met["brier"] for name, met in metrics.items()},
                      **{f"fit_id_{name}": man["fit_id"] for name, man in manifests.items()},
                      **contrast,
-                     "internal_observation_gain": internal_row["observation_gain"],
-                     "internal_treatment_gain": internal_row["treatment_gain"],
-                     "internal_combined_gain": internal_row["combined_gain"],
-                     "observation_transfer_change": contrast["observation_gain"] - internal_row["observation_gain"],
-                     "treatment_transfer_change": contrast["treatment_gain"] - internal_row["treatment_gain"],
-                     "combined_transfer_change": contrast["combined_gain"] - internal_row["combined_gain"]})
+                     "internal_opg": internal_row["opg"],
+                     "internal_tpg": internal_row["tpg"],
+                     "internal_cpg": internal_row["cpg"],
+                     "transfer_opg_change": contrast["opg"] - internal_row["opg"],
+                     "transfer_tpg_change": contrast["tpg"] - internal_row["tpg"],
+                     "transfer_cpg_change": contrast["cpg"] - internal_row["cpg"]})
         if model == MODELS[0] and seed == SEEDS[0]:
             eligibility.append({"task": task, "window_h": window_h, "hospital_id": hospital_id,
                                 "n": len(y), "n_positive": n_pos, "n_negative": n_neg,
@@ -99,19 +99,19 @@ def collect(root: Path, protocol: dict, workers: int = 8):
     eligible_rows = hospital.loc[hospital.eligible].copy()
     for (task, hospital_id), section in eligible_rows.groupby(["task", "hospital_id"], dropna=False):
         config = section.groupby(["model", "window_h"], as_index=False).agg(
-            internal_mean=("internal_observation_gain", "mean"),
-            external_mean=("observation_gain", "mean"), n_seeds=("seed", "nunique"))
+            internal_mean=("internal_opg", "mean"),
+            external_mean=("opg", "mean"), n_seeds=("seed", "nunique"))
         config = config.loc[config.n_seeds.eq(len(SEEDS)) & config.internal_mean.gt(0)]
         denominator = len(config)
         numerator = int(config.external_mean.lt(0).sum())
         reverse.append({"analysis_id": protocol["analysis_id"], "task": task,
                         "hospital_id": hospital_id, "n_configs": denominator,
                         "n_reversed": numerator,
-                        "reversal_fraction": numerator / denominator if denominator else np.nan,
+                        "opg_reversal_rate": numerator / denominator if denominator else np.nan,
                         "unevaluable_reason": "" if denominator else "zero_positive_internal_config"})
     atomic_csv(out / "hospital_reversal.csv.gz", pd.DataFrame(reverse))
     summary_rows=[]
-    gain_cols=('observation_gain','treatment_gain','combined_gain','brier_improvement')
+    gain_cols=('opg','tpg','cpg','brier_difference')
     for rule in ('eligible','sensitivity_eligible'):
         qualified=hospital.loc[hospital[rule]].copy()
         configs=qualified.groupby(['task','hospital_id','model','window_h'],dropna=False).agg(
@@ -154,7 +154,7 @@ def collect(root: Path, protocol: dict, workers: int = 8):
     atomic_csv(out / "probability_metrics.csv.gz", pd.concat(metric_rows, ignore_index=True))
     cols = ["analysis_id", "task", "model", "window_h", "seed", "hospital_id",
             "n", "n_positive", "n_negative", "eligible", "sensitivity_eligible",
-            "evaluable", "unevaluable_reason", "observation_gain", "brier_improvement",
+            "evaluable", "unevaluable_reason", "opg", "brier_difference",
             "fit_id_clinical_state_treatment", "fit_id_full_model", "evaluation_id"]
     contrasts=probability[cols].copy()
     interval_rows=[]
@@ -181,8 +181,8 @@ def collect(root: Path, protocol: dict, workers: int = 8):
             interval=seed_synchronous_probability_interval(
                 y,a,b,protocol['n_bootstrap'],f'probability/{model}/{hospital_id}')
             interval_rows.append({'model':model,'hospital_id':hospital_id,
-                                  'seed_mean_observation_gain':float(section.observation_gain.mean()),
-                                  'seed_mean_brier_improvement':float(section.brier_improvement.mean()),
+                                  'seed_mean_opg':float(section.opg.mean()),
+                                  'seed_mean_brier_difference':float(section.brier_difference.mean()),
                                   **interval})
     intervals=pd.DataFrame(interval_rows)
     if len(intervals):
@@ -192,14 +192,14 @@ def collect(root: Path, protocol: dict, workers: int = 8):
         n_seeds=('seed','nunique'),n=('n','first'),n_positive=('n_positive','first'),
         n_negative=('n_negative','first'),eligible=('eligible','all'),
         sensitivity_eligible=('sensitivity_eligible','all'),
-        observation_gain=('observation_gain','mean'),
-        brier_improvement=('brier_improvement','mean'))
+        opg=('opg','mean'),
+        brier_difference=('brier_difference','mean'))
     summary.insert(0,'analysis_id',protocol['analysis_id'])
     summary['scope']='hospital'
     summary['complete_config']=summary.n_seeds.eq(len(SEEDS))
     if len(intervals):
-        summary=summary.merge(intervals.drop(columns=['seed_mean_observation_gain',
-                                                      'seed_mean_brier_improvement']),
+        summary=summary.merge(intervals.drop(columns=['seed_mean_opg',
+                                                      'seed_mean_brier_difference']),
                               on=['model','hospital_id'],how='left',validate='one_to_one')
     overall=[]
     for model,section in summary.loc[summary.complete_config&summary.eligible].groupby('model'):
@@ -212,7 +212,7 @@ def collect(root: Path, protocol: dict, workers: int = 8):
         row['bootstrap_seed']=bootstrap_seed
         rng=np.random.default_rng(bootstrap_seed)
         ix=rng.integers(0,len(section),(protocol['primary_hospital_bootstrap'],len(section)))
-        for name in ('observation_gain','brier_improvement'):
+        for name in ('opg','brier_difference'):
             values=section[name].to_numpy(dtype=float)
             draws=values[ix].mean(axis=1)
             row[name]=float(values.mean())

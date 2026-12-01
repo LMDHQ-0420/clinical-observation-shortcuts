@@ -16,12 +16,12 @@
   },
   "plot_rows": 535,
   "outer_margin_mm": {
-    "left": 2.44,
+    "left": 2.59,
     "right": 1.52,
     "top": 0.51,
     "bottom": 1.47
   },
-  "pdf_png_rms_2400px": 17.43,
+  "pdf_png_rms_2400px": 16.84,
   "checks": {
     "files": "pass",
     "dimensions": "pass",

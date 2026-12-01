@@ -68,7 +68,8 @@ for name, (w,h) in SIZE.items():
     }
     assert max(outer_margin_mm.values())<=4, (name,outer_margin_mm)
     prohibited=['Disease Only','Disease + Observation','Observation Only','Raw ODI',
-                'Residual ODI','Reference Gain','ODI Contraction','Sepsis','Provisional']
+                'Residual ODI','Reference Gain','ODI Contraction','Sepsis','Provisional',
+                'Observation Gain','Treatment Gain','Combined Gain']
     assert not any(x in text for x in prohibited), name
     assert 'Arial' in fonts, name
     assert '*' not in text, (name, 'unexpected title marker')

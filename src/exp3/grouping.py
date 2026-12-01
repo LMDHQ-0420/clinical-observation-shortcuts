@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from src.exp1.trainer import atomic_csv
 
-GAIN_NAMES = ("observation", "treatment", "combined")
+GAIN_NAMES = ("opg", "tpg", "cpg")
 
 
 def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
@@ -16,12 +16,12 @@ def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
     if internal.duplicated(cols).any():
         raise ValueError("内部配置重复")
     source = internal[[*cols, "analysis_id", "n", "n_positive", "n_negative",
-                       "observation_gain", "treatment_gain", "combined_gain",
-                       "brier_improvement", "evaluation_id",
+                       "opg", "tpg", "cpg",
+                       "brier_difference", "evaluation_id",
                        "fit_id_clinical_state", "fit_id_clinical_state_treatment", "fit_id_full_model"]].copy()
     out = root / "exp3"
     atomic_csv(out / "gain_components.csv.gz", source)
-    merged = external.merge(source[cols + [f"{g}_gain" for g in GAIN_NAMES]],
+    merged = external.merge(source[cols + list(GAIN_NAMES)],
                             on=cols, suffixes=("_external", "_internal"),
                             validate="many_to_one")
     if len(merged) != len(external):
@@ -31,19 +31,19 @@ def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
                          "evaluation_id", "analysis_id", "fit_id_clinical_state",
                          "fit_id_clinical_state_treatment", "fit_id_full_model"]].copy()
     for gain in GAIN_NAMES:
-        components[f"{gain}_gain_internal"] = merged[f"{gain}_gain_internal"]
-        components[f"{gain}_gain_external"] = merged[f"{gain}_gain_external"]
-        components[f"{gain}_external_minus_internal"] = (components[f"{gain}_gain_external"] -
-                                                           components[f"{gain}_gain_internal"])
-    if not np.allclose(components["combined_external_minus_internal"],
-                       components["observation_external_minus_internal"] +
-                       components["treatment_external_minus_internal"], equal_nan=True, atol=1e-12):
+        components[f"{gain}_internal"] = merged[f"{gain}_internal"]
+        components[f"{gain}_external"] = merged[f"{gain}_external"]
+        components[f"transfer_{gain}_change"] = (components[f"{gain}_external"] -
+                                                           components[f"{gain}_internal"])
+    if not np.allclose(components["transfer_cpg_change"],
+                       components["transfer_opg_change"] +
+                       components["transfer_tpg_change"], equal_nan=True, atol=1e-12):
         raise ValueError("转移增益加和失败")
     atomic_csv(out / "transfer_components.csv.gz", components)
     eligible = components.loc[components.eligible].copy()
     # 医院×算法×窗口先跨种子平均；缺种子不视为完整配置。
     group_cols = ["task", "hospital_id", "model", "window_h"]
-    agg = {f"{g}_external_minus_internal": "mean" for g in GAIN_NAMES}
+    agg = {f"transfer_{g}_change": "mean" for g in GAIN_NAMES}
     config = eligible.groupby(group_cols, dropna=False).agg(
         **{name: (name, "mean") for name in agg}, n_seeds=("seed", "nunique")).reset_index()
     config = config.loc[config.n_seeds.eq(5)]
@@ -73,9 +73,9 @@ def collect(root: Path, protocol: dict) -> tuple[int, int, int]:
         for name,sample in draws.items():
             summary.loc[mask,f'{name}_ci_low']=float(np.quantile(sample,.025))
             summary.loc[mask,f'{name}_ci_high']=float(np.quantile(sample,.975))
-    if not np.allclose(summary["combined_external_minus_internal"],
-                       summary["observation_external_minus_internal"] +
-                       summary["treatment_external_minus_internal"], equal_nan=True, atol=1e-12):
+    if not np.allclose(summary["transfer_cpg_change"],
+                       summary["transfer_opg_change"] +
+                       summary["transfer_tpg_change"], equal_nan=True, atol=1e-12):
         raise ValueError("医院等权汇总加和失败")
     atomic_csv(out / "transfer_summary.csv.gz", summary)
     return len(source), len(components), len(summary)

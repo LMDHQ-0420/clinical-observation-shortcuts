@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig5c
-purpose: Observation gain versus Brier difference
+purpose: OPG versus Brier Difference
 expression: Model points with marginal 95% hospital bootstrap intervals
 arrangement: fig5 2
 data:

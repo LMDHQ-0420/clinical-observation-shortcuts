@@ -8,7 +8,7 @@ import pandas as pd
 from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.collect import read_group
 from src.exp1.trainer import MODELS,TASKS,WINDOWS,SEEDS,atomic_csv
-from src.formal.statistics import assess,gains,paired_interval
+from src.formal.statistics import assess,crgd_metrics,paired_interval
 from src.exp2.task_balance import build as build_task_balance
 
 
@@ -73,7 +73,7 @@ def _one_config(args):
                           "n_pairs":len(kept),"balance_pass":qualified,
                           "max_abs_smd_final":balance['max_abs_smd_final'],
                           "n":len(joined),"n_positive":int(y.sum()),"n_negative":int(len(y)-y.sum()),
-                          **gains(metrics),**ci})
+                          **crgd_metrics(metrics),**ci})
     cohort=pd.read_parquet(data_root/f"mimic_iv_{window_h}h.parquet",columns=["stay_id","admission_source"])
     context=base.merge(cohort,on="stay_id",validate="one_to_one")
     for source,part in context.groupby("admission_source"):
@@ -85,7 +85,7 @@ def _one_config(args):
                              "n":len(yy),"n_positive":int(yy.sum()),"n_negative":int(len(yy)-yy.sum()),
                              "evaluable":mets["full_model"]["evaluable"],
                              "unevaluable_reason":mets["full_model"]["unevaluable_reason"],
-                             **gains(mets)})
+                             **crgd_metrics(mets)})
     return metric_rows, contrast_rows, context_rows
 
 

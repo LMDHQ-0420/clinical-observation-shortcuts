@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig1c
-purpose: Internal observation gain by model and window
+purpose: Internal OPG by model and window
 expression: Box and window points
 arrangement: fig1 2
 data:

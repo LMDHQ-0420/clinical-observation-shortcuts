@@ -24,7 +24,7 @@ from src.exp5.external_validation import read_external
 from src.exp5.calibration import _fit_map,_map,_diagnostic,_bins,METHOD,EPS
 from src.formal.identity import file_hash,canonical_hash,frame_hash
 from src.formal.splits import split_frame
-from src.formal.statistics import assess
+from src.formal.statistics import assess, compute_crgd
 
 BASE=ROOT/'outputs'
 STAGE=BASE/'.specialty_expansion_staging'
@@ -177,9 +177,9 @@ def _state_one(key):
     y=reference.y_true.to_numpy(dtype=int)
     def calculate(ix):
         vals={k:assess(y[ix],p[ix])['auroc'] for k,p in probs.items()}
-        b=vals[('first_measurements','full_model')]-vals[('first_measurements','clinical_state_treatment')]
-        a=vals[('first_plus_latest','full_model')]-vals[('first_plus_latest','clinical_state_treatment')]
-        return {'observation_gain_before':b,'observation_gain_after':a,'observation_gain_change':a-b,
+        b=compute_crgd(np.nan, vals[('first_measurements','clinical_state_treatment')], vals[('first_measurements','full_model')])['opg']
+        a=compute_crgd(np.nan, vals[('first_plus_latest','clinical_state_treatment')], vals[('first_plus_latest','full_model')])['opg']
+        return {'opg_before':b,'opg_after':a,'state_opg_change':a-b,
                 'baseline_reference_auroc_change':vals[('first_plus_latest','clinical_state_treatment')]-vals[('first_measurements','clinical_state_treatment')],
                 'baseline_full_auroc_change':vals[('first_plus_latest','full_model')]-vals[('first_measurements','full_model')]}
     observed=calculate(np.arange(len(y)))
@@ -197,9 +197,9 @@ def _state_one(key):
          'state_representation_before':'first_measurements','state_representation_after':'first_plus_latest',
          'n':len(y),'n_positive':int(y.sum()),'n_negative':int(len(y)-y.sum()),
          'bootstrap_unit':'patient','bootstrap_seed':bootstrap_seed,
-         'bootstrap_requested':spec['state_patient_bootstrap'],'bootstrap_valid':len(draws['observation_gain_change']),
-         'bootstrap_invalid_single_class':invalid,'evaluable':bool(np.isfinite(observed['observation_gain_change'])),
-         'unevaluable_reason':'' if np.isfinite(observed['observation_gain_change']) else 'single_class',
+         'bootstrap_requested':spec['state_patient_bootstrap'],'bootstrap_valid':len(draws['state_opg_change']),
+         'bootstrap_invalid_single_class':invalid,'evaluable':bool(np.isfinite(observed['state_opg_change'])),
+         'unevaluable_reason':'' if np.isfinite(observed['state_opg_change']) else 'single_class',
          **{f'fit_id_{state}_{ps}':manifests[state,ps]['fit_id'] for state,ps in probs},**observed}
     for name,sample in draws.items():
         row[f'{name}_ci_low']=float(np.quantile(sample,.025)) if sample else np.nan
@@ -220,7 +220,7 @@ def state_evaluate(workers):
     assert not metric.duplicated(['task','model','window_h','seed','state_representation','predictor_set']).any()
     assert not contrast.duplicated(['task','model','window_h','seed']).any()
     out=STAGE/'exp2';atomic_csv(out/'state_control_metrics.csv.gz',metric);atomic_csv(out/'state_control_contrasts.csv.gz',contrast)
-    names=['baseline_reference_auroc_change','baseline_full_auroc_change','observation_gain_before','observation_gain_after','observation_gain_change']
+    names=['baseline_reference_auroc_change','baseline_full_auroc_change','opg_before','opg_after','state_opg_change']
     agg={name:(name,'mean') for name in names}
     agg.update({name+'_sd':(name,'std') for name in names})
     summary=contrast.groupby(['task','model','window_h'],as_index=False).agg(n_seeds=('seed','nunique'),n_test_mean=('n','mean'),n_positive_mean=('n_positive','mean'),**agg)
@@ -418,7 +418,7 @@ def _hospital_intervals_one(key):
         identity=f'specialty-probability/{task}/{model}/24/{hospital_id}'
         bootstrap_seed=int.from_bytes(hashlib.sha256(identity.encode()).digest()[:8],'big')
         rng=np.random.default_rng(bootstrap_seed)
-        draws={(variant,metric):[] for variant in ('raw','source_calibrated') for metric in ('observation_gain','brier_improvement')}
+        draws={(variant,metric):[] for variant in ('raw','source_calibrated') for metric in ('opg','brier_difference')}
         invalid=0
         for _ in range(spec['hospital_patient_bootstrap']):
             draw=rng.integers(0,len(y),len(y));yy=y[draw]
@@ -428,15 +428,15 @@ def _hospital_intervals_one(key):
                 for j in range(len(spec['seeds'])):
                     a=assess(yy,arr[variant,'clinical_state_treatment'][j,draw])
                     b=assess(yy,arr[variant,'full_model'][j,draw])
-                    gs.append(b['auroc']-a['auroc']);bs.append(a['brier']-b['brier'])
-                draws[variant,'observation_gain'].append(float(np.mean(gs)))
-                draws[variant,'brier_improvement'].append(float(np.mean(bs)))
+                    gs.append(compute_crgd(np.nan,a['auroc'],b['auroc'])['opg']);bs.append(b['brier']-a['brier'])
+                draws[variant,'opg'].append(float(np.mean(gs)))
+                draws[variant,'brier_difference'].append(float(np.mean(bs)))
         for variant in ('raw','source_calibrated'):
             row={'analysis_id':spec['analysis_id'],'task':task,'model':model,'window_h':24,'hospital_id':hospital_id,
                  'variant':variant,'bootstrap_unit':'patient_shared_across_seeds_and_models',
                  'bootstrap_seed':bootstrap_seed,'bootstrap_requested':spec['hospital_patient_bootstrap'],
-                 'bootstrap_valid':len(draws[variant,'observation_gain']),'bootstrap_invalid_single_class':invalid}
-            for metric in ('observation_gain','brier_improvement'):
+                 'bootstrap_valid':len(draws[variant,'opg']),'bootstrap_invalid_single_class':invalid}
+            for metric in ('opg','brier_difference'):
                 values=draws[variant,metric]
                 row[f'{metric}_ci_low']=float(np.quantile(values,.025)) if values else np.nan
                 row[f'{metric}_ci_high']=float(np.quantile(values,.975)) if values else np.nan
@@ -453,9 +453,8 @@ def probability_evaluate(workers,m):
     contrast=ref[cols].merge(full[cols],on=keys,suffixes=('_reference','_full'),validate='one_to_one')
     for name in ('n','n_positive','n_negative','evaluation_id','eligible_hospital','sensitivity_eligible'):
         if not contrast[f'{name}_reference'].equals(contrast[f'{name}_full']):raise ValueError(f'概率对照身份不一致: {name}')
-    contrast['observation_gain']=contrast.auroc_full-contrast.auroc_reference
-    contrast['brier_improvement']=contrast.brier_reference-contrast.brier_full
-    contrast['brier_difference']=-contrast.brier_improvement
+    contrast['opg']=[compute_crgd(np.nan,a,b)['opg'] for a,b in zip(contrast.auroc_reference,contrast.auroc_full)]
+    contrast['brier_difference']=contrast.brier_full-contrast.brier_reference
     contrast['evaluable']=contrast.evaluable_reference&contrast.evaluable_full
     contrast['unevaluable_reason']=np.where(contrast.evaluable,'','single_class_or_missing')
     contrast['analysis_id']=spec['analysis_id']
@@ -475,7 +474,7 @@ def probability_evaluate(workers,m):
     group=['task','model','window_h','hospital_id','variant']
     summary=hosp.groupby(group,as_index=False).agg(n_seeds=('seed','nunique'),n=('n_reference','first'),n_positive=('n_positive_reference','first'),n_negative=('n_negative_reference','first'),
        eligible=('eligible_hospital_reference','all'),sensitivity_eligible=('sensitivity_eligible_reference','all'),
-       observation_gain=('observation_gain','mean'),brier_improvement=('brier_improvement','mean'),brier_difference=('brier_difference','mean'))
+       opg=('opg','mean'),brier_difference=('brier_difference','mean'))
     summary['complete_config']=summary.n_seeds.eq(5);summary['scope']='hospital';summary['analysis_id']=spec['analysis_id']
     summary=summary.merge(intervals.drop(columns=['analysis_id','window_h']),on=['task','model','hospital_id','variant'],how='left',validate='one_to_one')
     overall=[]
@@ -486,7 +485,7 @@ def probability_evaluate(workers,m):
         seed=int.from_bytes(hashlib.sha256(f'specialty-hospitals/{task}/{model}'.encode()).digest()[:8],'big')
         row['bootstrap_seed']=seed
         rng=np.random.default_rng(seed);ix=rng.integers(0,len(part),(spec['hospital_bootstrap'],len(part)))
-        for metric in ('observation_gain','brier_improvement','brier_difference'):
+        for metric in ('opg','brier_difference'):
             values=part[metric].to_numpy(dtype=float);draws=values[ix].mean(axis=1)
             row[metric]=float(values.mean());row[f'{metric}_ci_low']=float(np.quantile(draws,.025));row[f'{metric}_ci_high']=float(np.quantile(draws,.975))
         overall.append(row)
@@ -551,10 +550,9 @@ def validate(workers):
     try:
         state=pd.read_csv(STAGE/'exp2/state_control_contrasts.csv.gz')
         if not state.bootstrap_requested.eq(2000).all() or not (state.bootstrap_valid+state.bootstrap_invalid_single_class).eq(2000).all():raise ValueError('状态抽样计数不一致')
-        if not np.allclose(state.observation_gain_after-state.observation_gain_before,state.observation_gain_change,atol=1e-10):raise ValueError('观察增益方向错误')
+        if not np.allclose(state.opg_after-state.opg_before,state.state_opg_change,atol=1e-10):raise ValueError('观察增益方向错误')
         contrasts=pd.read_csv(STAGE/'exp5/probability_contrasts.csv.gz')
-        if not np.allclose(contrasts.brier_difference,-contrasts.brier_improvement,equal_nan=True):raise ValueError('Brier 差值方向错误')
-        if not np.allclose(contrasts.brier_reference-contrasts.brier_full,contrasts.brier_improvement,equal_nan=True):raise ValueError('Brier 配对差错误')
+        if not np.allclose(contrasts.brier_full-contrasts.brier_reference,contrasts.brier_difference,equal_nan=True):raise ValueError('Brier 配对差错误')
         overview=pd.read_csv(STAGE/'exp5/probability_summary.csv.gz')
         overview=overview.loc[overview.scope.eq('hospital_equal_overall')]
         for (task,model),part in overview.groupby(['task','model']):
@@ -563,9 +561,10 @@ def validate(workers):
         import gzip,io,subprocess
         historical_commit='f00feff3801f1a14e46fcb87fd238392848d5a51'
         prior_state=pd.read_csv(io.BytesIO(gzip.decompress(subprocess.check_output(['git','show',f'{historical_commit}:outputs/exp2/state_control_contrasts.csv.gz'],cwd=ROOT))))
+        prior_state=prior_state.rename(columns=lambda c:c.replace('observation_gain_before','opg_before').replace('observation_gain_after','opg_after').replace('observation_gain_change','state_opg_change'))
         old_join=prior_state.merge(state,on=['task','model','window_h','seed'],suffixes=('_prior','_new'),validate='one_to_one')
         if len(old_join)!=len(prior_state):raise ValueError('历史状态对照缺失')
-        for name in ('baseline_reference_auroc_change','baseline_full_auroc_change','observation_gain_before','observation_gain_after','observation_gain_change'):
+        for name in ('baseline_reference_auroc_change','baseline_full_auroc_change','opg_before','opg_after','state_opg_change'):
             if not np.array_equal(old_join[name+'_prior'].to_numpy(),old_join[name+'_new'].to_numpy()):
                 raise ValueError(f'历史状态点估计改变: {name}')
         prior_maps=pd.read_csv(io.BytesIO(gzip.decompress(subprocess.check_output(['git','show',f'{historical_commit}:outputs/exp5/calibration_maps.csv.gz'],cwd=ROOT))))
@@ -745,27 +744,27 @@ def report_and_package(workers):
            '- 外部 ICU Death 与 Hospital Death 为主要分析；AKI、Deterioration、Escalation 的外部标签仍为探索性代理。',
            '- 原有 10 条状态增强逐种子配置的五个点估计与历史正式结果完全一致；20 个复用校准映射的 SHA 逐个一致。',
            '', '## 状态增强：逐任务、逐算法','',
-           '表中 Ref 为 Clinical State + Treatment，Full 为 Full Model；ΔGain = 增强后 Observation Gain − 增强前 Observation Gain。各值为五种子描述性均值，患者配对区间保存在逐种子对照表。','',
-           '| 任务 | 算法 | 原 Ref AUROC | 原 Full AUROC | 增强 Ref AUROC | 增强 Full AUROC | 原 Gain | 增强 Gain | ΔGain |',
+           '表中 Ref 为 Clinical State + Treatment，Full 为 Full Model；State OPG Change = 增强后 OPG − 增强前 OPG。各值为五种子描述性均值，患者配对区间保存在逐种子对照表。','',
+           '| 任务 | 算法 | 原 Ref AUROC | 原 Full AUROC | 增强 Ref AUROC | 增强 Full AUROC | 原 OPG | 增强 OPG | State OPG Change |',
            '|---|---|---:|---:|---:|---:|---:|---:|---:|']
     for task,model in itertools.product(spec['task_scope'],spec['model_scope']):
         one=state_metrics.loc[(state_metrics.task==task)&(state_metrics.model==model)]
         get=lambda st,ps:one.loc[(one.state_representation==st)&(one.predictor_set==ps),'auroc'].mean()
         q=state.loc[(state.task==task)&(state.model==model)].iloc[0]
-        lines.append(f"| {names[task]} | {model_names[model]} | {fmt(get('first_measurements','clinical_state_treatment'))} | {fmt(get('first_measurements','full_model'))} | {fmt(get('first_plus_latest','clinical_state_treatment'))} | {fmt(get('first_plus_latest','full_model'))} | {fmt(q.observation_gain_before)} | {fmt(q.observation_gain_after)} | {fmt(q.observation_gain_change)} |")
+        lines.append(f"| {names[task]} | {model_names[model]} | {fmt(get('first_measurements','clinical_state_treatment'))} | {fmt(get('first_measurements','full_model'))} | {fmt(get('first_plus_latest','clinical_state_treatment'))} | {fmt(get('first_plus_latest','full_model'))} | {fmt(q.opg_before)} | {fmt(q.opg_after)} | {fmt(q.state_opg_change)} |")
     lines += ['', '## 概率误差：内部、外部患者汇集与医院等权','',
-              'Brier 改善 = Clinical State + Treatment 的 Brier − Full Model 的 Brier；正值表示 Full Model 总体概率误差较小。表中内部及外部患者汇集为五种子描述性均值，医院等权先跨种子、再跨合格医院。原始概率与源校准概率分开计算。','',
+              'Brier Difference = Full Model 的 Brier − Clinical State + Treatment 的 Brier；正值表示 Full Model 总体概率误差较大。表中内部及外部患者汇集为五种子描述性均值，医院等权先跨种子、再跨合格医院。原始概率与源校准概率分开计算。','',
               '| 任务 | 算法 | 合格医院 | 内部原始 | 内部校准 | 外部汇集原始 | 外部汇集校准 | 医院等权原始 | 医院等权校准 |',
               '|---|---|---:|---:|---:|---:|---:|---:|---:|']
     for task,model in itertools.product(spec['task_scope'],spec['model_scope']):
         q=contrasts.loc[(contrasts.task==task)&(contrasts.model==model)]
-        get=lambda dataset,scope,variant:q.loc[(q.dataset==dataset)&(q.scope==scope)&(q.variant==variant),'brier_improvement'].mean()
+        get=lambda dataset,scope,variant:q.loc[(q.dataset==dataset)&(q.scope==scope)&(q.variant==variant),'brier_difference'].mean()
         h=prob.loc[(prob.task==task)&(prob.model==model)&(prob.scope=='hospital_equal_overall')]
         hr=h.loc[h.variant=='raw'].iloc[0];hc=h.loc[h.variant=='source_calibrated'].iloc[0]
-        lines.append(f"| {names[task]} | {model_names[model]} | {int(hr.n_hospitals)} | {fmt(get('mimic_iv','pooled','raw'))} | {fmt(get('mimic_iv','pooled','source_calibrated'))} | {fmt(get('eicu','pooled','raw'))} | {fmt(get('eicu','pooled','source_calibrated'))} | {fmt(hr.brier_improvement)} | {fmt(hc.brier_improvement)} |")
+        lines.append(f"| {names[task]} | {model_names[model]} | {int(hr.n_hospitals)} | {fmt(get('mimic_iv','pooled','raw'))} | {fmt(get('mimic_iv','pooled','source_calibrated'))} | {fmt(get('eicu','pooled','raw'))} | {fmt(get('eicu','pooled','source_calibrated'))} | {fmt(hr.brier_difference)} | {fmt(hc.brier_difference)} |")
     for title,dataset,scope in [('内部源测试集','mimic_iv','pooled'),('外部患者汇集','eicu','pooled'),('外部合格医院等权','eicu','hospital')]:
         lines += ['',f'### {title}：绝对 Brier 与配对差值','',
-                  '| 任务 | 算法 | 原始 Ref | 原始 Full | 原始改善 | 校准 Ref | 校准 Full | 校准改善 |',
+                  '| 任务 | 算法 | 原始 Ref | 原始 Full | 原始 Brier Difference | 校准 Ref | 校准 Full | 校准 Brier Difference |',
                   '|---|---|---:|---:|---:|---:|---:|---:|']
         subset=cal.loc[(cal.dataset==dataset)&(cal.scope==scope)&cal.variant.isin(['raw','source_calibrated'])].copy()
         if scope=='hospital':
@@ -779,7 +778,7 @@ def report_and_package(workers):
             get=lambda ps,variant:one.loc[(one.predictor_set==ps)&(one.variant==variant),'brier'].iloc[0]
             rr=get('clinical_state_treatment','raw');rf=get('full_model','raw')
             cr=get('clinical_state_treatment','source_calibrated');cf=get('full_model','source_calibrated')
-            lines.append(f'| {names[task]} | {model_names[model]} | {rr:.5f} | {rf:.5f} | {fmt(rr-rf)} | {cr:.5f} | {cf:.5f} | {fmt(cr-cf)} |')
+            lines.append(f'| {names[task]} | {model_names[model]} | {rr:.5f} | {rf:.5f} | {fmt(rf-rr)} | {cr:.5f} | {cf:.5f} | {fmt(cf-cr)} |')
     eligibility=pd.read_csv(BASE/'exp5/hospital_eligibility.csv')
     eligibility=eligibility.loc[eligibility.window_h.eq(24)]
     lines += ['', '## 各任务医院资格与不可评价记录','',

@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig4a
-purpose: Age-stratum observation gain
+purpose: Age-stratum OPG
 expression: Split violin
 arrangement: fig4 1
 data:

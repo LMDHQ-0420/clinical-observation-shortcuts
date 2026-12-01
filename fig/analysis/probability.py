@@ -12,7 +12,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.special import expit, logit
-from scipy.stats import rankdata
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.formal.statistics import assess, compute_crgd
 
 TASKS = ["icu_mortality", "inhosp_mortality", "aki", "deterioration", "escalation"]
 MODELS = ["lr", "rf", "xgb", "lgbm", "mlp"]
@@ -21,18 +23,8 @@ SETS = ["clinical_state_treatment", "full_model"]
 
 
 def metrics(y, p):
-    y = np.asarray(y, dtype=int)
-    p = np.asarray(p, dtype=float)
-    if not len(y) or not np.isfinite(p).all() or not np.isin(y, [0, 1]).all():
-        raise ValueError("Incomplete frozen prediction")
-    brier = float(np.mean((p - y) ** 2))
-    positives = int(y.sum())
-    if positives == 0 or positives == len(y):
-        return np.nan, brier
-    ranks = rankdata(p, method="average")
-    auc = float((ranks[y.astype(bool)].sum() - positives * (positives + 1) / 2) /
-                (positives * (len(y) - positives)))
-    return auc, brier
+    result = assess(y, p)
+    return result["auroc"], result["brier"]
 
 
 def map_probability(raw, intercept, slope, clip):
@@ -78,7 +70,7 @@ def load_pair(output_root, mapping, task, model, seed, dataset):
 def contrast(y, ref, full):
     auc_r, brier_r = metrics(y, ref)
     auc_f, brier_f = metrics(y, full)
-    return {"observation_gain": auc_f - auc_r,
+    return {"opg": compute_crgd(np.nan, auc_r, auc_f)["opg"],
             "brier_difference": brier_f - brier_r,
             "auroc_reference": auc_r, "auroc_full": auc_f,
             "brier_reference": brier_r, "brier_full": brier_f}
@@ -120,7 +112,7 @@ def recalculate(output_root: Path, maps: pd.DataFrame, eligibility: pd.DataFrame
                             raise ValueError(f"Missing eligible hospital: {task}/{hospital_id}")
                         yy, rr, ff = y[ix], pref[ix], pfull[ix]
                         row = contrast(yy, rr, ff)
-                        if not np.isfinite(row["observation_gain"]):
+                        if not np.isfinite(row["opg"]):
                             raise ValueError(f"Eligible hospital is not evaluable: {task}/{hospital_id}")
                         external_rows.append({**base, "hospital_id": hospital_id, **row})
                         for predictor, probability in ((SETS[0], rr), (SETS[1], ff)):

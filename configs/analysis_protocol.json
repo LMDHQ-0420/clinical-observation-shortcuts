@@ -66,10 +66,10 @@
     "full_model"
   ],
   "gains": {
-    "observation_gain": "AUROC(full_model)-AUROC(clinical_state_treatment)",
-    "treatment_gain": "AUROC(clinical_state_treatment)-AUROC(clinical_state)",
-    "combined_gain": "AUROC(full_model)-AUROC(clinical_state)",
-    "brier_improvement": "Brier(clinical_state_treatment)-Brier(full_model)"
+    "opg": "AUROC(full_model)-AUROC(clinical_state_treatment)",
+    "tpg": "AUROC(clinical_state_treatment)-AUROC(clinical_state)",
+    "cpg": "AUROC(full_model)-AUROC(clinical_state)",
+    "brier_difference": "Brier(full_model)-Brier(clinical_state_treatment)"
   },
   "n_bootstrap": 200,
   "bootstrap_unit": "patient; matched analysis samples pairs; hospital summary samples hospitals",

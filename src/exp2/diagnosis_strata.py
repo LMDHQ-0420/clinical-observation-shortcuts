@@ -8,7 +8,7 @@ import pandas as pd
 from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.trainer import MODELS,TASKS,WINDOWS,SEEDS,atomic_csv
 from src.exp5.external_validation import read_external
-from src.formal.statistics import assess,gains
+from src.formal.statistics import assess,crgd_metrics
 
 STRATA=("infection","cardiovascular","respiratory","renal","other_recorded","not_recorded")
 
@@ -50,7 +50,7 @@ def _one_config(args):
                      "unevaluable_reason":metrics["full_model"]["unevaluable_reason"],
                      "stratum_definition":"diagnosis/admissionDx entered before cutoff; categories may overlap",
                      "external_endpoint_status":"primary" if task in ("icu_mortality","inhosp_mortality") else "exploratory",
-                     **gains(metrics)})
+                     **crgd_metrics(metrics)})
     return rows
 
 

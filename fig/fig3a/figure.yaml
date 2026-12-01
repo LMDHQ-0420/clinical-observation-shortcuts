@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig3a
-purpose: Combined and observation gain
+purpose: CPG and OPG
 expression: Split violin
 arrangement: fig3 1
 data:
@@ -10,8 +10,8 @@ data:
   - code/outputs/exp3/gain_components.csv.gz
   filters: Five tasks; five models; five windows and five seeds unless explicitly
     24 h
-  statistical_notes: 625 model-window-seed configurations per metric; combined = treatment
-    + observation.
+  statistical_notes: 625 model-window-seed configurations per metric; CPG = TPG +
+    OPG.
 layout:
   units: mm
   width: 100

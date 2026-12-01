@@ -136,7 +136,7 @@ def five_model_box(fig, rect, panel, value, ylabel, use_task_color=True):
 
 
 def fig1c(fig, rect):
-    five_model_box(fig, rect, "fig1c", "observation_gain", "Observation Gain")
+    five_model_box(fig, rect, "fig1c", "opg", "OPG")
 
 
 def fig2a(fig, rect):
@@ -176,8 +176,8 @@ def fig2b(fig, rect):
         sub = d[d.task == task]
         for j, win in enumerate(WINDOWS):
             ss = sub[sub.window_h == win]
-            for off, col, color in [(-.17, "combined_gain", COLORS["orange"]),
-                                    (.17, "observation_gain", COLORS["teal"])]:
+            for off, col, color in [(-.17, "cpg", COLORS["orange"]),
+                                    (.17, "opg", COLORS["teal"])]:
                 v = ss[col].dropna()
                 if len(v):
                     lo, med, hi = np.quantile(v, [.1, .5, .9])
@@ -189,7 +189,7 @@ def fig2b(fig, rect):
                                 color=COLORS["ink"], lw=.6)
         zero(ax)
         ax.set_xlim(-.5, 4.5)
-        ax.set_ylim(*bounds(sub[["combined_gain", "observation_gain"]].to_numpy(), zero=True))
+        ax.set_ylim(*bounds(sub[["cpg", "opg"]].to_numpy(), zero=True))
         ax.set_xticks(range(5), [str(w) for w in WINDOWS] if i == 4 else [])
         title(ax, task)
     axs[2].set_ylabel("AUROC Gain", fontweight="bold")
@@ -210,7 +210,7 @@ def fig2c(fig, rect):
         ax.set_ylim(*bounds(sub[["original_gain", "matched_gain"]].to_numpy(), zero=True))
         ax.set_xticks(range(5), [str(w) for w in WINDOWS] if i == 4 else [])
         title(ax, task)
-    axs[2].set_ylabel("Observation Gain", fontweight="bold")
+    axs[2].set_ylabel("OPG", fontweight="bold")
     axs[-1].set_xlabel("Window (h)", fontweight="bold")
 
 
@@ -219,20 +219,20 @@ def fig2d(fig, rect):
     axs = task_column(fig, rect, left=.19, bottom=.10, top=.965)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
-        for y, col, color in [(.26, "observation_gain_before", COLORS["teal"]),
-                              (.74, "observation_gain_after", COLORS["orange"])]:
+        for y, col, color in [(.26, "opg_before", COLORS["teal"]),
+                              (.74, "opg_after", COLORS["orange"])]:
             box(ax, y, sub[col], color, vertical=False, width=.28)
             for k, model in enumerate(MODELS):
                 v = sub[sub.model == model][col]
                 ax.plot(v.mean(), y + (k - 2) * .047, "o", ms=2.6,
                         mfc=MODEL_COLOR[model], mec="white", mew=.2, zorder=5)
         zero(ax, "v")
-        ax.set_xlim(*bounds(sub[["observation_gain_before", "observation_gain_after"]].to_numpy(),
+        ax.set_xlim(*bounds(sub[["opg_before", "opg_after"]].to_numpy(),
                             zero=True))
         ax.set_ylim(-.04, 1.04)
         ax.set_yticks([.26, .74], ["First\nMeasurements", "First + Latest\nMeasurements"])
         title(ax, task)
-    axs[-1].set_xlabel("Observation Gain", fontweight="bold")
+    axs[-1].set_xlabel("OPG", fontweight="bold")
 
 
 def fig3a(fig, rect):
@@ -240,11 +240,11 @@ def fig3a(fig, rect):
     ax = axes(fig, rect, left=.115, bottom=.20, top=.96)[0][0]
     for i, task in enumerate(TASKS):
         sub = d[d.task == task]
-        violin(ax, i, sub.combined_gain, COLORS["coral"], side="left", width=.31)
-        violin(ax, i, sub.observation_gain, COLORS["blue"], side="right", width=.31)
+        violin(ax, i, sub.cpg, COLORS["coral"], side="left", width=.31)
+        violin(ax, i, sub.opg, COLORS["blue"], side="right", width=.31)
     zero(ax)
     ax.set_xlim(-.5, 4.5)
-    ax.set_ylim(*bounds(d[["combined_gain", "observation_gain"]].to_numpy(), zero=True))
+    ax.set_ylim(*bounds(d[["cpg", "opg"]].to_numpy(), zero=True))
     ax.set_xticks(range(5), [LABEL[t] for t in TASKS],
                   rotation=28, ha="right")
     finish(ax, xlabel="Outcome", ylabel="AUROC Gain")
@@ -254,17 +254,17 @@ def fig3b(fig, rect):
     d = read("fig3b")
     ax = axes(fig, rect, left=.23, bottom=.12, top=.96)[0][0]
     for i, task in enumerate(TASKS):
-        sina(ax, i, d[d.task == task].treatment_gain, TASK_COLOR[task], span=.16)
+        sina(ax, i, d[d.task == task].tpg, TASK_COLOR[task], span=.16)
     zero(ax, "v")
-    ax.set_xlim(*bounds(d.treatment_gain, zero=True))
+    ax.set_xlim(*bounds(d.tpg, zero=True))
     ax.set_ylim(-.52, 4.52)
     ax.set_yticks(range(5), [LABEL[t] for t in TASKS])
-    finish(ax, xlabel="Treatment Gain")
+    finish(ax, xlabel="TPG")
 
 
 def fig3c(fig, rect):
-    five_model_box(fig, rect, "fig3c", "observation_gain_change",
-                   "Observation Gain Change")
+    five_model_box(fig, rect, "fig3c", "transfer_opg_change",
+                   "Transfer OPG Change")
 
 
 def fig4a(fig, rect):
@@ -274,16 +274,16 @@ def fig4a(fig, rect):
         sub = d[d.task == task]
         for j, age in enumerate(AGES):
             ss = sub[sub.age_group == age]
-            violin(ax, j, ss[ss.environment == "internal"].observation_gain,
+            violin(ax, j, ss[ss.environment == "internal"].opg,
                    COLORS["blue"], side="left", width=.30)
-            violin(ax, j, ss[ss.environment == "external_pooled"].observation_gain,
+            violin(ax, j, ss[ss.environment == "external_pooled"].opg,
                    COLORS["coral"], side="right", width=.30)
         zero(ax)
         ax.set_xlim(-.45, 3.45)
-        ax.set_ylim(*bounds(sub.observation_gain, zero=True))
+        ax.set_ylim(*bounds(sub.opg, zero=True))
         ax.set_xticks(range(4), ["<45", "45–64", "65–80", ">80"] if i == 4 else [])
         title(ax, task)
-    axs[2].set_ylabel("Observation Gain", fontweight="bold")
+    axs[2].set_ylabel("OPG", fontweight="bold")
     axs[-1].set_xlabel("Age Group", fontweight="bold")
 
 
@@ -292,20 +292,20 @@ def fig4b(fig, rect):
     axs = task_column(fig, rect, left=.04, bottom=.10, top=.965, hspace=.060)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
-        violin(ax, .5, sub[sub.environment == "internal"].age_gap_observation_gain,
+        violin(ax, .5, sub[sub.environment == "internal"].opg_age_gap,
                COLORS["blue"], orient="h", side="up", width=.35)
-        violin(ax, .5, sub[sub.environment == "external_pooled"].age_gap_observation_gain,
+        violin(ax, .5, sub[sub.environment == "external_pooled"].opg_age_gap,
                COLORS["coral"], orient="h", side="down", width=.35)
         zero(ax, "v")
-        ax.set_xlim(*bounds(sub.age_gap_observation_gain, zero=True))
+        ax.set_xlim(*bounds(sub.opg_age_gap, zero=True))
         ax.set_ylim(0, 1)
         ax.set_yticks([])
         title(ax, task)
-    axs[-1].set_xlabel("Age Gap", fontweight="bold")
+    axs[-1].set_xlabel("OPG Age Gap", fontweight="bold")
 
 
 def fig4c(fig, rect):
-    five_model_box(fig, rect, "fig4c", "age_gap_transfer_change", "Age Gap Change")
+    five_model_box(fig, rect, "fig4c", "opg_age_gap_change", "OPG Age Gap Change")
 
 
 def fig5a(fig, rect):
@@ -368,21 +368,22 @@ def fig5c(fig, rect):
         sub = d[d.task == task]
         for _, q in sub.iterrows():
             c = MODEL_COLOR[q.model]
-            ax.errorbar(q.observation_gain, q.brier_difference,
-                        xerr=[[q.observation_gain - q.observation_gain_low],
-                              [q.observation_gain_high - q.observation_gain]],
+            ax.errorbar(q.opg, q.brier_difference,
+                        xerr=[[q.opg - q.opg_low],
+                              [q.opg_high - q.opg]],
                         yerr=[[q.brier_difference - q.brier_difference_low],
                               [q.brier_difference_high - q.brier_difference]],
                         fmt="o", color=c, ecolor=c, markersize=3.2,
                         elinewidth=.65, capsize=1.5, capthick=.6, zorder=4)
         zero(ax)
         zero(ax, "v")
-        ax.set_xlim(*bounds(sub[["observation_gain_low", "observation_gain_high"]].to_numpy(),
+        ax.set_xlim(*bounds(sub[["opg_low", "opg_high"]].to_numpy(),
                             zero=True, pad=.12))
         ax.set_ylim(*bounds(sub[["brier_difference_low", "brier_difference_high"]].to_numpy(),
                             zero=True, pad=.12))
         title(ax, task)
-        ax.set_xlabel("Observation Gain", fontweight="bold")
+    fig.text(rect[0] + rect[2] * .53, rect[1] + rect[3] * .015,
+             "OPG", ha="center", fontsize=FONT["axis"], fontweight="bold")
     axs[0].set_ylabel("Brier Difference", fontweight="bold")
 
 
@@ -397,10 +398,10 @@ def context_or_diagnosis(fig, rect, panel, group, xlabel):
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
         for i, cat in enumerate(cats):
-            box(ax, i, sub[sub[group] == cat].observation_gain, TASK_COLOR[task],
+            box(ax, i, sub[sub[group] == cat].opg, TASK_COLOR[task],
                 vertical=False, width=.48)
         zero(ax, "v")
-        ax.set_xlim(*bounds(sub.observation_gain, zero=True))
+        ax.set_xlim(*bounds(sub.opg, zero=True))
         ax.set_ylim(-.5, len(cats) - .5)
         ax.set_yticks(range(len(cats)),
                       [category_labels.get(c, str(c).replace("_", " ").title()) for c in cats]
@@ -410,11 +411,11 @@ def context_or_diagnosis(fig, rect, panel, group, xlabel):
 
 
 def s1(fig, rect):
-    context_or_diagnosis(fig, rect, "s1", "admission_source", "Observation Gain")
+    context_or_diagnosis(fig, rect, "s1", "admission_source", "OPG")
 
 
 def s2(fig, rect):
-    context_or_diagnosis(fig, rect, "s2", "diagnosis_stratum", "Observation Gain")
+    context_or_diagnosis(fig, rect, "s2", "diagnosis_stratum", "OPG")
 
 
 def s3(fig, rect):
@@ -446,11 +447,11 @@ def s4(fig, rect):
     ax = axes(fig, rect, left=.09, bottom=.11, top=.86)[0][0]
     supplementary_legend(fig, [(LABEL[t], TASK_COLOR[t]) for t in TASKS])
     for i, task in enumerate(TASKS):
-        ridge(ax, i, 100 * d[d.task == task].reversal_fraction, TASK_COLOR[task])
-    ax.set_xlim(*bounds(100 * d.reversal_fraction, zero=True))
+        ridge(ax, i, 100 * d[d.task == task].opg_reversal_rate, TASK_COLOR[task])
+    ax.set_xlim(*bounds(100 * d.opg_reversal_rate, zero=True))
     ax.set_ylim(-.2, 4.75)
     ax.set_yticks(range(5), [LABEL[t] for t in TASKS])
-    finish(ax, xlabel="Hospital-Level Reversal Rate (%)")
+    finish(ax, xlabel="OPG Reversal Rate (%)")
 
 
 def s5(fig, rect):
@@ -511,21 +512,21 @@ def s7(fig, rect):
                          glyph="point")
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
-        per = sub.groupby(["model", "hospital_id"], as_index=False).age_gap_transfer_change.mean()
+        per = sub.groupby(["model", "hospital_id"], as_index=False).opg_age_gap_change.mean()
         for j, model in enumerate(MODELS):
-            box(ax, j, per[per.model == model].age_gap_transfer_change,
+            box(ax, j, per[per.model == model].opg_age_gap_change,
                 TASK_COLOR[task], width=.48)
             for k, win in enumerate(WINDOWS):
-                v = sub[(sub.model == model) & (sub.window_h == win)].age_gap_transfer_change
+                v = sub[(sub.model == model) & (sub.window_h == win)].opg_age_gap_change
                 if len(v):
                     ax.plot(j + (k - 2) * .072, np.median(v), "o", ms=2.5,
                             mfc=WINDOW_COLOR[win], mec="white", mew=.2)
         zero(ax)
         ax.set_xlim(-.48, 4.48)
-        ax.set_ylim(*bounds(sub.age_gap_transfer_change, zero=True))
+        ax.set_ylim(*bounds(sub.opg_age_gap_change, zero=True))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
         title(ax, task)
-    axs[0].set_ylabel("Age Gap Change", fontweight="bold")
+    axs[0].set_ylabel("OPG Age Gap Change", fontweight="bold")
 
 
 DRAW = {name: globals()[name] for name in SIZE}
@@ -533,12 +534,12 @@ LEGENDS = {
     "fig1b": [(v[0], v[1]) for v in SETS.values()],
     "fig1c": [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
     "fig2a": [("Before Matching", COLORS["blue"]), ("After Matching", COLORS["orange"])],
-    "fig2b": [("Combined Gain", COLORS["orange"]), ("Observation Gain", COLORS["teal"])],
+    "fig2b": [("CPG", COLORS["orange"]), ("OPG", COLORS["teal"])],
     "fig2c": [("Original Set", COLORS["teal"]), ("Matched Set", COLORS["orange"])],
     "fig2d": [("First Measurements", COLORS["teal"]),
               ("First + Latest Measurements", COLORS["orange"])] +
              [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
-    "fig3a": [("Combined Gain", COLORS["coral"]), ("Observation Gain", COLORS["blue"])],
+    "fig3a": [("CPG", COLORS["coral"]), ("OPG", COLORS["blue"])],
     "fig3b": [(LABEL[t], TASK_COLOR[t]) for t in TASKS],
     "fig3c": [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
     "fig4a": [("MIMIC-IV Internal", COLORS["blue"]), ("eICU External", COLORS["coral"])],

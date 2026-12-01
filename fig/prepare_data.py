@@ -8,12 +8,34 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.formal.statistics import compute_crgd
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "outputs"
 TASKS = ["icu_mortality", "inhosp_mortality", "aki", "deterioration", "escalation"]
 MODELS = ["lr", "rf", "xgb", "lgbm", "mlp"]
 KEY = ["task", "model", "window_h", "seed"]
+# Historical frozen columns are translated once, immediately after reading.
+LEGACY_COLUMNS = (
+    ("age_gap_observation_gain", "opg_age_gap"),
+    ("age_gap_transfer_change", "opg_age_gap_change"),
+    ("observation_gain_before", "opg_before"),
+    ("observation_gain_after", "opg_after"),
+    ("observation_gain_change", "state_opg_change"),
+    ("observation_external_minus_internal", "transfer_opg_change"),
+    ("treatment_external_minus_internal", "transfer_tpg_change"),
+    ("combined_external_minus_internal", "transfer_cpg_change"),
+    ("observation_transfer_change", "transfer_opg_change"),
+    ("treatment_transfer_change", "transfer_tpg_change"),
+    ("combined_transfer_change", "transfer_cpg_change"),
+    ("reversal_fraction", "opg_reversal_rate"),
+    ("internal_age_gap", "internal_opg_age_gap"),
+    ("observation_gain", "opg"),
+    ("treatment_gain", "tpg"),
+    ("combined_gain", "cpg"),
+)
 SOURCE_FILES: dict[str, dict] = {}
 PANEL_ROWS: dict[str, int] = {}
 
@@ -24,7 +46,11 @@ def read(exp: str, name: str) -> pd.DataFrame:
     with path.open("rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
     SOURCE_FILES[f"{exp}/{name}"] = {"rows": len(result), "sha256": digest}
-    return result
+    names = {column: next((column.replace(old, new) for old, new in LEGACY_COLUMNS
+                           if old in column), column) for column in result.columns}
+    if len(set(names.values())) != len(names):
+        raise ValueError(f"Ambiguous frozen columns: {path}")
+    return result.rename(columns=names)
 
 
 def save(panel: str, data: pd.DataFrame) -> None:
@@ -41,7 +67,7 @@ def save(panel: str, data: pd.DataFrame) -> None:
 def paired_age(age: pd.DataFrame) -> pd.DataFrame:
     age = age[age.environment.isin(["internal", "external_pooled"])
               & age.eligible.eq(True) & age.evaluable.eq(True)].copy()
-    age = age.dropna(subset=["observation_gain"])
+    age = age.dropna(subset=["opg"])
     counts = age.groupby(KEY + ["age_group"]).environment.nunique().rename("n_env")
     age = age.join(counts, on=KEY + ["age_group"])
     return age[age.n_env.eq(2)].drop(columns="n_env")
@@ -49,7 +75,7 @@ def paired_age(age: pd.DataFrame) -> pd.DataFrame:
 
 def age_gap_common(contrast: pd.DataFrame) -> pd.DataFrame:
     d = contrast[contrast.environment.isin(["internal", "external_pooled"])].copy()
-    d = d.dropna(subset=["age_gap_observation_gain"])
+    d = d.dropna(subset=["opg_age_gap"])
     count = d.groupby(KEY).environment.nunique().rename("n_env")
     d = d.join(count, on=KEY)
     return d[d.n_env.eq(2)].drop(columns="n_env")
@@ -76,10 +102,10 @@ def probability() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     fe["hospital_id"] = fe.hospital_id.astype("Int64").astype(str)
     for fresh, previous, keys in [(internal, fi, KEY),
                                   (external, fe, KEY + ["hospital_id"])]:
-        compare = fresh.merge(previous[keys + ["observation_gain", "brier_difference"]],
+        compare = fresh.merge(previous[keys + ["opg", "brier_difference"]],
                               on=keys, suffixes=("_new", "_formal"), validate="one_to_one")
         assert len(compare) == len(fresh) == len(previous)
-        for metric in ("observation_gain", "brier_difference"):
+        for metric in ("opg", "brier_difference"):
             assert np.allclose(compare[metric + "_new"], compare[metric + "_formal"],
                                atol=1e-11)
     return internal, external, bins
@@ -99,14 +125,14 @@ def common_hospitals(external: pd.DataFrame, sensitivity: bool = False) -> pd.Da
 
 
 def bootstrap_xy(g: pd.DataFrame, seed: int = 20261130, n: int = 5000) -> dict:
-    h = g.groupby("hospital_id", as_index=False)[["observation_gain", "brier_difference"]].mean()
-    x, y = h.observation_gain.to_numpy(float), h.brier_difference.to_numpy(float)
+    h = g.groupby("hospital_id", as_index=False)[["opg", "brier_difference"]].mean()
+    x, y = h.opg.to_numpy(float), h.brier_difference.to_numpy(float)
     assert len(x) > 1 and np.isfinite(x).all() and np.isfinite(y).all()
     rng = np.random.default_rng(seed)
     draw = rng.integers(0, len(h), size=(n, len(h)))
     xb, yb = x[draw].mean(axis=1), y[draw].mean(axis=1)
-    return {"observation_gain": x.mean(), "observation_gain_low": np.quantile(xb, .025),
-            "observation_gain_high": np.quantile(xb, .975),
+    return {"opg": x.mean(), "opg_low": np.quantile(xb, .025),
+            "opg_high": np.quantile(xb, .975),
             "brier_difference": y.mean(), "brier_difference_low": np.quantile(yb, .025),
             "brier_difference_high": np.quantile(yb, .975), "n_hospitals": len(h),
             "bootstrap_seed": seed, "bootstrap_draws": n}
@@ -118,16 +144,16 @@ def prepare() -> None:
     assert m["evaluable"].all() and len(m) == 2500
     save("fig1b", m[[*KEY, "predictor_set", "auroc"]])
     au = m.pivot(index=KEY, columns="predictor_set", values="auroc").reset_index()
-    au["observation_gain"] = au.full_model - au.clinical_state_treatment
-    au["treatment_gain"] = au.clinical_state_treatment - au.clinical_state
-    au["combined_gain"] = au.full_model - au.clinical_state
+    au = au.join(pd.DataFrame.from_records(au.apply(
+        lambda row: compute_crgd(row.clinical_state, row.clinical_state_treatment,
+                                 row.full_model), axis=1)))
     assert len(au) == 625
-    check = au[KEY + ["observation_gain", "treatment_gain", "combined_gain"]].merge(
-        g[KEY + ["observation_gain", "treatment_gain", "combined_gain"]],
+    check = au[KEY + ["opg", "tpg", "cpg"]].merge(
+        g[KEY + ["opg", "tpg", "cpg"]],
         on=KEY, suffixes=("_new", "_formal"), validate="one_to_one")
-    for metric in ("observation_gain", "treatment_gain", "combined_gain"):
+    for metric in ("opg", "tpg", "cpg"):
         assert np.allclose(check[metric + "_new"], check[metric + "_formal"], atol=1e-12)
-    save("fig1c", au[[*KEY, "observation_gain"]])
+    save("fig1c", au[[*KEY, "opg"]])
 
     b = read("exp2", "matched_task_balance.csv.gz")
     bc = read("exp2", "matched_task_balance_covariates.csv.gz")
@@ -140,23 +166,24 @@ def prepare() -> None:
     s["balance_groups_pass"] = 107
     save("fig2a", s)
     mc = read("exp2", "matched_contrasts.csv.gz")
-    valid = mc[mc.balance_pass.eq(True) & mc.observation_gain.notna()].copy()
+    valid = mc[mc.balance_pass.eq(True) & mc.opg.notna()].copy()
     assert len(valid) == 535
     mm = read("exp2", "matched_metrics.csv.gz")
     ma = mm.pivot(index=KEY, columns="predictor_set", values="auroc").reset_index()
-    ma["observation_gain"] = ma.full_model - ma.clinical_state_treatment
-    ma["combined_gain"] = ma.full_model - ma.clinical_state
-    valid = valid.drop(columns=["observation_gain", "combined_gain"]).merge(
-        ma[[*KEY, "observation_gain", "combined_gain"]], on=KEY, validate="one_to_one")
-    formal = mc[mc.balance_pass.eq(True) & mc.observation_gain.notna()].merge(
-        valid[[*KEY, "observation_gain", "combined_gain"]], on=KEY,
+    ma = ma.join(pd.DataFrame.from_records(ma.apply(
+        lambda row: compute_crgd(row.clinical_state, row.clinical_state_treatment,
+                                 row.full_model), axis=1)))
+    valid = valid.drop(columns=["opg", "cpg"]).merge(
+        ma[[*KEY, "opg", "cpg"]], on=KEY, validate="one_to_one")
+    formal = mc[mc.balance_pass.eq(True) & mc.opg.notna()].merge(
+        valid[[*KEY, "opg", "cpg"]], on=KEY,
         suffixes=("_formal", "_new"), validate="one_to_one")
-    for metric in ("observation_gain", "combined_gain"):
+    for metric in ("opg", "cpg"):
         assert np.allclose(formal[metric + "_formal"], formal[metric + "_new"], atol=1e-12)
-    save("fig2b", valid[[*KEY, "combined_gain", "observation_gain"]])
-    paired = au[[*KEY, "observation_gain"]].rename(columns={"observation_gain": "original_gain"})
-    paired = paired.merge(valid[[*KEY, "observation_gain"]].rename(
-        columns={"observation_gain": "matched_gain"}), on=KEY, validate="one_to_one")
+    save("fig2b", valid[[*KEY, "cpg", "opg"]])
+    paired = au[[*KEY, "opg"]].rename(columns={"opg": "original_gain"})
+    paired = paired.merge(valid[[*KEY, "opg"]].rename(
+        columns={"opg": "matched_gain"}), on=KEY, validate="one_to_one")
     assert len(paired) == 535
     save("fig2c", paired)
     sc = read("exp2", "state_control_contrasts.csv.gz")
@@ -165,63 +192,66 @@ def prepare() -> None:
     state = state[state.evaluable.eq(True)]
     state_au = state.pivot(index=KEY + ["state_representation"],
                            columns="predictor_set", values="auroc").reset_index()
-    state_au["observation_gain"] = state_au.full_model - state_au.clinical_state_treatment
+    state_au["opg"] = state_au.apply(
+        lambda row: compute_crgd(np.nan, row.clinical_state_treatment,
+                                 row.full_model)["opg"], axis=1)
     state_gain = state_au.pivot(index=KEY, columns="state_representation",
-                                values="observation_gain").reset_index().rename(columns={
-        "first_measurements": "observation_gain_before",
-        "first_plus_latest": "observation_gain_after"})
+                                values="opg").reset_index().rename(columns={
+        "first_measurements": "opg_before",
+        "first_plus_latest": "opg_after"})
     assert len(state_gain) == 125
-    compare = state_gain.merge(sc[KEY + ["observation_gain_before", "observation_gain_after"]],
+    compare = state_gain.merge(sc[KEY + ["opg_before", "opg_after"]],
                                on=KEY, suffixes=("_new", "_formal"), validate="one_to_one")
-    for metric in ("observation_gain_before", "observation_gain_after"):
+    for metric in ("opg_before", "opg_after"):
         assert np.allclose(compare[metric + "_new"], compare[metric + "_formal"], atol=1e-12)
     save("fig2d", state_gain)
     save("s3", state[[*KEY, "state_representation", "predictor_set", "auroc"]])
     context = read("exp2", "context_metrics.csv.gz")
-    save("s1", context[context.evaluable.eq(True)][[*KEY, "admission_source", "observation_gain"]])
+    save("s1", context[context.evaluable.eq(True)][[*KEY, "admission_source", "opg"]])
     diagnosis = read("exp2", "diagnosis_metrics.csv.gz")
-    save("s2", diagnosis[diagnosis.evaluable.eq(True)][[*KEY, "diagnosis_stratum", "observation_gain"]])
+    save("s2", diagnosis[diagnosis.evaluable.eq(True)][[*KEY, "diagnosis_stratum", "opg"]])
 
     gc = read("exp3", "gain_components.csv.gz")
-    compare = au[KEY + ["combined_gain", "observation_gain", "treatment_gain"]].merge(
-        gc[KEY + ["combined_gain", "observation_gain", "treatment_gain"]],
+    compare = au[KEY + ["cpg", "opg", "tpg"]].merge(
+        gc[KEY + ["cpg", "opg", "tpg"]],
         on=KEY, suffixes=("_new", "_formal"), validate="one_to_one")
-    for metric in ("combined_gain", "observation_gain", "treatment_gain"):
+    for metric in ("cpg", "opg", "tpg"):
         assert np.allclose(compare[metric + "_new"], compare[metric + "_formal"], atol=1e-12)
-    save("fig3a", au[[*KEY, "combined_gain", "observation_gain"]])
-    save("fig3b", au[[*KEY, "treatment_gain"]])
+    save("fig3a", au[[*KEY, "cpg", "opg"]])
+    save("fig3b", au[[*KEY, "tpg"]])
     tr = read("exp3", "transfer_components.csv.gz")
     tr = tr[tr.eligible.eq(True) & tr.evaluable.eq(True)].dropna(
-        subset=["observation_external_minus_internal"])
-    change = tr.observation_gain_external - tr.observation_gain_internal
-    assert np.allclose(change, tr.observation_external_minus_internal, atol=1e-12)
-    tr["observation_gain_change"] = change
+        subset=["transfer_opg_change"])
+    change = tr.opg_external - tr.opg_internal
+    assert np.allclose(change, tr.transfer_opg_change, atol=1e-12)
+    tr["transfer_opg_change"] = change
     transfer = tr.groupby(KEY, as_index=False).agg(
-        observation_gain_change=("observation_gain_change", "mean"),
+        transfer_opg_change=("transfer_opg_change", "mean"),
         n_hospitals=("hospital_id", "nunique"))
     assert len(transfer) == 625
     save("fig3c", transfer)
 
     am = read("exp4", "age_metrics.csv.gz")
-    diff = am.auroc_full_model - am.auroc_clinical_state_treatment
-    mask = diff.notna() & am.observation_gain.notna()
-    assert np.allclose(diff[mask], am.loc[mask, "observation_gain"], atol=1e-12)
-    am["observation_gain"] = diff
+    diff = am.apply(lambda row: compute_crgd(np.nan, row.auroc_clinical_state_treatment,
+                                              row.auroc_full_model)["opg"], axis=1)
+    mask = diff.notna() & am.opg.notna()
+    assert np.allclose(diff[mask], am.loc[mask, "opg"], atol=1e-12)
+    am["opg"] = diff
     age = paired_age(am)
-    save("fig4a", age[[*KEY, "environment", "age_group", "observation_gain"]])
+    save("fig4a", age[[*KEY, "environment", "age_group", "opg"]])
     ac = read("exp4", "age_contrasts.csv.gz")
     gaps = age_gap_common(ac)
-    save("fig4b", gaps[[*KEY, "environment", "age_gap_observation_gain"]])
+    save("fig4b", gaps[[*KEY, "environment", "opg_age_gap"]])
     at = read("exp4", "age_transfer_contrasts.csv.gz")
-    gap_change = at.age_gap_observation_gain - at.internal_age_gap
-    mask = gap_change.notna() & at.age_gap_transfer_change.notna()
-    assert np.allclose(gap_change[mask], at.loc[mask, "age_gap_transfer_change"], atol=1e-12)
-    at["age_gap_transfer_change"] = gap_change
-    atp = at[(at.environment == "external_pooled") & at.age_gap_transfer_change.notna()]
+    gap_change = at.opg_age_gap - at.internal_opg_age_gap
+    mask = gap_change.notna() & at.opg_age_gap_change.notna()
+    assert np.allclose(gap_change[mask], at.loc[mask, "opg_age_gap_change"], atol=1e-12)
+    at["opg_age_gap_change"] = gap_change
+    atp = at[(at.environment == "external_pooled") & at.opg_age_gap_change.notna()]
     assert len(atp) == 625
-    save("fig4c", atp[[*KEY, "age_gap_transfer_change"]])
-    ath = at[(at.environment == "external_hospital") & at.age_gap_transfer_change.notna()]
-    save("s7", ath[[*KEY, "hospital_id", "age_gap_transfer_change"]])
+    save("fig4c", atp[[*KEY, "opg_age_gap_change"]])
+    ath = at[(at.environment == "external_hospital") & at.opg_age_gap_change.notna()]
+    save("s7", ath[[*KEY, "hospital_id", "opg_age_gap_change"]])
 
     internal, external, raw_bins = probability()
     ext_config = external.groupby(KEY, as_index=False).agg(
@@ -233,7 +263,7 @@ def prepare() -> None:
     save("fig5a", pd.concat([ins, exs], ignore_index=True))
     common = common_hospitals(external)
     hospital_model = common.groupby(["task", "hospital_id", "model"], as_index=False).agg(
-        observation_gain=("observation_gain", "mean"),
+        opg=("opg", "mean"),
         brier_difference=("brier_difference", "mean"), n_seeds=("seed", "nunique"))
     assert hospital_model.n_seeds.eq(5).all()
     save("fig5b", hospital_model)
@@ -245,7 +275,7 @@ def prepare() -> None:
     save("fig5c", points)
 
     reversal = read("exp5", "hospital_reversal.csv.gz")
-    save("s4", reversal[["task", "hospital_id", "reversal_fraction", "n_configs"]])
+    save("s4", reversal[["task", "hospital_id", "opg_reversal_rate", "n_configs"]])
     ids = common[["task", "hospital_id"]].drop_duplicates()
     bins = raw_bins.merge(ids, on=["task", "hospital_id"], validate="many_to_one")
     curves = bins.groupby(["task", "model", "seed", "predictor_set", "bin_index"],

@@ -1,6 +1,6 @@
 version: 2
 figure_id: s4
-purpose: Hospital-level reversal rate
+purpose: OPG Reversal Rate
 expression: Ridges
 arrangement: supplementary
 data:

@@ -1,4 +1,4 @@
-# Medical AI Observation Dependence
+# Clinical Record Gain Decomposition in Medical AI
 
 本仓库分析 ICU 预测模型对观察行为、治疗和临床状态的依赖。正式结果采用按预测截点重建的成人风险集；每个截点只使用此前可获得的输入。数据来自 MIMIC-IV 2.2 和 eICU-CRD 2.0，本地原始数据不随仓库发布。
 
@@ -7,8 +7,8 @@
 - 任务：ICU Death、Hospital Death、AKI、Deterioration、Escalation。Deterioration 是操作性恶化终点，不表示脓毒症诊断。
 - 算法：Logistic Regression、Random Forest、XGBoost、LightGBM、MLP；窗口 3/6/12/18/24 h；种子 42–46。
 - 四输入组：`clinical_state`、`observation`、`clinical_state_treatment`、`full_model`。
-- 三增益：`observation_gain = AUROC(full_model) − AUROC(clinical_state_treatment)`；`treatment_gain = AUROC(clinical_state_treatment) − AUROC(clinical_state)`；`combined_gain = AUROC(full_model) − AUROC(clinical_state)`。
-- 概率误差：`brier_improvement = Brier(clinical_state_treatment) − Brier(full_model)`；正值表示总体 Brier 误差减小。
+- 临床记录预测增益分解框架（Clinical Record Gain Decomposition, CRGD）：`cpg = AUROC(full_model) − AUROC(clinical_state)`；`tpg = AUROC(clinical_state_treatment) − AUROC(clinical_state)`；`opg = AUROC(full_model) − AUROC(clinical_state_treatment)`。三者为同一评价人群上的有符号 AUROC 差值，满足 `cpg = tpg + opg`。`observation` 输入组单独评价，不参与分解。CRGD 按固定输入顺序定义，不作因果解释。
+- 概率误差：`Brier Difference = Brier(full_model) − Brier(clinical_state_treatment)`；正值表示总体 Brier 误差增加，独立于 CRGD。
 - 外部主分析只将两项死亡结局解释为跨医院验证；其余三项完整保留为探索性结果。
 
 [正式结果报告](docs/audit/landmark_v2_final_report.md)、[证据与未确定事项](docs/audit/landmark_v2_uncertainties.md) 和 [结果字段说明](docs/audit/result_schema.md) 逐项记录原始字段能支持的结论及不能直接证明的时间语义。正式定义、bootstrap、患者划分见 `outputs/analysis_protocol.json`；逐窗口人数变化与排除原因见 `outputs/data_impact.csv`、`outputs/riskset_audit.csv`、`outputs/split_impact.csv`、`outputs/feature_impact.csv`。
@@ -56,4 +56,4 @@ python scripts/specialty_expand.py --stage promote
 - `outputs/exp5/`：逐医院表现、反转比例，以及五任务×五算法 24 h 专项概率误差与源验证集校准。
 - `outputs/models/`：本地模型、预处理器、完整内部和外部患者概率与来源 manifest；不推送原始数据或患者级产物。
 
-所有结果保留完整计算精度，单类别 AUROC 记为不可评估，Brier 可独立计算。五个种子是重复拟合，不是五倍独立患者。`fig/` 和论文在本轮保持原样。
+所有结果保留完整计算精度，单类别 AUROC 记为不可评估，Brier 可独立计算。五个种子是重复拟合，不是五倍独立患者。现行论文图件、双语图注及各面板直接绘图数据见 `fig/`；历史冻结 `outputs/` 中的旧字段仅在绘图读取边界映射，不修改历史结果。

@@ -76,12 +76,40 @@ def finish(ax,xlabel=None,ylabel=None):
  if xlabel:ax.set_xlabel(xlabel,fontweight='bold')
  if ylabel:ax.set_ylabel(ylabel,fontweight='bold')
 
-def draw_fig1a(fig,r):
- x,y,w,h=r; ax=fig.add_axes([x+w*.02,y+h*.08,w*.96,h*.91]);ax.set_axis_off();ax.set_xlim(0,10);ax.set_ylim(0,8.95)
- def node(px,py,txt,color,width=2.5):ax.add_patch(Rectangle((px-width/2,py-.5),width,1,facecolor=light(color,.6),edgecolor=color,lw=.8));ax.text(px,py,txt,ha='center',va='center',fontsize=FONT['tick'],color=INK)
- for px,txt,col in [(1.7,'Patient State',COLORS['blue']),(5,'Clinician Observation',COLORS['orange']),(8.3,'Recorded Treatment',COLORS['slate'])]:node(px,8.2,txt,col,2.9)
- ax.annotate('',(5,6.55),(1.7,7.65),arrowprops=dict(arrowstyle='->',lw=.7,color=GRAY));ax.annotate('',(5,6.55),(5,7.65),arrowprops=dict(arrowstyle='->',lw=.7,color=GRAY));ax.annotate('',(5,6.55),(8.3,7.65),arrowprops=dict(arrowstyle='->',lw=.7,color=GRAY));node(5,6,'Clinical Record',COLORS['teal'],3)
- for px,py,txt,col in [(2.5,4.2,'Clinical State',COLORS['blue']),(7.5,4.2,'Observation',COLORS['orange']),(2.5,2.6,'Clinical State\n+ Treatment',COLORS['slate']),(7.5,2.6,'Full Model',COLORS['teal'])]:node(px,py,txt,col,4.2)
- for px,py in [(2.5,4.7),(7.5,4.7),(2.5,3.1),(7.5,3.1)]:ax.annotate('',(px,py),(5,5.45),arrowprops=dict(arrowstyle='->',lw=.55,color=GRAY))
- ax.text(5,.95,'Internal And External Evaluation',ha='center',va='center',fontsize=FONT['category'],color=INK)
- for px in (2.5,7.5):ax.annotate('',(5,1.35),(px,2.1),arrowprops=dict(arrowstyle='->',lw=.6,color=GRAY))
+def draw_fig1a(fig, r):
+    x, y, w, h = r
+    ax = fig.add_axes([x + w * .02, y + h * .08, w * .96, h * .91])
+    ax.set_axis_off(); ax.set_xlim(0, 10); ax.set_ylim(0, 8.95)
+    def node(px, py, label, color, width=2.5):
+        ax.add_patch(Rectangle((px-width/2, py-.5), width, 1,
+                               facecolor=light(color, .6), edgecolor=color, lw=.8))
+        ax.text(px, py, label, ha='center', va='center', fontsize=FONT['tick'], color=INK)
+    for px, label, color in [(1.7, 'Patient State', COLORS['blue']),
+                             (5, 'Clinician Observation', COLORS['orange']),
+                             (8.3, 'Recorded Treatment', COLORS['slate'])]:
+        node(px, 8.2, label, color, 2.9)
+        ax.annotate('', (5, 6.55), (px, 7.65),
+                    arrowprops=dict(arrowstyle='->', lw=.7, color=GRAY))
+    node(5, 6, 'Clinical Record', COLORS['teal'], 3)
+    for px, py, label, color in [
+        (2.5, 4.2, 'Clinical State', COLORS['blue']),
+        (7.5, 4.2, 'Observation', COLORS['orange']),
+        (2.5, 2.6, 'Clinical State\n+ Treatment', COLORS['slate']),
+        (7.5, 2.6, 'Full Model', COLORS['teal'])]:
+        node(px, py, label, color, 4.2)
+        ax.annotate('', (px, py+.5), (5, 5.45),
+                    arrowprops=dict(arrowstyle='->', lw=.55, color=GRAY))
+    ax.annotate('', (2.5, 3.1), (2.5, 3.7),
+                arrowprops=dict(arrowstyle='-', lw=.8, color=INK))
+    ax.text(3.2, 3.4, 'TPG', fontsize=FONT['tick'], va='center', color=INK)
+    ax.annotate('', (5.35, 2.6), (4.65, 2.6),
+                arrowprops=dict(arrowstyle='-', lw=.8, color=INK))
+    ax.text(5, 2.95, 'OPG', fontsize=FONT['tick'], ha='center', color=INK)
+    ax.plot([4.6, 5.4], [4.2, 2.6], color=INK, lw=.8)
+    ax.text(5.48, 3.55, 'CPG', fontsize=FONT['tick'], va='center', color=INK)
+    ax.text(5, 1.58, 'Clinical Record Gain Decomposition',
+            ha='center', fontsize=FONT['category'], color=INK)
+    ax.text(5, 1.1, 'CPG = TPG + OPG', ha='center',
+            fontsize=FONT['category'], color=INK)
+    ax.text(5, .47, 'LR  ·  RF  ·  XGBoost  ·  LightGBM  ·  MLP',
+            ha='center', fontsize=FONT['compact'], color=INK)

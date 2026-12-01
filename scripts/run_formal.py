@@ -466,7 +466,28 @@ def validate(data_root:Path,output_root:Path,protocol:dict):
                 failures.append({'file':f'{group}/{name}','error':'missing'})
             elif path.stat().st_size==0:
                 failures.append({'file':f'{group}/{name}','error':'empty'})
-    if file_hash(output_root/'analysis_protocol.json') != file_hash(ROOT/'configs/analysis_protocol.json'):
+    historical = json.loads((output_root/'analysis_protocol.json').read_text())
+    current_protocol = json.loads((ROOT/'configs/analysis_protocol.json').read_text())
+    legacy_gains = {
+        'observation_gain': 'AUROC(full_model)-AUROC(clinical_state_treatment)',
+        'treatment_gain': 'AUROC(clinical_state_treatment)-AUROC(clinical_state)',
+        'combined_gain': 'AUROC(full_model)-AUROC(clinical_state)',
+        'brier_improvement': 'Brier(clinical_state_treatment)-Brier(full_model)',
+    }
+    current_gains = {
+        'opg': 'AUROC(full_model)-AUROC(clinical_state_treatment)',
+        'tpg': 'AUROC(clinical_state_treatment)-AUROC(clinical_state)',
+        'cpg': 'AUROC(full_model)-AUROC(clinical_state)',
+        'brier_difference': 'Brier(full_model)-Brier(clinical_state_treatment)',
+    }
+    # The published protocol is immutable; only its metric labels and Brier sign
+    # differ from the current source configuration.
+    same_other_fields = ({k: v for k, v in historical.items() if k != 'gains'} ==
+                         {k: v for k, v in current_protocol.items() if k != 'gains'})
+    equivalent = (historical == current_protocol or
+                  (same_other_fields and historical.get('gains') == legacy_gains and
+                   current_protocol.get('gains') == current_gains))
+    if not equivalent:
         failures.append({'file':'analysis_protocol.json','error':'staging protocol differs from repository protocol'})
     contract_path=output_root/'feature_contract.csv'
     if contract_path.is_file():

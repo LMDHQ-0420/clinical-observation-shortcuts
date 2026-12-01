@@ -64,9 +64,9 @@ def test_four_probability_bootstrap_uses_one_patient_draw(monkeypatch):
     monkeypatch.setattr(expansion,'read_group',fake_read)
     _,contrast=expansion._state_one(('icu_mortality','rf',24,42))
     assert contrast['bootstrap_valid']==50
-    assert contrast['observation_gain_change']==pytest.approx(0,abs=1e-15)
-    assert contrast['observation_gain_change_ci_low']==pytest.approx(0,abs=1e-15)
-    assert contrast['observation_gain_change_ci_high']==pytest.approx(0,abs=1e-15)
+    assert contrast['state_opg_change']==pytest.approx(0,abs=1e-15)
+    assert contrast['state_opg_change_ci_low']==pytest.approx(0,abs=1e-15)
+    assert contrast['state_opg_change_ci_high']==pytest.approx(0,abs=1e-15)
     assert contrast['baseline_reference_auroc_change_ci_low']==pytest.approx(0,abs=1e-15)
 
 
@@ -89,8 +89,8 @@ def test_probability_summary_weights_hospitals_not_patient_counts(tmp_path,monke
     interval=pd.DataFrame([{'analysis_id':'toy','task':'aki','model':'rf','window_h':24,'hospital_id':hospital,
                             'variant':variant,'bootstrap_unit':'patient','bootstrap_seed':1,'bootstrap_requested':40,
                             'bootstrap_valid':40,'bootstrap_invalid_single_class':0,
-                            'observation_gain_ci_low':0,'observation_gain_ci_high':0,
-                            'brier_improvement_ci_low':0,'brier_improvement_ci_high':0}
+                            'opg_ci_low':0,'opg_ci_high':0,
+                            'brier_difference_ci_low':0,'brier_difference_ci_high':0}
                            for hospital in ('A','B') for variant in ('raw','source_calibrated')])
     expansion.atomic_csv(tmp_path/'exp5/interval_shards/aki_rf.csv.gz',interval)
     expansion.probability_evaluate(1,pd.DataFrame(rows))
@@ -98,5 +98,5 @@ def test_probability_summary_weights_hospitals_not_patient_counts(tmp_path,monke
     overall=result.loc[result.scope.eq('hospital_equal_overall')]
     assert len(overall)==2
     assert overall.n_hospitals.eq(2).all()
-    assert np.allclose(overall.brier_improvement,0,atol=1e-15)
+    assert np.allclose(overall.brier_difference,0,atol=1e-15)
     assert overall.bootstrap_seed.nunique()==1

@@ -52,16 +52,16 @@ def test_synchronous_patient_and_pair_bootstrap():
     assert pair['bootstrap_unit']=='matched_pair'
     for result in (patient,pair):
         assert result['bootstrap_valid']>0
-        assert result['observation_gain_ci_low']==0
-        assert result['combined_gain_ci_high']==0
+        assert result['opg_ci_low']==0
+        assert result['cpg_ci_high']==0
     multi=seed_synchronous_probability_interval(y,np.stack([p,p]),np.stack([p,p]),50,'seed')
-    assert multi['observation_gain_ci_low']==0
-    assert multi['brier_improvement_ci_high']==0
+    assert multi['opg_ci_low']==0
+    assert multi['brier_difference_ci_high']==0
 
 
 def test_rank_bootstrap_matches_sklearn_reference_with_ties_and_pairs():
     import hashlib
-    from src.formal.statistics import assess, gains
+    from src.formal.statistics import assess, crgd_metrics, compute_crgd
     y = np.array([0, 1, 1, 0, 0, 1, 0, 1])
     probabilities = {
         'clinical_state': np.array([.2, .6, .6, .4, .1, .7, .3, .8]),
@@ -74,17 +74,17 @@ def test_rank_bootstrap_matches_sklearn_reference_with_ties_and_pairs():
         rng = np.random.default_rng(int.from_bytes(hashlib.sha256(identity.encode()).digest()[:8], 'big'))
         ids = np.arange(len(y)) if pair_id is None else np.unique(pair_id)
         index = None if pair_id is None else {key: np.flatnonzero(pair_id == key) for key in ids}
-        draws = {name: [] for name in ('observation_gain', 'treatment_gain', 'combined_gain', 'brier_improvement')}
+        draws = {name: [] for name in ('opg', 'tpg', 'cpg', 'brier_difference')}
         for _ in range(50):
             sampled = rng.choice(ids, len(ids), replace=True)
             ix = sampled if index is None else np.concatenate([index[key] for key in sampled])
             if len(np.unique(y[ix])) < 2:
                 continue
             metrics = {name: assess(y[ix], value[ix]) for name, value in probabilities.items()}
-            for name, value in gains(metrics).items():
+            for name, value in crgd_metrics(metrics).items():
                 draws[name].append(value)
         result = paired_interval(y, probabilities, 50, identity, pair_id)
-        assert result['bootstrap_valid'] == len(draws['observation_gain'])
+        assert result['bootstrap_valid'] == len(draws['opg'])
         for name, values in draws.items():
             assert np.isclose(result[f'{name}_ci_low'], np.quantile(values, .025), atol=1e-12)
             assert np.isclose(result[f'{name}_ci_high'], np.quantile(values, .975), atol=1e-12)
@@ -154,18 +154,18 @@ def test_rank_auc_and_brier_match_sklearn_reference():
 
 
 def test_metrics_recompute_from_the_same_probabilities():
-    from src.formal.statistics import assess, gains
+    from src.formal.statistics import assess, crgd_metrics, compute_crgd
     y=np.array([0,0,1,1])
     p={'clinical_state':np.array([.1,.4,.6,.7]),
        'observation':np.array([.2,.3,.6,.8]),
        'clinical_state_treatment':np.array([.1,.2,.7,.8]),
        'full_model':np.array([.05,.25,.8,.9])}
     metrics={name:assess(y,value) for name,value in p.items()}
-    result=gains(metrics)
-    assert np.isclose(result['combined_gain'],result['observation_gain']+result['treatment_gain'])
-    assert np.isclose(result['brier_improvement'],
-                      np.mean((p['clinical_state_treatment']-y)**2)-
-                      np.mean((p['full_model']-y)**2))
+    result=crgd_metrics(metrics)
+    assert np.isclose(result['cpg'],result['opg']+result['tpg'])
+    assert np.isclose(result['brier_difference'],
+                      np.mean((p['full_model']-y)**2)-
+                      np.mean((p['clinical_state_treatment']-y)**2))
     assert np.isnan(assess(np.zeros(4,dtype=int),p['full_model'])['auroc'])
     assert np.isfinite(assess(np.zeros(4,dtype=int),p['full_model'])['brier'])
 
@@ -195,23 +195,23 @@ def test_exp3_uses_same_hospital_config_rows_for_decomposition(tmp_path:Path):
         ids={'fit_id_clinical_state':'a','fit_id_clinical_state_treatment':'b',
              'fit_id_full_model':'c'}
         internal.append({**common,**ids,'analysis_id':'test','n':100,'n_positive':10,
-                         'n_negative':90,'observation_gain':.02,'treatment_gain':.03,
-                         'combined_gain':.05,'brier_improvement':.01,'evaluation_id':'i'})
+                         'n_negative':90,'opg':.02,'tpg':.03,
+                         'cpg':.05,'brier_difference':.01,'evaluation_id':'i'})
         external.append({**common,**ids,'analysis_id':'test','hospital_id':1,'n':100,
                          'n_positive':10,'n_negative':90,'eligible':True,
                          'sensitivity_eligible':False,'evaluable':True,
                          'unevaluable_reason':'','evaluation_id':'e',
-                         'observation_gain':-.01,'treatment_gain':.04,
-                         'combined_gain':.03})
+                         'opg':-.01,'tpg':.04,
+                         'cpg':.03})
     pd.DataFrame(internal).to_csv(tmp_path/'exp1/gain_metrics.csv.gz',index=False)
     pd.DataFrame(external).to_csv(tmp_path/'exp5/hospital_metrics.csv.gz',index=False)
     result=collect(tmp_path,{'analysis_id':'test','primary_hospital_bootstrap':20})
     summary=pd.read_csv(tmp_path/'exp3/transfer_summary.csv.gz')
     assert result==(5,5,1)
-    assert np.isclose(summary.observation_external_minus_internal.iloc[0],-.03)
-    assert np.isclose(summary.combined_external_minus_internal.iloc[0],
-                      summary.observation_external_minus_internal.iloc[0]+
-                      summary.treatment_external_minus_internal.iloc[0])
+    assert np.isclose(summary.transfer_opg_change.iloc[0],-.03)
+    assert np.isclose(summary.transfer_cpg_change.iloc[0],
+                      summary.transfer_opg_change.iloc[0]+
+                      summary.transfer_tpg_change.iloc[0])
     assert summary.bootstrap_unit.iloc[0]=='hospital'
 
 
@@ -285,3 +285,14 @@ def test_split_audit_reads_current_deterioration_column(tmp_path: Path):
     result=audit_legacy_conflicts(tmp_path,registry,('deterioration',),(3,),tmp_path/'audit.csv')
     assert len(result)==5
     assert result.task.eq('deterioration').all()
+
+
+def test_crgd_signed_identity_and_missing_auc():
+    from src.formal.statistics import compute_crgd
+    for state, treatment, full in ((.7, .74, .78), (.8, .76, .69), (.73, .73, .73)):
+        result = compute_crgd(state, treatment, full)
+        assert abs(result['cpg'] - result['tpg'] - result['opg']) <= 1e-12
+        assert result['opg'] == full - treatment
+    result = compute_crgd(float('nan'), .7, .68)
+    assert np.isnan(result['cpg']) and np.isnan(result['tpg'])
+    assert result['opg'] < 0

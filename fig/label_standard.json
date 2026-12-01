@@ -69,12 +69,14 @@
     ">80"
   ],
   "metrics": {
-    "Observation Gain": "AUROC(Full Model) − AUROC(Clinical State + Treatment)",
-    "Treatment Gain": "AUROC(Clinical State + Treatment) − AUROC(Clinical State)",
-    "Combined Gain": "AUROC(Full Model) − AUROC(Clinical State)",
-    "Gain Change": "External Observation Gain − Internal Observation Gain",
-    "Age Gap": "Observation Gain(>80) − Observation Gain(<45)",
-    "Age Gap Change": "External Age Gap − Internal Age Gap",
-    "Brier Error Increase": "Brier(Full Model) − Brier(Clinical State + Treatment)"
+    "CPG": "AUROC(Full Model) − AUROC(Clinical State)",
+    "TPG": "AUROC(Clinical State + Treatment) − AUROC(Clinical State)",
+    "OPG": "AUROC(Full Model) − AUROC(Clinical State + Treatment)",
+    "State OPG Change": "Enhanced OPG − Original OPG",
+    "Transfer OPG Change": "External OPG − Internal OPG",
+    "OPG Age Gap": "OPG(>80) − OPG(<45)",
+    "OPG Age Gap Change": "External OPG Age Gap − Internal OPG Age Gap",
+    "OPG Reversal Rate": "Eligible configurations with internal OPG > 0 and external OPG < 0 / eligible configurations with internal OPG > 0",
+    "Brier Difference": "Brier(Full Model) − Brier(Clinical State + Treatment)"
   }
 }

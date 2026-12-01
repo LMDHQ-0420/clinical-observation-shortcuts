@@ -24,18 +24,25 @@ def assess(y: np.ndarray, probability: np.ndarray) -> dict:
             "unevaluable_reason": ""}
 
 
-def gains(metrics: dict[str, dict]) -> dict:
-    a = metrics["clinical_state"]["auroc"]
-    b = metrics["clinical_state_treatment"]["auroc"]
-    c = metrics["full_model"]["auroc"]
-    result = {"observation_gain": c - b, "treatment_gain": b - a,
-              "combined_gain": c - a,
-              "brier_improvement": metrics["clinical_state_treatment"]["brier"] -
-                                   metrics["full_model"]["brier"]}
-    if np.isfinite(result["combined_gain"]) and not np.isclose(
-            result["combined_gain"], result["observation_gain"] + result["treatment_gain"], atol=1e-12):
-        raise ValueError("增益分解恒等式失败")
+def compute_crgd(auroc_state: float, auroc_treatment: float,
+                 auroc_full: float) -> dict[str, float]:
+    """Signed AUROC increments for a fixed state → treatment → full input order."""
+    state, treatment, full = map(float, (auroc_state, auroc_treatment, auroc_full))
+    result = {"cpg": full - state, "tpg": treatment - state,
+              "opg": full - treatment}
+    if all(np.isfinite(value) for value in result.values()):
+        if abs(result["cpg"] - result["tpg"] - result["opg"]) > 1e-12:
+            raise ValueError("CRGD identity failed")
     return result
+
+
+def crgd_metrics(metrics: dict[str, dict]) -> dict[str, float]:
+    """Evaluate aligned predictor sets; Brier remains an independent contrast."""
+    state = metrics["clinical_state"]["auroc"] if "clinical_state" in metrics else np.nan
+    reference = metrics["clinical_state_treatment"]
+    full = metrics["full_model"]
+    return {**compute_crgd(state, reference["auroc"], full["auroc"]),
+            "brier_difference": full["brier"] - reference["brier"]}
 
 
 def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
@@ -62,8 +69,8 @@ def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
     if not np.isin(y, [0, 1]).all() or any(len(p) != len(y) or not np.isfinite(p).all()
                                             for p in arrays.values()):
         raise ValueError("标签或概率不完整")
-    values = {"observation_gain": [], "treatment_gain": [], "combined_gain": [],
-              "brier_improvement": []}
+    values = {"opg": [], "tpg": [], "cpg": [],
+              "brier_difference": []}
     for _ in range(n_bootstrap):
         draw = rng.choice(unique_ids, len(unique_ids), replace=True)
         if pair_id is None:
@@ -84,11 +91,11 @@ def paired_interval(y: np.ndarray, probabilities: dict[str, np.ndarray],
             ranks = rankdata(score, method="average")
             auroc = float((ranks[positive].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
             current[name] = {"auroc": auroc, "brier": float(np.mean((score - yy) ** 2))}
-        for name, value in gains(current).items():
+        for name, value in crgd_metrics(current).items():
             values[name].append(value)
     result = {"bootstrap_unit": "matched_pair" if pair_id is not None else "patient",
               "bootstrap_seed": seed, "bootstrap_requested": n_bootstrap,
-              "bootstrap_valid": len(values["observation_gain"])}
+              "bootstrap_valid": len(values["opg"])}
     for name, sample in values.items():
         result[f"{name}_ci_low"] = float(np.quantile(sample, .025)) if sample else np.nan
         result[f"{name}_ci_high"] = float(np.quantile(sample, .975)) if sample else np.nan
@@ -106,7 +113,7 @@ def seed_synchronous_probability_interval(y: np.ndarray, reference: np.ndarray,
         raise ValueError('种子概率与患者维度不一致')
     seed = int.from_bytes(hashlib.sha256(identity.encode()).digest()[:8], 'big')
     rng = np.random.default_rng(seed)
-    values = {'observation_gain': [], 'brier_improvement': []}
+    values = {'opg': [], 'brier_difference': []}
     for _ in range(n_bootstrap):
         ix = rng.integers(0, len(y), len(y))
         yy = y[ix]
@@ -116,13 +123,13 @@ def seed_synchronous_probability_interval(y: np.ndarray, reference: np.ndarray,
         for j in range(reference.shape[0]):
             a = assess(yy, reference[j, ix])
             b = assess(yy, full[j, ix])
-            gains_by_seed.append(b['auroc'] - a['auroc'])
-            brier_by_seed.append(a['brier'] - b['brier'])
-        values['observation_gain'].append(float(np.mean(gains_by_seed)))
-        values['brier_improvement'].append(float(np.mean(brier_by_seed)))
+            gains_by_seed.append(compute_crgd(np.nan, a['auroc'], b['auroc'])['opg'])
+            brier_by_seed.append(b['brier'] - a['brier'])
+        values['opg'].append(float(np.mean(gains_by_seed)))
+        values['brier_difference'].append(float(np.mean(brier_by_seed)))
     result = {'bootstrap_unit': 'patient_shared_across_seeds_and_models',
               'bootstrap_seed': seed, 'bootstrap_requested': n_bootstrap,
-              'bootstrap_valid': len(values['observation_gain'])}
+              'bootstrap_valid': len(values['opg'])}
     for key, sample in values.items():
         result[f'{key}_ci_low'] = float(np.quantile(sample, .025)) if sample else np.nan
         result[f'{key}_ci_high'] = float(np.quantile(sample, .975)) if sample else np.nan

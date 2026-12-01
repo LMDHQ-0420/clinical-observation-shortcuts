@@ -1,5 +1,7 @@
 # PNAS Figure Delivery
 
+This release uses Clinical Record Gain Decomposition (CRGD): CPG = TPG + OPG, with all three metrics defined as signed AUROC differences on aligned patients. Brier Difference is an independent probability-error contrast. Frozen source tables retain their historical column names; `fig/prepare_data.py` translates them once at read time.
+
 The current figure release is generated from frozen `outputs/exp1`–`outputs/exp5` formal result tables and restricted `outputs/calibration` predictions. Fig. 5 reapplies the 250 frozen source-validation mappings in memory and recalculates AUROC/Brier without fitting. It does not train models or fit calibration maps. The only final, shareable panel data are `fig/<panel>/plot_data.csv.gz`; these tables contain no patient identifiers or patient-level probabilities.
 
 From the repository root (`code/`):
@@ -13,4 +15,4 @@ PYTHONDONTWRITEBYTECODE=1 python fig/qa_pnas.py
 
 An individual panel can be regenerated with `python fig/fig5c/plot_fig5c.py` after preparing its direct plot data. The 23 panels are delivered individually for manual assembly; the build command does not create composites. Each panel has PDF, SVG, 500 dpi PNG, a `figure.yaml`, and a `qa-report.json`. Main-panel legends are exported separately where used; supplementary-figure legends are integrated into their panels. See `captions_pnas.md` for bilingual captions and `source_manifest.json` for formal source file hashes and row counts.
 
-The older v3 files and `outputs/figure_data` / `outputs/figure_statistics` are historical artifacts. The current PNAS entrypoints do not read them.
+The older v3 files and `outputs/figure_data` / `outputs/figure_statistics` are historical artifacts whose directory migration is still pending. The current PNAS entrypoints do not read them.

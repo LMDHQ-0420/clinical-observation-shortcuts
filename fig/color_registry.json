@@ -68,9 +68,9 @@
       "Full Model": "#178C8C"
     },
     "gain": {
-      "Combined Gain": "#D9574F",
-      "Observation Gain": "#3264B0",
-      "Treatment Gain": "#178C8C"
+      "CPG": "#D9574F",
+      "OPG": "#3264B0",
+      "TPG": "#178C8C"
     },
     "matching": {
       "Before Matching": "#3264B0",

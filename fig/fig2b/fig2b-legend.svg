@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="118.00799599999999pt" height="4.302000000000001pt" viewBox="13.572 8.601164999999998 118.00799599999999 4.302000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="58.145833999999994pt" height="4.302000000000001pt" viewBox="43.500163 8.601164999999998 58.145833999999994 4.302000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-01T23:26:06.378104</dc:date>
+    <dc:date>2026-12-02T00:18:45.181011</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ z
   <g id="legend_1">
    <g id="line2d_1">
     <defs>
-     <path id="m3aaf1a30ba" d="M 0 1.5
+     <path id="ma4200d15b6" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -45,15 +45,15 @@ z
 " style="stroke: #e08b2c"/>
     </defs>
     <g>
-     <use xlink:href="#m3aaf1a30ba" x="15.53686" y="10.807973" style="fill: #e08b2c; stroke: #e08b2c"/>
+     <use xlink:href="#ma4200d15b6" x="45.521048" y="10.807973" style="fill: #e08b2c; stroke: #e08b2c"/>
     </g>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="24.52686" y="12.837973" transform="rotate(-0 24.52686 12.837973)">Combined Gain</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="54.511048" y="12.837973" transform="rotate(-0 54.511048 12.837973)">CPG</text>
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="mca5bf2f896" d="M 0 1.5
+     <path id="m07e96c263e" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -66,11 +66,11 @@ z
 " style="stroke: #178c8c"/>
     </defs>
     <g>
-     <use xlink:href="#mca5bf2f896" x="77.874173" y="10.807973" style="fill: #178c8c; stroke: #178c8c"/>
+     <use xlink:href="#m07e96c263e" x="80.129829" y="10.807973" style="fill: #178c8c; stroke: #178c8c"/>
     </g>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="86.864173" y="12.837973" transform="rotate(-0 86.864173 12.837973)">Observation Gain</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="89.119829" y="12.837973" transform="rotate(-0 89.119829 12.837973)">OPG</text>
    </g>
   </g>
  </g>

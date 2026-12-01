@@ -10,7 +10,7 @@ from src.data.feature_groups import PREDICTOR_SETS
 from src.exp1.trainer import MODELS, TASKS, WINDOWS, SEEDS, atomic_csv, group_dir
 from src.formal.predictions import read_prediction_csv
 from src.formal.identity import file_hash
-from src.formal.statistics import assess, gains, paired_interval
+from src.formal.statistics import assess, crgd_metrics, paired_interval
 
 
 def read_group(root: Path, task: str, model: str, window_h: int,
@@ -68,7 +68,7 @@ def _one_config(args):
                 "evaluable": metrics["full_model"]["evaluable"],
                 "unevaluable_reason": metrics["full_model"]["unevaluable_reason"],
                 **{f"fit_id_{k}": v["fit_id"] for k, v in manifests.items()},
-                **gains(metrics), **interval}
+                **crgd_metrics(metrics), **interval}
     return model_rows, gain_row
 
 
@@ -98,13 +98,13 @@ def collect(root: Path, protocol: dict, n_bootstrap: int | None = None,
     summary = gain_table.groupby(['task','model','window_h','state_representation'],as_index=False).agg(
         n_seeds=('seed','nunique'),n_test_mean=('n','mean'),
         n_positive_mean=('n_positive','mean'),
-        observation_gain=('observation_gain','mean'),
-        treatment_gain=('treatment_gain','mean'),
-        combined_gain=('combined_gain','mean'),
-        brier_improvement=('brier_improvement','mean'))
+        opg=('opg','mean'),
+        tpg=('tpg','mean'),
+        cpg=('cpg','mean'),
+        brier_difference=('brier_difference','mean'))
     summary.insert(0,'analysis_id',protocol['analysis_id'])
     summary['complete_config'] = summary.n_seeds.eq(len(SEEDS))
-    if not np.allclose(summary.combined_gain, summary.observation_gain+summary.treatment_gain,
+    if not np.allclose(summary.cpg, summary.opg+summary.tpg,
                        equal_nan=True, atol=1e-12):
         raise ValueError('跨种子增益分解恒等式失败')
     atomic_csv(dest/'config_summary.csv.gz', summary)

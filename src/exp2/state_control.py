@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from src.exp1.collect import read_group
 from src.exp1.trainer import atomic_csv, fit_group
-from src.formal.statistics import assess
+from src.formal.statistics import assess, compute_crgd
 
 VITALS = ("hr", "sbp", "dbp", "temp", "rr", "spo2")
 MODELS = ("lr", "lgbm")
@@ -80,13 +80,13 @@ def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
         y = reference.y_true.to_numpy(dtype=int)
         def values(ix):
             result = {key: assess(y[ix], p[ix])["auroc"] for key, p in probabilities.items()}
-            base = result[("first_measurements", "full_model")] - result[("first_measurements", "clinical_state_treatment")]
-            enhanced = result[("first_plus_latest", "full_model")] - result[("first_plus_latest", "clinical_state_treatment")]
+            base = compute_crgd(np.nan, result[("first_measurements", "clinical_state_treatment")], result[("first_measurements", "full_model")])["opg"]
+            enhanced = compute_crgd(np.nan, result[("first_plus_latest", "clinical_state_treatment")], result[("first_plus_latest", "full_model")])["opg"]
             return {"baseline_reference_auroc_change": result[("first_plus_latest", "clinical_state_treatment")] - result[("first_measurements", "clinical_state_treatment")],
                     "baseline_full_auroc_change": result[("first_plus_latest", "full_model")] - result[("first_measurements", "full_model")],
-                    "observation_gain_before": base,
-                    "observation_gain_after": enhanced,
-                    "observation_gain_change": enhanced - base}
+                    "opg_before": base,
+                    "opg_after": enhanced,
+                    "state_opg_change": enhanced - base}
         observed = values(np.arange(len(y)))
         bootstrap_seed = int.from_bytes(hashlib.sha256(f"state/{model}/{seed}".encode()).digest()[:8], "big")
         rng = np.random.default_rng(bootstrap_seed)
@@ -106,7 +106,7 @@ def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
                               "n": len(y), "n_positive": int(y.sum()), "n_negative": int(len(y) - y.sum()),
                               "bootstrap_unit": "patient", "bootstrap_seed": bootstrap_seed,
                               "bootstrap_requested": count,
-                              "bootstrap_valid": len(draws["observation_gain_change"]), **observed,
+                              "bootstrap_valid": len(draws["state_opg_change"]), **observed,
                               **{f"{key}_ci_low": float(np.quantile(sample, .025)) for key, sample in draws.items()},
                               **{f"{key}_ci_high": float(np.quantile(sample, .975)) for key, sample in draws.items()}})
     out = output_root / "exp2"
@@ -114,7 +114,7 @@ def collect(output_root: Path, protocol: dict) -> tuple[int, int]:
     contrasts=pd.DataFrame(contrast_rows)
     atomic_csv(out / "state_control_contrasts.csv.gz", contrasts)
     measures=('baseline_reference_auroc_change','baseline_full_auroc_change',
-              'observation_gain_before','observation_gain_after','observation_gain_change')
+              'opg_before','opg_after','state_opg_change')
     summary=contrasts.groupby(['task','model','window_h'],as_index=False).agg(
         n_seeds=('seed','nunique'),**{name:(name,'mean') for name in measures})
     summary.insert(0,'analysis_id',protocol['analysis_id'])

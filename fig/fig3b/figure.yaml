@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig3b
-purpose: Treatment gain distribution
+purpose: TPG distribution
 expression: Horizontal density scatter
 arrangement: fig3 1
 data:
@@ -10,7 +10,7 @@ data:
   - code/outputs/exp3/gain_components.csv.gz
   filters: Five tasks; five models; five windows and five seeds unless explicitly
     24 h
-  statistical_notes: 625 task-model-window-seed treatment gains per five-task panel.
+  statistical_notes: 625 task-model-window-seed TPG values per five-task panel.
 layout:
   units: mm
   width: 75

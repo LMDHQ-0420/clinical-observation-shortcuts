@@ -1,6 +1,6 @@
 version: 2
 figure_id: s7
-purpose: Hospital-level age gap change
+purpose: OPG Age Gap Change
 expression: Boxes and window points
 arrangement: supplementary
 data:
