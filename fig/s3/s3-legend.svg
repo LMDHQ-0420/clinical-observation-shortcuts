@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-01T23:30:50.620808</dc:date>
+    <dc:date>2026-12-01T23:41:29.002335</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ z
   <g id="legend_1">
    <g id="line2d_1">
     <defs>
-     <path id="m75bd3e85b2" d="M 0 1.5
+     <path id="mdd768fdb2e" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -51,7 +51,7 @@ z
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="m58a355cd94" d="M 0 1.5
+     <path id="m567bffd567" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -64,7 +64,7 @@ z
 " style="stroke: #178c8c"/>
     </defs>
     <g>
-     <use xlink:href="#m58a355cd94" x="57.572924" y="10.809333" style="fill: #178c8c; stroke: #178c8c"/>
+     <use xlink:href="#m567bffd567" x="57.572924" y="10.809333" style="fill: #178c8c; stroke: #178c8c"/>
     </g>
    </g>
    <g id="text_2">
@@ -72,7 +72,7 @@ z
    </g>
    <g id="line2d_3">
     <defs>
-     <path id="m7784d4cfdf" d="M 0 1.5
+     <path id="mf27fcbaba2" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -85,7 +85,7 @@ z
 " style="stroke: #7b818a"/>
     </defs>
     <g>
-     <use xlink:href="#m7784d4cfdf" x="106.365424" y="10.809333" style="fill: #7b818a; stroke: #7b818a"/>
+     <use xlink:href="#mf27fcbaba2" x="106.365424" y="10.809333" style="fill: #7b818a; stroke: #7b818a"/>
     </g>
    </g>
    <g id="text_3">
@@ -93,7 +93,7 @@ z
    </g>
    <g id="line2d_4">
     <defs>
-     <path id="me86a708736" d="M 0 1.5
+     <path id="m337722076e" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -106,7 +106,7 @@ z
 " style="stroke: #111111"/>
     </defs>
     <g>
-     <use xlink:href="#me86a708736" x="206.719924" y="10.809333" style="fill: #111111; stroke: #111111"/>
+     <use xlink:href="#m337722076e" x="206.719924" y="10.809333" style="fill: #111111; stroke: #111111"/>
     </g>
    </g>
    <g id="text_4">

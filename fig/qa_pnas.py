@@ -21,11 +21,12 @@ def pdf_info(path):
 def raster_consistency(pdf_path, png_path):
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:
         out=Path(temp)/"page"
-        subprocess.run(["pdftoppm","-f","1","-l","1","-scale-to","800",
+        subprocess.run(["pdftoppm","-f","1","-l","1","-scale-to","1600",
                         "-singlefile","-png",str(pdf_path),str(out)],
                        capture_output=True,check=True)
         pdf_image=Image.open(str(out)+".png").convert("RGB")
-        png_image=Image.open(png_path).convert("RGB").resize(pdf_image.size)
+        png_image=Image.open(png_path).convert("RGB").resize(
+            pdf_image.size, Image.Resampling.BILINEAR)
         rms=max(ImageStat.Stat(ImageChops.difference(pdf_image,png_image)).rms)
     assert rms<26, (pdf_path,rms)
     return round(rms,2)
@@ -83,7 +84,7 @@ for name, (w,h) in SIZE.items():
       'png':{'dpi':500,'width_px':png.width,'height_px':png.height},
       'plot_rows':None if data is None else len(data),
       'outer_margin_mm':outer_margin_mm,
-      'pdf_png_rms_800px':rms,
+      'pdf_png_rms_1600px':rms,
       'checks':{'files':'pass','dimensions':'pass','font':'pass','color':'manual-pass',
                 'data_scope':'pass','pdf_png_consistency':'pass',
                 'visual_preview':'manual-pass','outer_margin':'pass',

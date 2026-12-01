@@ -14,7 +14,7 @@ rows:
   - fig1b
 - id: fig1-row-2
   target_width: 180
-  target_height: 102
+  target_height: 72
   horizontal_gaps: []
   figures:
   - fig1c
@@ -44,7 +44,7 @@ rows:
   - fig3b
 - id: fig3-row-2
   target_width: 180
-  target_height: 96
+  target_height: 72
   horizontal_gaps: []
   figures:
   - fig3c
@@ -90,7 +90,7 @@ figures:
 - id: fig1c
   directory: code/fig/fig1c
   width: 180
-  height: 102
+  height: 72
   size_source: user_layout
 - id: fig2a
   directory: code/fig/fig2a
@@ -125,7 +125,7 @@ figures:
 - id: fig3c
   directory: code/fig/fig3c
   width: 180
-  height: 96
+  height: 72
   size_source: user_layout
 - id: fig4a
   directory: code/fig/fig4a
@@ -170,7 +170,7 @@ figures:
 - id: s3
   directory: code/fig/s3
   width: 180
-  height: 90
+  height: 72
   size_source: user_layout
 - id: s4
   directory: code/fig/s4
@@ -185,10 +185,10 @@ figures:
 - id: s6
   directory: code/fig/s6
   width: 180
-  height: 95
+  height: 72
   size_source: user_layout
 - id: s7
   directory: code/fig/s7
   width: 180
-  height: 85
+  height: 72
   size_source: user_layout
