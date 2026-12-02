@@ -573,7 +573,7 @@ def legend_handles(mark, entries):
 def render_legends(name):
     for suffix, mark, entries in LEGENDS.get(name, []):
         handles = legend_handles(mark, entries)
-        spacing = ({"handlelength": 0, "handletextpad": .3,
+        spacing = ({"handlelength": 0, "handletextpad": .6,
                     "columnspacing": .55} if name == "fig3b" else {})
         legend_canvas = legend_figure(handles, 180, 8, len(handles), **spacing)
         export(legend_canvas, ROOT / name, legend_stem(name, suffix))
