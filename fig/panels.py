@@ -66,7 +66,7 @@ def supplementary_legend(fig, entries, glyph="box"):
     else:
         handles = [Patch(facecolor=light(color, .36), edgecolor=COLORS["gray"],
                          linewidth=.6, label=label) for label, color in entries]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .995),
+    fig.legend(handles=handles, loc="lower right", bbox_to_anchor=(.985, .015),
                ncol=len(entries), frameon=False, borderaxespad=0,
                handletextpad=.35, columnspacing=1.1, handlelength=1.2,
                fontsize=FONT["legend"])
@@ -389,8 +389,8 @@ def fig5c(fig, rect):
 
 def context_or_diagnosis(fig, rect, panel, group, xlabel):
     d = read(panel)
-    axs = task_row(fig, rect, left=.095 if panel == "s2" else .13,
-                   bottom=.10, top=.86, wspace=.032)
+    axs = task_row(fig, rect, left=.095 if panel == "s2" else .125,
+                   bottom=.16, top=.96, wspace=.032)
     supplementary_legend(fig, [(LABEL[t], TASK_COLOR[t]) for t in TASKS])
     cats = sorted(d[group].dropna().unique(), key=str)
     category_labels = {0: "Other / Unclassified", 1: "Emergency",
@@ -420,12 +420,8 @@ def s2(fig, rect):
 
 def s3(fig, rect):
     d = read("s3")
-    axs = task_row(fig, rect, left=.08, bottom=.11, top=.78, wspace=.05)
+    axs = task_row(fig, rect, left=.09, bottom=.20, top=.96, wspace=.05)
     supplementary_legend(fig, [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])
-    fig.text(.5, .885,
-             "Left to right in each model: 1 First S+T  |  2 First Full  |  "
-             "3 First+Latest S+T  |  4 First+Latest Full",
-             ha="center", va="center", fontsize=FONT["tick"], color=COLORS["ink"])
     offsets = (-.29, -.11, .11, .29)
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
@@ -439,12 +435,12 @@ def s3(fig, rect):
         ax.set_ylim(*bounds(sub.auroc))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
         title(ax, task)
-    axs[0].set_ylabel("AUROC", fontweight="bold")
+    axs[0].set_ylabel("AUROC", fontweight="bold", labelpad=10)
 
 
 def s4(fig, rect):
     d = read("s4")
-    ax = axes(fig, rect, left=.09, bottom=.11, top=.86)[0][0]
+    ax = axes(fig, rect, left=.09, bottom=.17, top=.96)[0][0]
     supplementary_legend(fig, [(LABEL[t], TASK_COLOR[t]) for t in TASKS])
     for i, task in enumerate(TASKS):
         ridge(ax, i, 100 * d[d.task == task].opg_reversal_rate, TASK_COLOR[task])
@@ -456,8 +452,8 @@ def s4(fig, rect):
 
 def s5(fig, rect):
     d = read("s5")
-    grid = axes(fig, rect, cols=5, rows=5, left=.075, right=.98, bottom=.065,
-                top=.91, wspace=.025, hspace=.025)
+    grid = axes(fig, rect, cols=5, rows=5, left=.115, right=.98, bottom=.10,
+                top=.97, wspace=.025, hspace=.025)
     supplementary_legend(fig, [("Clinical State + Treatment", COLORS["slate"]),
                                ("Full Model", COLORS["teal"])], glyph="line")
     for i, task in enumerate(TASKS):
@@ -476,7 +472,7 @@ def s5(fig, rect):
                 ax.set_title(M_LABEL[model], fontsize=FONT["category"], pad=2)
             if j == 0:
                 ax.set_ylabel(LABEL[task],
-                              fontsize=FONT["category"])
+                              fontsize=FONT["category"], labelpad=9)
             if i < 4:
                 ax.set_xticklabels([])
             if j > 0:
@@ -490,7 +486,7 @@ def s5(fig, rect):
 
 def s6(fig, rect):
     d = read("s6")
-    axs = task_row(fig, rect, left=.08, bottom=10 / SIZE["s6"][1], top=.86, wspace=.05)
+    axs = task_row(fig, rect, left=.095, bottom=.20, top=.96, wspace=.05)
     supplementary_legend(fig, [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])
     for ax, task in zip(axs, TASKS):
         sub = d[d.task == task]
@@ -502,12 +498,12 @@ def s6(fig, rect):
         ax.set_ylim(*bounds(sub.brier_difference, zero=True))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
         title(ax, task)
-    axs[0].set_ylabel("Brier Difference", fontweight="bold")
+    axs[0].set_ylabel("Brier Difference", fontweight="bold", labelpad=10)
 
 
 def s7(fig, rect):
     d = read("s7")
-    axs = task_row(fig, rect, left=.065, bottom=10 / SIZE["s7"][1], top=.86, wspace=.05)
+    axs = task_row(fig, rect, left=.08, bottom=.20, top=.96, wspace=.05)
     supplementary_legend(fig, [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
                          glyph="point")
     for ax, task in zip(axs, TASKS):
@@ -526,7 +522,7 @@ def s7(fig, rect):
         ax.set_ylim(*bounds(sub.opg_age_gap_change, zero=True))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
         title(ax, task)
-    axs[0].set_ylabel("OPG Age Gap Change", fontweight="bold")
+    axs[0].set_ylabel("OPG Age Gap Change", fontweight="bold", labelpad=10)
 
 
 DRAW = {name: globals()[name] for name in SIZE}
