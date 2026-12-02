@@ -1,17 +1,17 @@
 version: 2
 figure_id: fig2d
-purpose: State enhancement at 24 h
-expression: Horizontal dual box and model points
+purpose: State Enhancement At 24 h
+expression: Horizontal Dual Box And Algorithm Points
 arrangement: fig2 2
 data:
   plot_data: code/fig/fig2d/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp2/state_control_metrics.csv.gz
   - code/outputs/exp2/state_control_contrasts.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: Five models × five seeds per condition and task at 24 h; model
-    points are five-seed means.
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: Five algorithms × five seeds per state representation and task
+    at the 24 h landmark; algorithm points are five-seed means.
 layout:
   units: mm
   width: 87.5

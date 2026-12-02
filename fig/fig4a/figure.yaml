@@ -1,14 +1,14 @@
 version: 2
 figure_id: fig4a
-purpose: Age-stratum OPG
+purpose: Age-Stratum OPG
 expression: Split violin
 arrangement: fig4 1
 data:
   plot_data: code/fig/fig4a/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp4/age_metrics.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Eligible internal/external pooled age-stratum configuration pairs;
     external pooled patient population.
 layout:

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="115.91099599999998pt" height="4.659889999999999pt" viewBox="196.820994 8.478610999999999 115.91099599999998 4.659889999999999" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="138.33998000000003pt" height="5.576554pt" viewBox="185.69601 8.478610999999999 138.33998000000003 5.576554" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T14:31:54.291828</dc:date>
+    <dc:date>2026-12-02T14:40:06.645071</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -31,26 +31,26 @@ z
   </g>
   <g id="legend_1">
    <g id="patch_2">
-    <path d="M 197.092282 12.837973
-L 207.532282 12.837973
-L 207.532282 8.777973
-L 197.092282 8.777973
+    <path d="M 185.981204 12.839333
+L 196.421204 12.839333
+L 196.421204 8.779333
+L 185.981204 8.779333
 z
 " style="fill: #5f86c1; stroke: #3264b0; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="210.722282" y="12.837973" transform="rotate(-0 210.722282 12.837973)">MIMIC-IV Internal</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="199.611204" y="12.839333" transform="rotate(-0 199.611204 12.839333)">MIMIC-IV (Internal)</text>
    </g>
    <g id="patch_3">
-    <path d="M 263.412563 12.837973
-L 273.852563 12.837973
-L 273.852563 8.777973
-L 263.412563 8.777973
+    <path d="M 256.163923 12.839333
+L 266.603923 12.839333
+L 266.603923 8.779333
+L 256.163923 8.779333
 z
 " style="fill: #e17c76; stroke: #d9574f; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="277.042563" y="12.837973" transform="rotate(-0 277.042563 12.837973)">eICU External</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="269.793923" y="12.839333" transform="rotate(-0 269.793923 12.839333)">eICU-CRD (External)</text>
    </g>
   </g>
  </g>

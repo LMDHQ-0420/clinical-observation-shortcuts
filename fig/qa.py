@@ -69,7 +69,11 @@ for name, (w,h) in SIZE.items():
     assert max(outer_margin_mm.values())<=4, (name,outer_margin_mm)
     prohibited=['Disease Only','Disease + Observation','Observation Only','Raw ODI',
                 'Residual ODI','Reference Gain','ODI Contraction','Sepsis','Provisional',
-                'Observation Gain','Treatment Gain','Combined Gain']
+                'Observation Gain','Treatment Gain','Combined Gain',
+                'First + Latest Measurements','First Measurements',
+                'Clinical State + Treatment','Brier Difference',
+                'State OPG Change','Transfer OPG Change','Original Set','Matched Set',
+                'MIMIC-IV Internal','eICU External','Window (h)','Observed Risk']
     assert not any(x in text for x in prohibited), name
     assert 'Arial' in fonts, name
     assert '*' not in text, (name, 'unexpected title marker')
@@ -104,6 +108,11 @@ for panel in SIZE:
         for ext in ('pdf', 'svg', 'png'):
             path = folder / f'{stem}.{ext}'
             assert path.is_file() and path.stat().st_size > 0, path
+        legend_png = Image.open(folder / f'{stem}.png')
+        assert legend_png.width > 3 * legend_png.height, stem
+        pages, _, _, fonts, legend_text = pdf_info(folder / f'{stem}.pdf')
+        assert pages == 1 and 'Arial' in fonts, stem
+        assert not any(old in legend_text for old in prohibited), stem
 
 assert {p.name for p in ROOT.iterdir() if p.is_dir() and p.name != '__pycache__'} == set(SIZE), 'only final panel directories may remain'
 assert not list(ROOT.glob('s[1-7]/s*-legend.*')), 'supplementary legends must be embedded'

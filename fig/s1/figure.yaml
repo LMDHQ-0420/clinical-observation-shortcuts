@@ -1,14 +1,14 @@
 version: 2
 figure_id: s1
-purpose: Admission context
+purpose: Admission Context
 expression: Horizontal boxes
 arrangement: supplementary
 data:
   plot_data: code/fig/s1/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp2/context_metrics.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm

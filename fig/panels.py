@@ -193,7 +193,7 @@ def fig2b(fig, rect):
         ax.set_xticks(range(5), [str(w) for w in WINDOWS] if i == 4 else [])
         title(ax, task)
     axs[2].set_ylabel("AUROC Gain", fontweight="bold")
-    axs[-1].set_xlabel("Window (h)", fontweight="bold")
+    axs[-1].set_xlabel("Landmark Time (h)", fontweight="bold")
 
 
 def fig2c(fig, rect):
@@ -211,7 +211,7 @@ def fig2c(fig, rect):
         ax.set_xticks(range(5), [str(w) for w in WINDOWS] if i == 4 else [])
         title(ax, task)
     axs[2].set_ylabel("OPG", fontweight="bold")
-    axs[-1].set_xlabel("Window (h)", fontweight="bold")
+    axs[-1].set_xlabel("Landmark Time (h)", fontweight="bold")
 
 
 def fig2d(fig, rect):
@@ -230,7 +230,7 @@ def fig2d(fig, rect):
         ax.set_xlim(*bounds(sub[["opg_before", "opg_after"]].to_numpy(),
                             zero=True))
         ax.set_ylim(-.04, 1.04)
-        ax.set_yticks([.26, .74], ["First\nMeasurements", "First + Latest\nMeasurements"])
+        ax.set_yticks([.26, .74], ["Initial State", "Enhanced State"])
         title(ax, task)
     axs[-1].set_xlabel("OPG", fontweight="bold")
 
@@ -264,7 +264,7 @@ def fig3b(fig, rect):
 
 def fig3c(fig, rect):
     five_model_box(fig, rect, "fig3c", "transfer_opg_change",
-                   "Transfer OPG Change")
+                   "OPG Transfer Change")
 
 
 def fig4a(fig, rect):
@@ -322,7 +322,7 @@ def fig5a(fig, rect):
     ax.set_ylim(*bounds(d.brier_difference, zero=True))
     ax.set_xticks(range(5), [LABEL[t] for t in TASKS],
                   rotation=30, ha="right")
-    finish(ax, xlabel="Outcome", ylabel="Brier Difference")
+    finish(ax, xlabel="Outcome", ylabel="Brier Score Difference")
 
 
 def ridge(ax, y, values, color, height=.55):
@@ -358,7 +358,7 @@ def fig5b(fig, rect):
     ax.set_xlim(*bounds(d.brier_difference, zero=True))
     ax.set_ylim(-.25, 4.75)
     ax.set_yticks(range(5), [LABEL[t] for t in TASKS])
-    finish(ax, xlabel="Brier Difference")
+    finish(ax, xlabel="Brier Score Difference")
 
 
 def fig5c(fig, rect):
@@ -384,7 +384,7 @@ def fig5c(fig, rect):
         title(ax, task)
     fig.text(rect[0] + rect[2] * .53, rect[1] + rect[3] * .015,
              "OPG", ha="center", fontsize=FONT["axis"], fontweight="bold")
-    axs[0].set_ylabel("Brier Difference", fontweight="bold")
+    axs[0].set_ylabel("Brier Score Difference", fontweight="bold")
 
 
 def context_or_diagnosis(fig, rect, panel, group, xlabel):
@@ -454,7 +454,7 @@ def s5(fig, rect):
     d = read("s5")
     grid = axes(fig, rect, cols=5, rows=5, left=.115, right=.98, bottom=.06,
                 top=.97, wspace=.025, hspace=.025)
-    supplementary_legend(fig, [("Clinical State + Treatment", COLORS["slate"]),
+    supplementary_legend(fig, [("Clinical State And Treatment", COLORS["slate"]),
                                ("Full Model", COLORS["teal"])], glyph="line")
     for i, task in enumerate(TASKS):
         for j, model in enumerate(MODELS):
@@ -480,7 +480,7 @@ def s5(fig, rect):
     fig.text(rect[0] + rect[2] * .54, rect[1] + rect[3] * .015,
              "Predicted Risk", ha="center", fontsize=FONT["axis"], fontweight="bold")
     fig.text(rect[0] + rect[2] * .015, rect[1] + rect[3] * .5,
-             "Observed Risk", va="center", rotation=90,
+             "Observed Event Rate", va="center", rotation=90,
              fontsize=FONT["axis"], fontweight="bold")
 
 
@@ -498,7 +498,7 @@ def s6(fig, rect):
         ax.set_ylim(*bounds(sub.brier_difference, zero=True))
         ax.set_xticks(range(5), MODEL_LABELS, rotation=34, ha="right")
         title(ax, task)
-    axs[0].set_ylabel("Brier Difference", fontweight="bold", labelpad=10)
+    axs[0].set_ylabel("Brier Score Difference", fontweight="bold", labelpad=10)
 
 
 def s7(fig, rect):
@@ -534,21 +534,21 @@ LEGENDS = {
     "fig2a": [("", "bar", [("Before Matching", COLORS["blue"]),
                              ("After Matching", COLORS["orange"])])],
     "fig2b": [("", "bar", [("CPG", COLORS["orange"]), ("OPG", COLORS["teal"])])],
-    "fig2c": [("", "violin", [("Original Set", COLORS["teal"]),
-                                ("Matched Set", COLORS["orange"])])],
-    "fig2d": [("condition", "box", [("First Measurements", COLORS["teal"]),
-                                     ("First + Latest Measurements", COLORS["orange"])]),
+    "fig2c": [("", "violin", [("Original Cohort", COLORS["teal"]),
+                                ("Matched Cohort", COLORS["orange"])])],
+    "fig2d": [("condition", "box", [("Initial State", COLORS["teal"]),
+                                     ("Enhanced State", COLORS["orange"])]),
               ("model", "point", [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])],
     "fig3a": [("", "violin", [("CPG", COLORS["coral"]), ("OPG", COLORS["blue"])])],
     "fig3b": [("", "point", [(LABEL[t], TASK_COLOR[t]) for t in TASKS])],
     "fig3c": [("", "point", [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS])],
-    "fig4a": [("", "violin", [("MIMIC-IV Internal", COLORS["blue"]),
-                                ("eICU External", COLORS["coral"])])],
-    "fig4b": [("", "violin", [("MIMIC-IV Internal", COLORS["blue"]),
-                                ("eICU External", COLORS["coral"])])],
+    "fig4a": [("", "violin", [("MIMIC-IV (Internal)", COLORS["blue"]),
+                                ("eICU-CRD (External)", COLORS["coral"])])],
+    "fig4b": [("", "violin", [("MIMIC-IV (Internal)", COLORS["blue"]),
+                                ("eICU-CRD (External)", COLORS["coral"])])],
     "fig4c": [("", "point", [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS])],
-    "fig5a": [("", "violin", [("MIMIC-IV Internal", COLORS["blue"]),
-                                ("eICU External", COLORS["coral"])])],
+    "fig5a": [("", "violin", [("MIMIC-IV (Internal)", COLORS["blue"]),
+                                ("eICU-CRD (External)", COLORS["coral"])])],
     "fig5b": [("", "point", [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])],
     "fig5c": [("", "point", [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])],
 }

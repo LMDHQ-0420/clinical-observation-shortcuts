@@ -7,8 +7,8 @@ data:
   plot_data: code/fig/s4/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp5/hospital_reversal.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm

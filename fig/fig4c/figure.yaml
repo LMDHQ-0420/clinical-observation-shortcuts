@@ -1,14 +1,14 @@
 version: 2
 figure_id: fig4c
 purpose: OPG Age Gap Change
-expression: Box and window points
+expression: Box And Landmark Points
 arrangement: fig4 2
 data:
   plot_data: code/fig/fig4c/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp4/age_transfer_contrasts.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: 625 eligible paired external-pooled minus internal age-gap configurations.
 layout:
   units: mm

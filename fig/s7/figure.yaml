@@ -1,14 +1,14 @@
 version: 2
 figure_id: s7
 purpose: OPG Age Gap Change
-expression: Boxes and window points
+expression: Boxes And Landmark Points
 arrangement: supplementary
 data:
   plot_data: code/fig/s7/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp4/age_transfer_contrasts.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm

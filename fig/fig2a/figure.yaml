@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig2a
-purpose: Matching balance
+purpose: Matching Balance
 expression: Horizontal paired bars and ranges
 arrangement: fig2 1
 data:
@@ -8,9 +8,9 @@ data:
   frozen_sources:
   - code/outputs/exp2/matched_task_balance.csv.gz
   - code/outputs/exp2/matched_task_balance_covariates.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: Median absolute SMD and actual range across 125 final task-window-seed
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: Median absolute SMD and actual range across 125 final task-landmark-seed
     evaluation groups; 107 pass and 18 fail.
 layout:
   units: mm

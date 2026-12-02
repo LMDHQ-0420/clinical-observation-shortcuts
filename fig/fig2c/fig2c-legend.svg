@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="97.58523900000003pt" height="5.576554pt" viewBox="206.164752 8.478610999999999 97.58523900000003 5.576554" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="114.98476900000003pt" height="5.576554pt" viewBox="197.477221 8.478610999999999 114.98476900000003 5.576554" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T14:31:46.724489</dc:date>
+    <dc:date>2026-12-02T14:39:53.180766</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -31,15 +31,15 @@ z
   </g>
   <g id="legend_1">
    <g id="patch_2">
-    <path d="M 206.432095 12.841145
-L 216.872095 12.841145
-L 216.872095 8.781145
-L 206.432095 8.781145
+    <path d="M 197.730282 12.841145
+L 208.170282 12.841145
+L 208.170282 8.781145
+L 197.730282 8.781145
 z
 " style="fill: #4aa5a5; stroke: #178c8c; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="220.062095" y="12.841145" transform="rotate(-0 220.062095 12.841145)">Original Set</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="211.360282" y="12.841145" transform="rotate(-0 211.360282 12.841145)">Original Cohort</text>
    </g>
    <g id="patch_3">
     <path d="M 257.61347 12.841145
@@ -50,7 +50,7 @@ z
 " style="fill: #e7a55a; stroke: #e08b2c; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="271.24347" y="12.841145" transform="rotate(-0 271.24347 12.841145)">Matched Set</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="271.24347" y="12.841145" transform="rotate(-0 271.24347 12.841145)">Matched Cohort</text>
    </g>
   </g>
  </g>

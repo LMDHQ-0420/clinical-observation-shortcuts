@@ -1,7 +1,7 @@
 version: 2
 figure_id: fig5b
-purpose: Hospital distribution of calibrated Brier difference
-expression: Ridge and model points
+purpose: Hospital Distribution Of Calibrated Brier Score Difference
+expression: Ridge And Algorithm Points
 arrangement: fig5 1
 data:
   plot_data: code/fig/fig5b/plot_data.csv.gz
@@ -9,10 +9,10 @@ data:
   - code/outputs/exp5/probability_contrasts.csv.gz
   - code/outputs/exp5/calibration_maps.csv.gz
   - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: Per hospital, five-seed mean within each model; ridge is five-model
-    equal mean on common eligible hospitals.
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: Per hospital, five-seed mean within each algorithm; ridge is
+    a five-algorithm equal mean on common eligible hospitals.
 layout:
   units: mm
   width: 87.5

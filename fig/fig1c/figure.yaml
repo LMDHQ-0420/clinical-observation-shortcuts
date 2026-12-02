@@ -1,17 +1,17 @@
 version: 2
 figure_id: fig1c
-purpose: Internal OPG by model and window
-expression: Box and window points
+purpose: Internal OPG By Algorithm And Landmark Time
+expression: Box And Landmark Points
 arrangement: fig1 2
 data:
   plot_data: code/fig/fig1c/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp1/model_metrics.csv.gz
   - code/outputs/exp1/gain_metrics.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: 25 window-seed values per task-model box; P10–P90 whiskers; five
-    window-specific five-seed medians.
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: 25 landmark-seed values per task-algorithm box; P10–P90 whiskers;
+    five landmark-specific five-seed medians.
 layout:
   units: mm
   width: 180

@@ -1,6 +1,6 @@
 version: 2
 figure_id: s5
-purpose: Probability reliability
+purpose: Probability Reliability
 expression: Reliability curves
 arrangement: supplementary
 data:
@@ -10,8 +10,8 @@ data:
   - code/outputs/exp5/probability_contrasts.csv.gz
   - code/outputs/exp5/calibration_maps.csv.gz
   - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Source-calibrated predictions; within-hospital bin fractions
     followed by equal-hospital and five-seed mean.
 layout:

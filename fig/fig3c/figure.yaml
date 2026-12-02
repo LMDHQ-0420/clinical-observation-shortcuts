@@ -1,16 +1,17 @@
 version: 2
 figure_id: fig3c
-purpose: Transfer OPG Change
-expression: Box and window points
+purpose: OPG Transfer Change
+expression: Box And Landmark Points
 arrangement: fig3 2
 data:
   plot_data: code/fig/fig3c/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp3/transfer_components.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Each of 625 configurations is an equal-hospital mean of eligible
-    external-minus-internal OPG values; box is across 25 window-seed values per task-model.
+    external-minus-internal OPG values; box is across 25 landmark-seed values per
+    task-algorithm.
 layout:
   units: mm
   width: 180

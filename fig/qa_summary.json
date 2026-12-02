@@ -22,7 +22,7 @@
       "top": 2.44,
       "bottom": 1.63
     },
-    "pdf_png_rms_2400px": 19.58,
+    "pdf_png_rms_2400px": 20.97,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -178,7 +178,7 @@
       "top": 0.51,
       "bottom": 1.47
     },
-    "pdf_png_rms_2400px": 18.42,
+    "pdf_png_rms_2400px": 19.0,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -217,7 +217,7 @@
       "top": 0.51,
       "bottom": 1.47
     },
-    "pdf_png_rms_2400px": 16.84,
+    "pdf_png_rms_2400px": 17.48,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -251,12 +251,12 @@
     },
     "plot_rows": 125,
     "outer_margin_mm": {
-      "left": 1.98,
+      "left": 0.97,
       "right": 1.52,
       "top": 0.51,
       "bottom": 2.13
     },
-    "pdf_png_rms_2400px": 22.35,
+    "pdf_png_rms_2400px": 19.9,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -373,7 +373,7 @@
       "top": 0.3,
       "bottom": 2.54
     },
-    "pdf_png_rms_2400px": 22.17,
+    "pdf_png_rms_2400px": 22.15,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -529,7 +529,7 @@
       "top": 3.4,
       "bottom": 2.59
     },
-    "pdf_png_rms_2400px": 13.76,
+    "pdf_png_rms_2400px": 14.0,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -568,7 +568,7 @@
       "top": 3.4,
       "bottom": 3.2
     },
-    "pdf_png_rms_2400px": 12.53,
+    "pdf_png_rms_2400px": 13.17,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -607,7 +607,7 @@
       "top": 0.86,
       "bottom": 1.22
     },
-    "pdf_png_rms_2400px": 15.9,
+    "pdf_png_rms_2400px": 16.42,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -802,7 +802,7 @@
       "top": 2.84,
       "bottom": 2.59
     },
-    "pdf_png_rms_2400px": 20.03,
+    "pdf_png_rms_2400px": 20.1,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -841,7 +841,7 @@
       "top": 0.3,
       "bottom": 1.88
     },
-    "pdf_png_rms_2400px": 23.53,
+    "pdf_png_rms_2400px": 23.6,
     "checks": {
       "files": "pass",
       "dimensions": "pass",

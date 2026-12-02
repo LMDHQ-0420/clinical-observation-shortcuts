@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig2b
-purpose: Matched gains
+purpose: Matched Predictive Gains
 expression: Paired bars and P10–P90 whiskers
 arrangement: fig2 1
 data:
@@ -8,8 +8,8 @@ data:
   frozen_sources:
   - code/outputs/exp2/matched_metrics.csv.gz
   - code/outputs/exp2/matched_contrasts.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Eligible matched configurations only (535); median bar and P10–P90
     whisker.
 layout:

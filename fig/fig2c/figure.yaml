@@ -1,6 +1,6 @@
 version: 2
 figure_id: fig2c
-purpose: Original versus matched OPG
+purpose: Original Versus Matched Cohort OPG
 expression: Split violin
 arrangement: fig2 2
 data:
@@ -9,8 +9,8 @@ data:
   - code/outputs/exp1/model_metrics.csv.gz
   - code/outputs/exp2/matched_metrics.csv.gz
   - code/outputs/exp2/matched_contrasts.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Original and matched values are paired on the same 535 eligible
     configurations.
 layout:

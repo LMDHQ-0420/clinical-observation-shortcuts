@@ -8,33 +8,35 @@
 |---|---|
 | `task` | `icu_mortality` / `inhosp_mortality` / `aki` / `deterioration` / `escalation`，显示名分别为 ICU Death / Hospital Death / AKI / Deterioration / Escalation。 |
 | `model` | `lr` / `rf` / `xgb` / `lgbm` / `mlp`。 |
-| `window_h`, `seed` | 预测截点小时数与随机种子。 |
-| `state_representation` | `first_measurements` 或仅状态增强对照使用的 `first_plus_latest`。 |
-| `predictor_set` | `clinical_state` / `observation` / `clinical_state_treatment` / `full_model`。 |
+| `window_h`, `seed` | 入 ICU 后的预测截点（Prediction Landmark）小时数与随机种子；观察窗口（Observation Window）是截点前用于汇集特征的时段。 |
+| `state_representation` | `first_measurements`（Initial State）或仅状态增强对照使用的 `first_plus_latest`（Enhanced State）；内部键不变。 |
+| `predictor_set` | `clinical_state`（Clinical State）/ `observation`（Observation Process）/ `clinical_state_treatment`（Clinical State And Treatment）/ `full_model`（Full Model）。 |
 | `cohort_id`, `split_id`, `endpoint_version` | 队列、患者划分与结局规则的来源身份。 |
 | `n`, `n_positive`, `n_negative` | 当前行评价集合的人数与两类结局数。 |
 | `evaluable`, `unevaluable_reason` | AUROC 能否计算及原因；单类别时 AUROC 为 NA，Brier 仍可单独计算。 |
 | `bootstrap_unit`, `bootstrap_requested`, `bootstrap_valid`, `*_ci_low/high` | 抽样单位、请求次数、有效次数和分位数区间。种子不作为独立患者。 |
 
-临床记录预测增益分解框架（Clinical Record Gain Decomposition, CRGD）按 Clinical State → Clinical State + Treatment → Full Model 的固定输入加入顺序定义：`cpg = AUROC(full_model) − AUROC(clinical_state)`；`tpg = AUROC(clinical_state_treatment) − AUROC(clinical_state)`；`opg = AUROC(full_model) − AUROC(clinical_state_treatment)`；恒有 `cpg = tpg + opg`（数值容差 1e-12）。三者为有符号 AUROC 差值，使用同一患者及标签，不作因果或独立信息贡献解释。Observation 输入组单独评价预测力，不参与分解。`Brier Difference = Brier(full_model) − Brier(clinical_state_treatment)`，正值表示概率误差增加，与 CRGD 代数关系独立。
+临床记录预测增益分解框架（Clinical Record Gain Decomposition, CRGD）按 Clinical State → Clinical State And Treatment → Full Model 的固定输入加入顺序定义：`cpg = AUROC(full_model) − AUROC(clinical_state)`；`tpg = AUROC(clinical_state_treatment) − AUROC(clinical_state)`；`opg = AUROC(full_model) − AUROC(clinical_state_treatment)`；恒有 `cpg = tpg + opg`（数值容差 1e-12）。三者为有符号 AUROC 差值，使用同一患者及标签，不作因果或独立信息贡献解释。Observation Process 输入组仅含观察过程信息，不包含临床测量数值本身，单独评价其预测力，不参与分解。Treatment 指已记录治疗信息（Recorded Treatment Information）。`Brier Score Difference = Brier(full_model) − Brier(clinical_state_treatment)`，正值表示概率误差增加，与 CRGD 代数关系独立。
+
+初始临床状态表征（Initial Clinical State Representation）由人口统计学信息以及观察窗口内首次可用的生理和实验室测量值构成。增强临床状态表征（Enhanced Clinical State Representation）在原有特征基础上纳入预测截点前最新可用的六项生命体征。图内简称 Initial State 和 Enhanced State；Initial State 不是入院时的真实状态。完整对照和图内名称见 [`fig/terminology.md`](../../fig/terminology.md)。
 
 ## CRGD 衍生指标与实验维度
 
 | 显示名称 | 字段 | 定义及方向 |
 |---|---|---|
-| State OPG Change | `state_opg_change` | 增强状态 OPG − 原状态 OPG；负值表示增强状态后 OPG 缩小。 |
-| Transfer OPG Change | `transfer_opg_change` | 外部 OPG − 内部 OPG；负值表示外部收缩。 |
+| OPG State Change | `state_opg_change` | Enhanced State OPG − Initial State OPG；负值表示增强状态后 OPG 缩小。 |
+| OPG Transfer Change | `transfer_opg_change` | 外部 OPG − 内部 OPG；负值表示外部收缩。 |
 | OPG Age Gap | `opg_age_gap` | OPG(>80) − OPG(<45)；正值表示最高龄组更高。 |
 | OPG Age Gap Change | `opg_age_gap_change` | 外部 OPG Age Gap − 内部 OPG Age Gap。 |
 | OPG Reversal Rate | `opg_reversal_rate` | 内部五种子平均 OPG 为正的可评价配置中，外部五种子平均 OPG 转负的比例。 |
 
 | 实验 | 评价维度 | 核心指标 |
 |---|---|---|
-| Exp1 | Predictive Value Of Observation | OPG |
-| Exp2 | Clinical State Representation | OPG、State OPG Change |
-| Exp3 | Gain Decomposition And Transferability | CPG、TPG、OPG、Transfer OPG Change |
-| Exp4 | Population Heterogeneity | OPG、OPG Age Gap、OPG Age Gap Change |
-| Exp5 | Deployment Reliability | OPG、Brier Difference |
+| Exp1 | Predictive Value Of Observation Information | OPG |
+| Exp2 | Observation Gain Under Matching And State Enhancement | OPG、OPG State Change |
+| Exp3 | Gain Decomposition And Transferability | CPG、TPG、OPG、OPG Transfer Change |
+| Exp4 | Population Heterogeneity In Observation Gain | OPG、OPG Age Gap、OPG Age Gap Change |
+| Exp5 | Discrimination And Probability Error | OPG、Brier Score Difference |
 
 全部差值保留符号。不可评价配置保留缺失值及原因，不填零。原始冻结输出采用旧列名；新代码写入和现行图件采用上述字段，`fig/prepare_data.py` 在读取冻结结果时一次映射。
 
@@ -97,7 +99,7 @@
 | `exp5/hospital_summary.csv.gz` | 任务×医院资格版本 | 完整配置先跨种子均值、医院内配置等权、医院间等权及5,000 次医院抽样区间。 |
 | `exp5/hospital_eligibility.csv` | 医院×任务×窗口 | 主资格 `n≥100、阳性≥5、阴性≥5` 与各类至少 50 的敏感性资格。 |
 | `exp5/probability_metrics.csv.gz` | 五任务×五算法×24 h×五种子×内部/外部范围×两输入组×概率版本 | AUROC、Brier、有效状态及冻结拟合与校准身份。 |
-| `exp5/probability_contrasts.csv.gz` | 同任务/算法/种子/范围/概率版本配对两输入组 | OPG、Brier Difference 与冻结旧方向 Brier 值；合格医院附五种子同步患者抽样区间。 |
+| `exp5/probability_contrasts.csv.gz` | 同任务/算法/种子/范围/概率版本配对两输入组 | OPG、Brier Score Difference 与冻结旧方向 Brier 值；合格医院附五种子同步患者抽样区间。 |
 | `exp5/probability_summary.csv.gz` | 任务×算法×医院或医院等权总体×概率版本 | 五种子均值、合格医院数；总体区间为 5000 次医院等权重采样。 |
 | `exp5/calibration_maps.csv.gz` | 五任务×五算法×24 h×五种子×两输入组 | 250 个源验证集拟合或核验复用的映射、来源身份、收敛审计与文件 SHA。 |
 | `exp5/calibration_convergence_audit.csv.gz` | 每个校准映射 | 独立复算系数、迭代次数和收敛警告。 |
@@ -112,7 +114,7 @@
 
 公开轻量包保存在 `outputs/landmark_v3_public_evidence.zip`。该包仅收代码、合成测试、协议、官方非患者字典摘录和汇总证据；患者级概率、真实患者键、完整匹配对与权重仅保存在本地。
 
-专项正式展示为 `opg = AUROC_full − AUROC_reference` 与 `Brier Difference = Brier_full − Brier_reference`。冻结历史表中的 `observation_gain` 和 `brier_improvement` 保留原字节，读取后映射或按方向转换；不在新绘图数据中传播旧增益名。原始与源校准概率由 `variant` 分开，`task/model/window_h/seed/predictor_set/state_representation` 是模型与映射的完整配置键；评价记录另含 `dataset/scope/hospital_id/variant`。外部 AKI、Deterioration 与 Escalation 维持探索性终点标记。
+专项正式展示为 `opg = AUROC_full − AUROC_reference` 与 `Brier Score Difference = Brier_full − Brier_reference`。冻结历史表中的 `observation_gain` 和 `brier_improvement` 保留原字节，读取后映射或按方向转换；不在新绘图数据中传播旧增益名。原始与源校准概率由 `variant` 分开，`task/model/window_h/seed/predictor_set/state_representation` 是模型与映射的完整配置键；评价记录另含 `dataset/scope/hospital_id/variant`。外部 AKI、Deterioration 与 Escalation 维持探索性终点标记。
 
 `outputs/specialty_all_artifact_sha256.json` 列出本轮全部新增增强模型、映射、校准概率和正式表的文件散列；这些患者级概率与模型权重文件仅留本机，公开仓库只提交散列清单。
 

@@ -1,14 +1,14 @@
 version: 2
 figure_id: s3
-purpose: Absolute AUROC before and after state enhancement
+purpose: Absolute AUROC Before And After State Enhancement
 expression: Grouped boxes
 arrangement: supplementary
 data:
   plot_data: code/fig/s3/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp2/state_control_metrics.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm

@@ -5,10 +5,10 @@
 ## 正式方案
 
 - 任务：ICU Death、Hospital Death、AKI、Deterioration、Escalation。Deterioration 是操作性恶化终点，不表示脓毒症诊断。
-- 算法：Logistic Regression、Random Forest、XGBoost、LightGBM、MLP；窗口 3/6/12/18/24 h；种子 42–46。
-- 四输入组：`clinical_state`、`observation`、`clinical_state_treatment`、`full_model`。
+- 算法：Logistic Regression (LR)、Random Forest (RF)、Extreme Gradient Boosting (XGBoost)、Light Gradient Boosting Machine (LightGBM)、Multilayer Perceptron (MLP)；预测截点为入 ICU 后 3/6/12/18/24 h；种子 42–46。
+- 四输入组的正式显示名依次为 Clinical State（临床状态）、Observation Process（观察过程）、Clinical State And Treatment（临床状态与治疗信息）和 Full Model（完整模型）；对应内部配置键仍为 `clinical_state`、`observation`、`clinical_state_treatment`、`full_model`。Observation Process 仅使用观察过程信息，不包含临床测量数值本身；Treatment 指已记录治疗信息（Recorded Treatment Information）。
 - 临床记录预测增益分解框架（Clinical Record Gain Decomposition, CRGD）：`cpg = AUROC(full_model) − AUROC(clinical_state)`；`tpg = AUROC(clinical_state_treatment) − AUROC(clinical_state)`；`opg = AUROC(full_model) − AUROC(clinical_state_treatment)`。三者为同一评价人群上的有符号 AUROC 差值，满足 `cpg = tpg + opg`。`observation` 输入组单独评价，不参与分解。CRGD 按固定输入顺序定义，不作因果解释。
-- 概率误差：`Brier Difference = Brier(full_model) − Brier(clinical_state_treatment)`；正值表示总体 Brier 误差增加，独立于 CRGD。
+- 概率误差：`Brier Score Difference = Brier(full_model) − Brier(clinical_state_treatment)`；正值表示总体 Brier 误差增加，独立于 CRGD。
 - 外部主分析只将两项死亡结局解释为跨医院验证；其余三项完整保留为探索性结果。
 
 [正式结果报告](docs/audit/landmark_v2_final_report.md)、[证据与未确定事项](docs/audit/landmark_v2_uncertainties.md) 和 [结果字段说明](docs/audit/result_schema.md) 逐项记录原始字段能支持的结论及不能直接证明的时间语义。正式定义、bootstrap、患者划分见 `outputs/analysis_protocol.json`；逐窗口人数变化与排除原因见 `outputs/data_impact.csv`、`outputs/riskset_audit.csv`、`outputs/split_impact.csv`、`outputs/feature_impact.csv`。
@@ -28,7 +28,7 @@ python scripts/audit_prescription_poe_linkage.py
 
 ## 24 h 五任务五算法专项扩展
 
-当前专项范围由 `configs/analysis_protocol.json` 的 `specialty_expansion` 唯一管理。状态增强只在 24 h 的 Clinical State + Treatment 和 Full Model 中增加六项最新生命体征；校准仅作用于冻结主网格的原状态模型。旧协议的 `probability_analysis` 和 `calibration_analysis` 字段保留为历史基线记录，不能用旧单任务入口覆盖扩展结果。
+当前专项范围由 `configs/analysis_protocol.json` 的 `specialty_expansion` 唯一管理。初始临床状态表征（Initial Clinical State Representation，图内为 Initial State）由人口统计学信息和观察窗口内首次可用的生理及实验室测量值构成。增强临床状态表征（Enhanced Clinical State Representation，图内为 Enhanced State）在此基础上增加预测截点前最新可用的六项生命体征；状态增强只在 24 h 的 Clinical State And Treatment 和 Full Model 中使用。校准仅作用于冻结主网格的原状态模型。旧协议的 `probability_analysis` 和 `calibration_analysis` 字段保留为历史基线记录，不能用旧单任务入口覆盖扩展结果。
 
 ```bash
 python scripts/specialty_expand.py --stage plan
@@ -56,4 +56,4 @@ python scripts/specialty_expand.py --stage promote
 - `outputs/exp5/`：逐医院表现、反转比例，以及五任务×五算法 24 h 专项概率误差与源验证集校准。
 - `outputs/models/`：本地模型、预处理器、完整内部和外部患者概率与来源 manifest；不推送原始数据或患者级产物。
 
-所有结果保留完整计算精度，单类别 AUROC 记为不可评估，Brier 可独立计算。五个种子是重复拟合，不是五倍独立患者。现行论文图件、双语图注及各面板直接绘图数据见 `fig/`；历史冻结 `outputs/` 中的旧字段仅在绘图读取边界映射，不修改历史结果。
+所有结果保留完整计算精度，单类别 AUROC 记为不可评估，Brier 可独立计算。五个种子是重复拟合，不是五倍独立患者。现行论文图件、双语图注、正式术语表及各面板直接绘图数据见 `fig/`；历史冻结 `outputs/` 中的旧字段仅在绘图读取边界映射，不修改历史结果。

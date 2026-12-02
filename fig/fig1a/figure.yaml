@@ -6,8 +6,8 @@ arrangement: fig1 1
 data:
   plot_data: null
   frozen_sources: []
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm

@@ -1,7 +1,7 @@
 version: 2
 figure_id: fig5c
-purpose: OPG versus Brier Difference
-expression: Model points with marginal 95% hospital bootstrap intervals
+purpose: OPG Versus Brier Score Difference
+expression: Algorithm Points With Marginal 95% Hospital Bootstrap Intervals
 arrangement: fig5 2
 data:
   plot_data: code/fig/fig5c/plot_data.csv.gz
@@ -9,9 +9,9 @@ data:
   - code/outputs/exp5/probability_contrasts.csv.gz
   - code/outputs/exp5/calibration_maps.csv.gz
   - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: Per model, five-seed mean per common eligible hospital; each
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: Per algorithm, five-seed mean per common eligible hospital; each
     marginal 95% interval uses the same 5000 hospital bootstrap draws, seed 20261130.
 layout:
   units: mm

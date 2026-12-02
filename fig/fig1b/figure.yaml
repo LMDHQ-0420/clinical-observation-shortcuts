@@ -1,15 +1,15 @@
 version: 2
 figure_id: fig1b
-purpose: Four-input internal discrimination
+purpose: Four-Input Internal Discrimination
 expression: Grouped violin
 arrangement: fig1 1
 data:
   plot_data: code/fig/fig1b/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp1/model_metrics.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: 125 algorithm-window-seed AUROCs per task and input group.
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: 125 algorithm-landmark-seed AUROCs per task and input group.
 layout:
   units: mm
   width: 95

@@ -7,9 +7,9 @@ data:
   plot_data: code/fig/fig4b/plot_data.csv.gz
   frozen_sources:
   - code/outputs/exp4/age_contrasts.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
-  statistical_notes: Both environments use common eligible task-model-window-seed
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
+  statistical_notes: Both environments use common eligible task-algorithm-landmark-seed
     age-gap configurations.
 layout:
   units: mm

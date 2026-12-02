@@ -1,6 +1,6 @@
 version: 2
 figure_id: s6
-purpose: Stringent hospital eligibility
+purpose: Stringent Hospital Eligibility
 expression: Grouped boxes
 arrangement: supplementary
 data:
@@ -10,8 +10,8 @@ data:
   - code/outputs/exp5/hospital_eligibility.csv
   - code/outputs/exp5/calibration_maps.csv.gz
   - code/outputs/calibration/<task>/24h/<model>/seed<seed>/<predictor>_<dataset>_predictions.csv.gz
-  filters: Five tasks; five models; five windows and five seeds unless explicitly
-    24 h
+  filters: Five outcomes; five algorithms; five prediction landmarks and five seeds
+    unless explicitly 24 h
   statistical_notes: Directly plotted eligible formal configurations.
 layout:
   units: mm
