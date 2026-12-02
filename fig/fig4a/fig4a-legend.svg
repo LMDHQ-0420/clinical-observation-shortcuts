@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="114.137996pt" height="4.302000000000001pt" viewBox="15.498 8.601164999999998 114.137996 4.302000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="115.91099599999998pt" height="4.659889999999999pt" viewBox="196.820994 8.478610999999999 115.91099599999998 4.659889999999999" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T00:18:54.812594</dc:date>
+    <dc:date>2026-12-02T14:31:51.907064</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -22,55 +22,35 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 22.677165
-L 141.732283 22.677165
-L 141.732283 0
+L 510.23622 22.677165
+L 510.23622 0
 L 0 0
 L 0 22.677165
 z
 " style="fill: none"/>
   </g>
   <g id="legend_1">
-   <g id="line2d_1">
-    <defs>
-     <path id="m99949c3a63" d="M 0 1.5
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
-C 1.341951 0.77937 1.5 0.397805 1.5 0
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066
-C -0.77937 1.341951 -0.397805 1.5 0 1.5
+   <g id="patch_2">
+    <path d="M 197.092282 12.837973
+L 207.532282 12.837973
+L 207.532282 8.777973
+L 197.092282 8.777973
 z
-" style="stroke: #3264b0"/>
-    </defs>
-    <g>
-     <use xlink:href="#m99949c3a63" x="17.480314" y="10.807973" style="fill: #3264b0; stroke: #3264b0"/>
-    </g>
+" style="fill: #5f86c1; stroke: #3264b0; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="26.470314" y="12.837973" transform="rotate(-0 26.470314 12.837973)">MIMIC-IV Internal</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="210.722282" y="12.837973" transform="rotate(-0 210.722282 12.837973)">MIMIC-IV Internal</text>
    </g>
-   <g id="line2d_2">
-    <defs>
-     <path id="m7d6dfc3401" d="M 0 1.5
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
-C 1.341951 0.77937 1.5 0.397805 1.5 0
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066
-C -0.77937 1.341951 -0.397805 1.5 0 1.5
+   <g id="patch_3">
+    <path d="M 263.412563 12.837973
+L 273.852563 12.837973
+L 273.852563 8.777973
+L 263.412563 8.777973
 z
-" style="stroke: #d9574f"/>
-    </defs>
-    <g>
-     <use xlink:href="#m7d6dfc3401" x="84.960595" y="10.807973" style="fill: #d9574f; stroke: #d9574f"/>
-    </g>
+" style="fill: #e17c76; stroke: #d9574f; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="93.950595" y="12.837973" transform="rotate(-0 93.950595 12.837973)">eICU External</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="277.042563" y="12.837973" transform="rotate(-0 277.042563 12.837973)">eICU External</text>
    </g>
   </g>
  </g>

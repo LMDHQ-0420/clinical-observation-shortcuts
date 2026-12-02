@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="233.06399299999998pt" height="5.382pt" viewBox="62.333998 8.601164999999998 233.06399299999998 5.382" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="233.063993pt" height="5.382pt" viewBox="140.291996 8.601164999999998 233.063993 5.382" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T00:18:50.361712</dc:date>
+    <dc:date>2026-12-02T14:31:50.200344</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -22,8 +22,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 22.677165
-L 354.330709 22.677165
-L 354.330709 0
+L 510.23622 22.677165
+L 510.23622 0
 L 0 0
 L 0 22.677165
 z
@@ -32,7 +32,7 @@ z
   <g id="legend_1">
    <g id="line2d_1">
     <defs>
-     <path id="m579ba8bfc9" d="M 0 1.5
+     <path id="m9f5fc64fb2" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -45,15 +45,15 @@ z
 " style="stroke: #3264b0"/>
     </defs>
     <g>
-     <use xlink:href="#m579ba8bfc9" x="64.276511" y="10.807973" style="fill: #3264b0; stroke: #3264b0"/>
+     <use xlink:href="#m9f5fc64fb2" x="142.229266" y="10.807973" style="fill: #3264b0; stroke: #3264b0"/>
     </g>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="73.266511" y="12.837973" transform="rotate(-0 73.266511 12.837973)">ICU Death</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="151.219266" y="12.837973" transform="rotate(-0 151.219266 12.837973)">ICU Death</text>
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="m1daff97635" d="M 0 1.5
+     <path id="mab510efe6c" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -66,15 +66,15 @@ z
 " style="stroke: #d9574f"/>
     </defs>
     <g>
-     <use xlink:href="#m1daff97635" x="113.392542" y="10.807973" style="fill: #d9574f; stroke: #d9574f"/>
+     <use xlink:href="#mab510efe6c" x="191.345298" y="10.807973" style="fill: #d9574f; stroke: #d9574f"/>
     </g>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="122.382542" y="12.837973" transform="rotate(-0 122.382542 12.837973)">Hospital Death</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="200.335298" y="12.837973" transform="rotate(-0 200.335298 12.837973)">Hospital Death</text>
    </g>
    <g id="line2d_3">
     <defs>
-     <path id="m7fec519865" d="M 0 1.5
+     <path id="m2b993ecb1a" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -87,15 +87,15 @@ z
 " style="stroke: #178c8c"/>
     </defs>
     <g>
-     <use xlink:href="#m7fec519865" x="173.473292" y="10.807973" style="fill: #178c8c; stroke: #178c8c"/>
+     <use xlink:href="#m2b993ecb1a" x="251.426048" y="10.807973" style="fill: #178c8c; stroke: #178c8c"/>
     </g>
    </g>
    <g id="text_3">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="182.463292" y="12.837973" transform="rotate(-0 182.463292 12.837973)">AKI</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="260.416048" y="12.837973" transform="rotate(-0 260.416048 12.837973)">AKI</text>
    </g>
    <g id="line2d_4">
     <defs>
-     <path id="m4b79502161" d="M 0 1.5
+     <path id="m2f272d02d5" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -108,15 +108,15 @@ z
 " style="stroke: #e08b2c"/>
     </defs>
     <g>
-     <use xlink:href="#m4b79502161" x="204.862167" y="10.807973" style="fill: #e08b2c; stroke: #e08b2c"/>
+     <use xlink:href="#m2f272d02d5" x="282.814923" y="10.807973" style="fill: #e08b2c; stroke: #e08b2c"/>
     </g>
    </g>
    <g id="text_4">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="213.852167" y="12.837973" transform="rotate(-0 213.852167 12.837973)">Deterioration</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="291.804923" y="12.837973" transform="rotate(-0 291.804923 12.837973)">Deterioration</text>
    </g>
    <g id="line2d_5">
     <defs>
-     <path id="m370a641f11" d="M 0 1.5
+     <path id="mcc5c25eb39" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -129,11 +129,11 @@ z
 " style="stroke: #7651b5"/>
     </defs>
     <g>
-     <use xlink:href="#m370a641f11" x="260.105354" y="10.807973" style="fill: #7651b5; stroke: #7651b5"/>
+     <use xlink:href="#mcc5c25eb39" x="338.05811" y="10.807973" style="fill: #7651b5; stroke: #7651b5"/>
     </g>
    </g>
    <g id="text_5">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="269.095354" y="12.837973" transform="rotate(-0 269.095354 12.837973)">Escalation</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="347.04811" y="12.837973" transform="rotate(-0 347.04811 12.837973)">Escalation</text>
    </g>
   </g>
  </g>

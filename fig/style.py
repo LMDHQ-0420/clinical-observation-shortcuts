@@ -106,7 +106,7 @@ def task_handles(task_labels):
 
 def export(fig, outdir: Path, stem: str, dpi: int = 500):
     outdir.mkdir(parents=True, exist_ok=True)
-    if stem.endswith("-legend"):
+    if "-legend" in stem:
         # 矢量文件按 PDF 墨迹裁页；PNG 按实际像素裁边，避免后端差异造成留白。
         vector = BytesIO()
         fig.savefig(vector, format="pdf", bbox_inches=None, pad_inches=0,
@@ -188,7 +188,7 @@ def legend_figure(handles, width_mm: float, height_mm: float, ncol: int):
     fig.legend(handles=handles, loc="center", ncol=ncol,
                frameon=False, borderpad=0,
                handletextpad=.55, columnspacing=1.25,
-               handlelength=(4 / 3 if all(isinstance(h, Patch) for h in handles)
+               handlelength=(1.8 if all(isinstance(h, Patch) for h in handles)
                              else 2), fontsize=FONT["legend"])
     return fig
 

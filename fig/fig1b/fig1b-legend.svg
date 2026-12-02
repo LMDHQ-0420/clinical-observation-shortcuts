@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="234.95399300000003pt" height="4.302000000000001pt" viewBox="25.973999 8.601164999999998 234.95399300000003 4.302000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="234.39859500000003pt" height="4.659889999999999pt" viewBox="137.589394 8.478610999999999 234.39859500000003 4.659889999999999" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T00:18:38.852374</dc:date>
+    <dc:date>2026-12-02T14:31:43.133819</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -22,97 +22,57 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 22.677165
-L 283.464567 22.677165
-L 283.464567 0
+L 510.23622 22.677165
+L 510.23622 0
 L 0 0
 L 0 22.677165
 z
 " style="fill: none"/>
   </g>
   <g id="legend_1">
-   <g id="line2d_1">
-    <defs>
-     <path id="m3ae8427b7c" d="M 0 1.5
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
-C 1.341951 0.77937 1.5 0.397805 1.5 0
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066
-C -0.77937 1.341951 -0.397805 1.5 0 1.5
+   <g id="patch_2">
+    <path d="M 137.764626 12.837973
+L 148.204626 12.837973
+L 148.204626 8.777973
+L 137.764626 8.777973
 z
-" style="stroke: #3264b0"/>
-    </defs>
-    <g>
-     <use xlink:href="#m3ae8427b7c" x="27.858799" y="10.807973" style="fill: #3264b0; stroke: #3264b0"/>
-    </g>
+" style="fill: #5f86c1; stroke: #3264b0; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="36.848799" y="12.837973" transform="rotate(-0 36.848799 12.837973)">Clinical State</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="151.394626" y="12.837973" transform="rotate(-0 151.394626 12.837973)">Clinical State</text>
    </g>
-   <g id="line2d_2">
-    <defs>
-     <path id="me6447de0b6" d="M 0 1.5
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
-C 1.341951 0.77937 1.5 0.397805 1.5 0
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066
-C -0.77937 1.341951 -0.397805 1.5 0 1.5
+   <g id="patch_3">
+    <path d="M 192.492157 12.837973
+L 202.932157 12.837973
+L 202.932157 8.777973
+L 192.492157 8.777973
 z
-" style="stroke: #e08b2c"/>
-    </defs>
-    <g>
-     <use xlink:href="#me6447de0b6" x="83.74633" y="10.807973" style="fill: #e08b2c; stroke: #e08b2c"/>
-    </g>
+" style="fill: #e7a55a; stroke: #e08b2c; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="92.73633" y="12.837973" transform="rotate(-0 92.73633 12.837973)">Observation</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="206.122157" y="12.837973" transform="rotate(-0 206.122157 12.837973)">Observation</text>
    </g>
-   <g id="line2d_3">
-    <defs>
-     <path id="m453a0dcdaf" d="M 0 1.5
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
-C 1.341951 0.77937 1.5 0.397805 1.5 0
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066
-C -0.77937 1.341951 -0.397805 1.5 0 1.5
+   <g id="patch_4">
+    <path d="M 244.641407 12.837973
+L 255.081407 12.837973
+L 255.081407 8.777973
+L 244.641407 8.777973
 z
-" style="stroke: #65758b"/>
-    </defs>
-    <g>
-     <use xlink:href="#m453a0dcdaf" x="137.05558" y="10.807973" style="fill: #65758b; stroke: #65758b"/>
-    </g>
+" style="fill: #8793a5; stroke: #65758b; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_3">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="146.04558" y="12.837973" transform="rotate(-0 146.04558 12.837973)">Clinical State + Treatment</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="258.271407" y="12.837973" transform="rotate(-0 258.271407 12.837973)">Clinical State + Treatment</text>
    </g>
-   <g id="line2d_4">
-    <defs>
-     <path id="m63a9639df9" d="M 0 1.5
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
-C 1.341951 0.77937 1.5 0.397805 1.5 0
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066
-C -0.77937 1.341951 -0.397805 1.5 0 1.5
+   <g id="patch_5">
+    <path d="M 332.089095 12.837973
+L 342.529095 12.837973
+L 342.529095 8.777973
+L 332.089095 8.777973
 z
-" style="stroke: #178c8c"/>
-    </defs>
-    <g>
-     <use xlink:href="#m63a9639df9" x="225.663268" y="10.807973" style="fill: #178c8c; stroke: #178c8c"/>
-    </g>
+" style="fill: #4aa5a5; stroke: #178c8c; stroke-width: 0.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_4">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="234.653268" y="12.837973" transform="rotate(-0 234.653268 12.837973)">Full Model</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="345.719095" y="12.837973" transform="rotate(-0 345.719095 12.837973)">Full Model</text>
    </g>
   </g>
  </g>

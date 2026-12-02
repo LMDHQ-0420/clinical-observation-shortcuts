@@ -526,25 +526,55 @@ def s7(fig, rect):
 
 
 DRAW = {name: globals()[name] for name in SIZE}
+# Each entry is (filename suffix, plotted mark, labelled colours).
+# A blank suffix keeps the established <panel>-legend filename.
 LEGENDS = {
-    "fig1b": [(v[0], v[1]) for v in SETS.values()],
-    "fig1c": [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
-    "fig2a": [("Before Matching", COLORS["blue"]), ("After Matching", COLORS["orange"])],
-    "fig2b": [("CPG", COLORS["orange"]), ("OPG", COLORS["teal"])],
-    "fig2c": [("Original Set", COLORS["teal"]), ("Matched Set", COLORS["orange"])],
-    "fig2d": [("First Measurements", COLORS["teal"]),
-              ("First + Latest Measurements", COLORS["orange"])] +
-             [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
-    "fig3a": [("CPG", COLORS["coral"]), ("OPG", COLORS["blue"])],
-    "fig3b": [(LABEL[t], TASK_COLOR[t]) for t in TASKS],
-    "fig3c": [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
-    "fig4a": [("MIMIC-IV Internal", COLORS["blue"]), ("eICU External", COLORS["coral"])],
-    "fig4b": [("MIMIC-IV Internal", COLORS["blue"]), ("eICU External", COLORS["coral"])],
-    "fig4c": [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS],
-    "fig5a": [("MIMIC-IV Internal", COLORS["blue"]), ("eICU External", COLORS["coral"])],
-    "fig5b": [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
-    "fig5c": [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS],
+    "fig1b": [("", "violin", [(v[0], v[1]) for v in SETS.values()])],
+    "fig1c": [("", "point", [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS])],
+    "fig2a": [("", "bar", [("Before Matching", COLORS["blue"]),
+                             ("After Matching", COLORS["orange"])])],
+    "fig2b": [("", "bar", [("CPG", COLORS["orange"]), ("OPG", COLORS["teal"])])],
+    "fig2c": [("", "violin", [("Original Set", COLORS["teal"]),
+                                ("Matched Set", COLORS["orange"])])],
+    "fig2d": [("condition", "box", [("First Measurements", COLORS["teal"]),
+                                     ("First + Latest Measurements", COLORS["orange"])]),
+              ("model", "point", [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])],
+    "fig3a": [("", "violin", [("CPG", COLORS["coral"]), ("OPG", COLORS["blue"])])],
+    "fig3b": [("", "point", [(LABEL[t], TASK_COLOR[t]) for t in TASKS])],
+    "fig3c": [("", "point", [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS])],
+    "fig4a": [("", "violin", [("MIMIC-IV Internal", COLORS["blue"]),
+                                ("eICU External", COLORS["coral"])])],
+    "fig4b": [("", "violin", [("MIMIC-IV Internal", COLORS["blue"]),
+                                ("eICU External", COLORS["coral"])])],
+    "fig4c": [("", "point", [(str(w) + " h", WINDOW_COLOR[w]) for w in WINDOWS])],
+    "fig5a": [("", "violin", [("MIMIC-IV Internal", COLORS["blue"]),
+                                ("eICU External", COLORS["coral"])])],
+    "fig5b": [("", "point", [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])],
+    "fig5c": [("", "point", [(M_LABEL[m], MODEL_COLOR[m]) for m in MODELS])],
 }
+
+
+def legend_stem(panel, suffix):
+    return panel + "-legend" + ("-" + suffix if suffix else "")
+
+
+def legend_handles(mark, entries):
+    if mark == "point":
+        return [Line2D([], [], marker="o", ls="", color=color, markersize=3,
+                       label=label) for label, color in entries]
+    if mark not in {"violin", "bar", "box"}:
+        raise ValueError(f"Unsupported legend mark: {mark}")
+    shade = {"violin": .22, "bar": .22, "box": .36}[mark]
+    return [Patch(facecolor=light(color, shade),
+                  edgecolor=(COLORS["gray"] if mark == "box" else color),
+                  linewidth=.6, label=label) for label, color in entries]
+
+
+def render_legends(name):
+    for suffix, mark, entries in LEGENDS.get(name, []):
+        handles = legend_handles(mark, entries)
+        legend_canvas = legend_figure(handles, 180, 8, len(handles))
+        export(legend_canvas, ROOT / name, legend_stem(name, suffix))
 
 
 def render_panel(name):
@@ -552,10 +582,4 @@ def render_panel(name):
     canvas = figure(w, h)
     DRAW[name](canvas, (0, 0, 1, 1))
     export(canvas, ROOT / name, name)
-    if name in LEGENDS:
-        entries = LEGENDS[name]
-        handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
-                          label=label) for label, color in entries]
-        legend_canvas = legend_figure(handles, min(175, max(45, len(entries) * 25)),
-                                      8 if len(entries) <= 5 else 13, min(len(entries), 5))
-        export(legend_canvas, ROOT / name, name + "-legend")
+    render_legends(name)

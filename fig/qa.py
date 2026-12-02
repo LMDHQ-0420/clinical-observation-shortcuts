@@ -32,7 +32,7 @@ def raster_consistency(pdf_path, png_path):
     return round(rms,2)
 import pandas as pd
 import numpy as np
-from panels import SIZE, COMPOSITION, GAP, VERTICAL_GAP, CANVAS_MM
+from panels import SIZE, COMPOSITION, GAP, VERTICAL_GAP, CANVAS_MM, LEGENDS, legend_stem
 
 ROOT=Path(__file__).resolve().parent
 REPORT={}
@@ -94,6 +94,17 @@ for name, (w,h) in SIZE.items():
     }
     (folder/'qa-report.json').write_text(json.dumps(report,indent=2))
     REPORT[name]=report
+# Each standalone legend must have all formats, with no superseded mixed legend.
+for panel in SIZE:
+    expected = {legend_stem(panel, suffix) for suffix, _, _ in LEGENDS.get(panel, [])}
+    folder = ROOT / panel
+    actual = {p.stem for p in folder.glob(f'{panel}-legend*.png')}
+    assert actual == expected, (panel, actual, expected)
+    for stem in expected:
+        for ext in ('pdf', 'svg', 'png'):
+            path = folder / f'{stem}.{ext}'
+            assert path.is_file() and path.stat().st_size > 0, path
+
 assert {p.name for p in ROOT.iterdir() if p.is_dir() and p.name != '__pycache__'} == set(SIZE), 'only final panel directories may remain'
 assert not list(ROOT.glob('s[1-7]/s*-legend.*')), 'supplementary legends must be embedded'
 assert not (ROOT/'assembled').exists(), 'automatic composites are no longer delivered'

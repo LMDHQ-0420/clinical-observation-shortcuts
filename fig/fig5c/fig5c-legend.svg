@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="174.95999500000002pt" height="5.454000000000001pt" viewBox="91.457997 8.601164999999998 174.95999500000002 5.454000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="174.965057pt" height="5.454000000000001pt" viewBox="169.410932 8.601164999999998 174.965057 5.454000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T00:19:05.810664</dc:date>
+    <dc:date>2026-12-02T14:31:55.885009</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -22,8 +22,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 22.677165
-L 354.330709 22.677165
-L 354.330709 0
+L 510.23622 22.677165
+L 510.23622 0
 L 0 0
 L 0 22.677165
 z
@@ -32,7 +32,7 @@ z
   <g id="legend_1">
    <g id="line2d_1">
     <defs>
-     <path id="m767038dd81" d="M 0 1.5
+     <path id="m555a659263" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -45,15 +45,15 @@ z
 " style="stroke: #3264b0"/>
     </defs>
     <g>
-     <use xlink:href="#m767038dd81" x="93.455948" y="10.809333" style="fill: #3264b0; stroke: #3264b0"/>
+     <use xlink:href="#m555a659263" x="171.408704" y="10.809333" style="fill: #3264b0; stroke: #3264b0"/>
     </g>
    </g>
    <g id="text_1">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="102.445948" y="12.839333" transform="rotate(-0 102.445948 12.839333)">LR</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="180.398704" y="12.839333" transform="rotate(-0 180.398704 12.839333)">LR</text>
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="m850e89a226" d="M 0 1.5
+     <path id="m95b62c1869" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -66,15 +66,15 @@ z
 " style="stroke: #d9574f"/>
     </defs>
     <g>
-     <use xlink:href="#m850e89a226" x="122.909979" y="10.809333" style="fill: #d9574f; stroke: #d9574f"/>
+     <use xlink:href="#m95b62c1869" x="200.862735" y="10.809333" style="fill: #d9574f; stroke: #d9574f"/>
     </g>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="131.899979" y="12.839333" transform="rotate(-0 131.899979 12.839333)">RF</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="209.852735" y="12.839333" transform="rotate(-0 209.852735 12.839333)">RF</text>
    </g>
    <g id="line2d_3">
     <defs>
-     <path id="m290219df31" d="M 0 1.5
+     <path id="mc1e61f79b9" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -87,15 +87,15 @@ z
 " style="stroke: #178c8c"/>
     </defs>
     <g>
-     <use xlink:href="#m290219df31" x="152.681198" y="10.809333" style="fill: #178c8c; stroke: #178c8c"/>
+     <use xlink:href="#mc1e61f79b9" x="230.633954" y="10.809333" style="fill: #178c8c; stroke: #178c8c"/>
     </g>
    </g>
    <g id="text_3">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="161.671198" y="12.839333" transform="rotate(-0 161.671198 12.839333)">XGBoost</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="239.623954" y="12.839333" transform="rotate(-0 239.623954 12.839333)">XGBoost</text>
    </g>
    <g id="line2d_4">
     <defs>
-     <path id="m35f60fd2eb" d="M 0 1.5
+     <path id="m54e13e42c3" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -108,15 +108,15 @@ z
 " style="stroke: #e08b2c"/>
     </defs>
     <g>
-     <use xlink:href="#m35f60fd2eb" x="197.932073" y="10.809333" style="fill: #e08b2c; stroke: #e08b2c"/>
+     <use xlink:href="#m54e13e42c3" x="275.884829" y="10.809333" style="fill: #e08b2c; stroke: #e08b2c"/>
     </g>
    </g>
    <g id="text_4">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="206.922073" y="12.839333" transform="rotate(-0 206.922073 12.839333)">LightGBM</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="284.874829" y="12.839333" transform="rotate(-0 284.874829 12.839333)">LightGBM</text>
    </g>
    <g id="line2d_5">
     <defs>
-     <path id="mcec0f3442d" d="M 0 1.5
+     <path id="mcd360d8ba0" d="M 0 1.5
 C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066
 C 1.341951 0.77937 1.5 0.397805 1.5 0
 C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066
@@ -129,11 +129,11 @@ z
 " style="stroke: #7651b5"/>
     </defs>
     <g>
-     <use xlink:href="#mcec0f3442d" x="245.759417" y="10.809333" style="fill: #7651b5; stroke: #7651b5"/>
+     <use xlink:href="#mcd360d8ba0" x="323.712173" y="10.809333" style="fill: #7651b5; stroke: #7651b5"/>
     </g>
    </g>
    <g id="text_5">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="254.749417" y="12.839333" transform="rotate(-0 254.749417 12.839333)">MLP</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="332.702173" y="12.839333" transform="rotate(-0 332.702173 12.839333)">MLP</text>
    </g>
   </g>
  </g>
