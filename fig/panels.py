@@ -64,11 +64,12 @@ def supplementary_legend(fig, entries, glyph="box"):
         handles = [Line2D([], [], marker="o", ls="", color=color, markersize=3,
                           label=label) for label, color in entries]
     else:
-        handles = [Patch(facecolor=light(color, .36), edgecolor=COLORS["gray"],
-                         linewidth=.6, label=label) for label, color in entries]
+        handles = [Patch(facecolor=light(color, .36), edgecolor="none",
+                         linewidth=0, label=label) for label, color in entries]
     fig.legend(handles=handles, loc="lower right", bbox_to_anchor=(.985, .015),
                ncol=len(entries), frameon=False, borderaxespad=0,
-               handletextpad=.35, columnspacing=1.1, handlelength=1.2,
+               handletextpad=.35, columnspacing=1.1,
+               handlelength=(.8 if glyph == "box" else 1.2),
                fontsize=FONT["legend"])
 
 
@@ -565,9 +566,8 @@ def legend_handles(mark, entries):
     if mark not in {"violin", "bar", "box"}:
         raise ValueError(f"Unsupported legend mark: {mark}")
     shade = {"violin": .22, "bar": .22, "box": .36}[mark]
-    return [Patch(facecolor=light(color, shade),
-                  edgecolor=(COLORS["gray"] if mark == "box" else color),
-                  linewidth=.6, label=label) for label, color in entries]
+    return [Patch(facecolor=light(color, shade), edgecolor="none",
+                  linewidth=0, label=label) for label, color in entries]
 
 
 def render_legends(name):

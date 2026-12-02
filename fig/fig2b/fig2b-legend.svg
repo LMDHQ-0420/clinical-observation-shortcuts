@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="59.903013000000016pt" height="4.659889999999999pt" viewBox="224.820978 8.478610999999999 59.903013000000016 4.659889999999999" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="52.65801400000001pt" height="4.302000000000001pt" viewBox="228.591977 8.601164999999998 52.65801400000001 4.302000000000001" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T14:31:45.904675</dc:date>
+    <dc:date>2026-12-02T15:23:06.493118</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -31,26 +31,26 @@ z
   </g>
   <g id="legend_1">
    <g id="patch_2">
-    <path d="M 225.133016 12.837973
+    <path d="M 228.613016 12.837973
 L 235.573016 12.837973
 L 235.573016 8.777973
-L 225.133016 8.777973
+L 228.613016 8.777973
 z
-" style="fill: #e7a55a; stroke: #e08b2c; stroke-width: 0.6; stroke-linejoin: miter"/>
+" style="fill: #e7a55a"/>
    </g>
    <g id="text_1">
     <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="238.763016" y="12.837973" transform="rotate(-0 238.763016 12.837973)">CPG</text>
    </g>
    <g id="patch_3">
     <path d="M 258.581798 12.837973
-L 269.021798 12.837973
-L 269.021798 8.777973
+L 265.541798 12.837973
+L 265.541798 8.777973
 L 258.581798 8.777973
 z
-" style="fill: #4aa5a5; stroke: #178c8c; stroke-width: 0.6; stroke-linejoin: miter"/>
+" style="fill: #4aa5a5"/>
    </g>
    <g id="text_2">
-    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="272.211798" y="12.837973" transform="rotate(-0 272.211798 12.837973)">OPG</text>
+    <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="268.731798" y="12.837973" transform="rotate(-0 268.731798 12.837973)">OPG</text>
    </g>
   </g>
  </g>

@@ -188,7 +188,7 @@ def legend_figure(handles, width_mm: float, height_mm: float, ncol: int):
     fig.legend(handles=handles, loc="center", ncol=ncol,
                frameon=False, borderpad=0,
                handletextpad=.55, columnspacing=1.25,
-               handlelength=(1.8 if all(isinstance(h, Patch) for h in handles)
+               handlelength=(1.2 if all(isinstance(h, Patch) for h in handles)
                              else 2), fontsize=FONT["legend"])
     return fig
 
