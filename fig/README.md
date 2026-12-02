@@ -1,4 +1,4 @@
-# PNAS Figure Delivery
+# Final Figure Set
 
 This release uses Clinical Record Gain Decomposition (CRGD): CPG = TPG + OPG, with all three metrics defined as signed AUROC differences on aligned patients. Brier Difference is an independent probability-error contrast. Frozen source tables retain their historical column names; `fig/prepare_data.py` translates them once at read time.
 
@@ -8,11 +8,11 @@ From the repository root (`code/`):
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python fig/prepare_data.py
-PYTHONDONTWRITEBYTECODE=1 python fig/write_metadata_pnas.py
+PYTHONDONTWRITEBYTECODE=1 python fig/write_metadata.py
 PYTHONDONTWRITEBYTECODE=1 python fig/build_figures.py
-PYTHONDONTWRITEBYTECODE=1 python fig/qa_pnas.py
+PYTHONDONTWRITEBYTECODE=1 python fig/qa.py
 ```
 
-An individual panel can be regenerated with `python fig/fig5c/plot_fig5c.py` after preparing its direct plot data. The 23 panels are delivered individually for manual assembly; the build command does not create composites. Each panel has PDF, SVG, 500 dpi PNG, a `figure.yaml`, and a `qa-report.json`. Main-panel legends are exported separately where used; supplementary-figure legends are integrated into their panels. See `captions_pnas.md` for bilingual captions and `source_manifest.json` for formal source file hashes and row counts.
+An individual panel can be regenerated with `PYTHONDONTWRITEBYTECODE=1 python fig/fig5c/plot_fig5c.py` after preparing its direct plot data. The 23 panels are delivered individually for manual assembly; the build command does not create composites. Each panel has PDF, SVG, 500 dpi PNG, a `figure.yaml`, and a `qa-report.json`. Main-panel legends are exported separately where used; supplementary-figure legends are integrated into their panels. See `captions.md` for bilingual captions and `source_manifest.json` for formal source file hashes and row counts.
 
-The older v3 files and `outputs/figure_data` / `outputs/figure_statistics` are historical artifacts whose directory migration is still pending. The current PNAS entrypoints do not read them.
+The `fig/` directory contains only the final 23 panel folders and their shared plotting, preparation, metadata, and QA files. Each panel folder contains its plotting table and standalone render entrypoint; shared drawing code lives at the root of `fig/`.

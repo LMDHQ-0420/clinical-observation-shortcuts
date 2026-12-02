@@ -82,7 +82,7 @@ def age_gap_common(contrast: pd.DataFrame) -> pd.DataFrame:
 
 
 def probability() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    from analysis.probability import recalculate
+    from probability import recalculate
 
     maps = read("exp5", "calibration_maps.csv.gz")
     assert len(maps) == 250

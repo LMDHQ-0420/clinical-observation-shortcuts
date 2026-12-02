@@ -94,7 +94,8 @@ for name, (w,h) in SIZE.items():
     }
     (folder/'qa-report.json').write_text(json.dumps(report,indent=2))
     REPORT[name]=report
+assert {p.name for p in ROOT.iterdir() if p.is_dir() and p.name != '__pycache__'} == set(SIZE), 'only final panel directories may remain'
 assert not list(ROOT.glob('s[1-7]/s*-legend.*')), 'supplementary legends must be embedded'
 assert not (ROOT/'assembled').exists(), 'automatic composites are no longer delivered'
-(ROOT/'qa_pnas_summary.json').write_text(json.dumps(REPORT,indent=2))
+(ROOT/'qa_summary.json').write_text(json.dumps(REPORT,indent=2))
 print(f'PASS: {len(SIZE)} individual panels; 500 dpi; Arial; manual row sizes')

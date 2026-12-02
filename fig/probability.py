@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit, logit
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.formal.statistics import assess, compute_crgd
 
 TASKS = ["icu_mortality", "inhosp_mortality", "aki", "deterioration", "escalation"]
