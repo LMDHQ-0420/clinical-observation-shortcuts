@@ -280,22 +280,22 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 100,
+      "width": 110,
       "height": 80
     },
     "png": {
       "dpi": 500,
-      "width_px": 1968,
+      "width_px": 2165,
       "height_px": 1574
     },
     "plot_rows": 625,
     "outer_margin_mm": {
-      "left": 1.98,
-      "right": 1.78,
+      "left": 3.1,
+      "right": 1.98,
       "top": 3.0,
       "bottom": 3.2
     },
-    "pdf_png_rms_2400px": 14.43,
+    "pdf_png_rms_2400px": 13.38,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -319,22 +319,22 @@
       "png"
     ],
     "dimensions_mm": {
-      "width": 75,
+      "width": 65,
       "height": 80
     },
     "png": {
       "dpi": 500,
-      "width_px": 1476,
+      "width_px": 1279,
       "height_px": 1574
     },
     "plot_rows": 625,
     "outer_margin_mm": {
-      "left": 2.69,
-      "right": 1.27,
+      "left": 0.41,
+      "right": 1.07,
       "top": 3.0,
       "bottom": 2.9
     },
-    "pdf_png_rms_2400px": 13.24,
+    "pdf_png_rms_2400px": 11.39,
     "checks": {
       "files": "pass",
       "dimensions": "pass",

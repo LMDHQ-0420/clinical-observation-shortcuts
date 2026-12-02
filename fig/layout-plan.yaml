@@ -114,12 +114,12 @@ figures:
   size_source: user_layout
 - id: fig3a
   directory: code/fig/fig3a
-  width: 100
+  width: 110
   height: 80
   size_source: user_layout
 - id: fig3b
   directory: code/fig/fig3b
-  width: 75
+  width: 65
   height: 80
   size_source: user_layout
 - id: fig3c

@@ -13,7 +13,7 @@ data:
   statistical_notes: 625 task-algorithm-landmark-seed TPG values per five-task panel.
 layout:
   units: mm
-  width: 75
+  width: 65
   height: 80
   size_source: user_layout
   dpi: 500
