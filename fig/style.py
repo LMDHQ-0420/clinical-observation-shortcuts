@@ -180,16 +180,19 @@ def export(fig, outdir: Path, stem: str, dpi: int = 500):
     plt.close(fig)
 
 
-def legend_figure(handles, width_mm: float, height_mm: float, ncol: int):
+def legend_figure(handles, width_mm: float, height_mm: float, ncol: int,
+                  *, handlelength: float | None = None,
+                  handletextpad: float = .55, columnspacing: float = 1.25):
     """Build a standalone, frameless legend for manual figure assembly."""
     if any("\n" in handle.get_label() for handle in handles):
         raise ValueError("图例标签必须保持单行")
     fig = figure(width_mm, height_mm)
     fig.legend(handles=handles, loc="center", ncol=ncol,
                frameon=False, borderpad=0,
-               handletextpad=.55, columnspacing=1.25,
-               handlelength=(1.2 if all(isinstance(h, Patch) for h in handles)
-                             else 2), fontsize=FONT["legend"])
+               handletextpad=handletextpad, columnspacing=columnspacing,
+               handlelength=(handlelength if handlelength is not None else
+                             (1.2 if all(isinstance(h, Patch) for h in handles)
+                              else 2)), fontsize=FONT["legend"])
     return fig
 
 
