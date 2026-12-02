@@ -455,14 +455,14 @@ def s5(fig, rect):
     d = read("s5")
     grid = axes(fig, rect, cols=5, rows=5, left=.115, right=.98, bottom=.06,
                 top=.97, wspace=.025, hspace=.025)
-    supplementary_legend(fig, [("Clinical State And Treatment", COLORS["slate"]),
+    supplementary_legend(fig, [("Clinical State And Treatment", COLORS["rose"]),
                                ("Full Model", COLORS["teal"])], glyph="line")
     for i, task in enumerate(TASKS):
         for j, model in enumerate(MODELS):
             ax = grid[i][j]
             sub = d[(d.task == task) & (d.model == model)]
             ax.plot([0, 1], [0, 1], ls=(0, (3, 2)), lw=.65, color=COLORS["gray_light"])
-            for group, color in [("clinical_state_treatment", COLORS["slate"]),
+            for group, color in [("clinical_state_treatment", COLORS["rose"]),
                                  ("full_model", COLORS["teal"])]:
                 ss = sub[sub.predictor_set == group].sort_values("bin_index")
                 ax.plot(ss.predicted_risk, ss.observed_risk, "-o", color=color,

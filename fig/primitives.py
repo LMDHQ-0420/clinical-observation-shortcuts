@@ -7,7 +7,7 @@ from style import COLORS, FONT, clean_axis
 TASKS=['icu_mortality','inhosp_mortality','aki','deterioration','escalation']; TASK_LABELS=['ICU Death','Hospital Death','AKI','Deterioration','Escalation']; TASK_COLOR=dict(zip(TASKS,[COLORS[x] for x in ['blue','coral','teal','orange','purple']]))
 MODELS=['lr','rf','xgb','lgbm','mlp']; MODEL_LABELS=['LR','RF','XGBoost','LightGBM','MLP']; MODEL_COLOR=dict(zip(MODELS,[COLORS[x] for x in ['blue','coral','teal','orange','purple']]))
 WINDOWS=[3,6,12,18,24]; WINDOW_COLOR=dict(zip(WINDOWS,[COLORS[x] for x in ['blue','coral','teal','orange','purple']]))
-SETS={'clinical_state':('Clinical State',COLORS['blue']),'observation':('Observation Process',COLORS['orange']),'clinical_state_treatment':('Clinical State And Treatment',COLORS['slate']),'full_model':('Full Model',COLORS['teal'])}
+SETS={'clinical_state':('Clinical State',COLORS['blue']),'observation':('Observation Process',COLORS['orange']),'clinical_state_treatment':('Clinical State And Treatment',COLORS['rose']),'full_model':('Full Model',COLORS['teal'])}
 INK=COLORS['ink'];GRAY=COLORS['gray'];ZERO=COLORS['gray_light']
 def light(c,a=.22):
  from matplotlib.colors import to_rgb
@@ -86,7 +86,7 @@ def draw_fig1a(fig, r):
         ax.text(px, py, label, ha='center', va='center', fontsize=FONT['tick'], color=INK)
     for px, label, color in [(1.7, 'Clinical State\nRepresentation', COLORS['blue']),
                              (5, 'Observation Process\nInformation', COLORS['orange']),
-                             (8.3, 'Recorded Treatment\nInformation', COLORS['slate'])]:
+                             (8.3, 'Recorded Treatment\nInformation', COLORS['rose'])]:
         node(px, 8.2, label, color, 2.9)
         ax.annotate('', (5, 6.55), (px, 7.65),
                     arrowprops=dict(arrowstyle='->', lw=.7, color=GRAY))
@@ -94,7 +94,7 @@ def draw_fig1a(fig, r):
     for px, py, label, color in [
         (2.5, 4.2, 'Clinical State', COLORS['blue']),
         (7.5, 4.2, 'Observation Process', COLORS['orange']),
-        (2.5, 2.6, 'Clinical State And\nTreatment', COLORS['slate']),
+        (2.5, 2.6, 'Clinical State And\nTreatment', COLORS['rose']),
         (7.5, 2.6, 'Full Model', COLORS['teal'])]:
         node(px, py, label, color, 4.2)
         ax.annotate('', (px, py+.5), (5, 5.45),

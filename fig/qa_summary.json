@@ -22,7 +22,7 @@
       "top": 2.44,
       "bottom": 1.63
     },
-    "pdf_png_rms_2400px": 20.97,
+    "pdf_png_rms_2400px": 21.09,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -61,7 +61,7 @@
       "top": 2.79,
       "bottom": 2.54
     },
-    "pdf_png_rms_2400px": 14.1,
+    "pdf_png_rms_2400px": 14.12,
     "checks": {
       "files": "pass",
       "dimensions": "pass",
@@ -802,7 +802,7 @@
       "top": 2.84,
       "bottom": 2.59
     },
-    "pdf_png_rms_2400px": 20.1,
+    "pdf_png_rms_2400px": 19.69,
     "checks": {
       "files": "pass",
       "dimensions": "pass",

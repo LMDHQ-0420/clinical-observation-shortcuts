@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T15:23:04.867256</dc:date>
+    <dc:date>2026-12-02T15:26:44.396204</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -58,7 +58,7 @@ L 259.575954 12.837973
 L 259.575954 8.777973
 L 252.615954 8.777973
 z
-" style="fill: #8793a5"/>
+" style="fill: #c57096"/>
    </g>
    <g id="text_3">
     <text style="fill: #111111; font: 5.8px 'Arial'; text-anchor: start" x="262.765954" y="12.837973" transform="rotate(-0 262.765954 12.837973)">Clinical State And Treatment</text>
