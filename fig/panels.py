@@ -452,7 +452,7 @@ def s4(fig, rect):
 
 def s5(fig, rect):
     d = read("s5")
-    grid = axes(fig, rect, cols=5, rows=5, left=.115, right=.98, bottom=.10,
+    grid = axes(fig, rect, cols=5, rows=5, left=.115, right=.98, bottom=.06,
                 top=.97, wspace=.025, hspace=.025)
     supplementary_legend(fig, [("Clinical State + Treatment", COLORS["slate"]),
                                ("Full Model", COLORS["teal"])], glyph="line")
